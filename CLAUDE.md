@@ -2,47 +2,61 @@
 
 Behavior cloning for a Crazyflie 2.1 Brushless with an analog FPV camera (Skydroid
 5.8G receiver, seen as a 640x480 webcam). The policy flies from the start position to the goal region
-through a pole course using only the camera. Course instructions: `README.md` if
-present (it's the course's; the macOS notes there don't apply, see Environment).
+through a pole course using only the camera. Course instructions: `README.md` (the course's own;
+its paths say `F2026/FinalProject/`, but here everything lives at this repo's root).
 
 ## Environment
-- **Windows**, PowerShell, VS Code. No course git repo: files were downloaded
-  individually into this folder, which is its own git repo.
-- Two conda envs:
-  - `mae345`: data collection (`keyboard_control_IL.py`) and `camera_test.ipynb`. Has cflib, pynput.
-  - `mae345-il`: PyTorch training + `train.py`, `evaluate.py`, `fly_policy.py`. Also has cflib, pynput.
-- If the DataLoader errors on Windows ("spawn" / worker errors), use `--num-workers 0`.
-- The receiver's camera index is often 1 on Windows (built-in webcam = 0). Check with notebook Part 1.
-- `il_dataset/` (38 staff demos, 1.2 GB) lives here but is gitignored. It must contain
-  `trial_01 ... trial_38` directly (watch for Windows nesting it as `il_dataset/il_dataset/`).
+- **macOS** (zsh, VS Code). The README's macOS notes apply: the app running Python needs
+  Camera and Input Monitoring (+ Accessibility) permission, or the receiver / pynput won't work.
+- This folder is its own git repo (remote: `PatelR1234/MAE345_Final_Project_DRRF` on GitHub).
+  The course repo is cloned next to it at `../F2026` (labs 1-8; no `FinalProject/` folder there).
+  Course files were copied in individually.
+- Python envs (anaconda at `/opt/anaconda3`):
+  - `mae345` (exists, python 3.9, from `env-mae345.yml`): data collection + `camera_test.ipynb`.
+    Has cflib 0.1.27 but **not pynput yet** (`pip install pynput`).
+  - `mae345-il` (**not created yet**): PyTorch training/flying. Create per README section 0
+    (`python=3.11`, torch torchvision opencv-python numpy matplotlib cflib pynput).
+  - `drone/`: a python 3.13 venv with cfclient + cflib (for cfclient / firmware flashing). Self-ignored,
+    not tracked. It was created at `../F2026/drone` and moved, so its `bin/` scripts may point at
+    the old path; recreate it if they break.
+- Camera index: receiver is usually not 0 on a Mac with a built-in camera, and macOS can renumber
+  cameras on replug. Check with notebook Part 1; `keyboard_control_IL.py` refuses non-640x480 cameras.
+- `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is **not downloaded yet** (link in README).
+  It must contain `trial_01 ... trial_38` directly (watch for `il_dataset/il_dataset/` nesting).
+- `.gitignore` does **not** yet ignore `il_dataset/`, `imitation_data/`, `checkpoints/`,
+  `eval_videos/`, `flight_logs/` or `*.mp4`/`*.pt`. Add them before committing data.
 
 ## Files
 Course-provided (don't change their data format):
 - `keyboard_control_IL.py`: fly with keyboard, record (image, state, action) at 20 Hz into `imitation_data/trial_XX/`.
+  Args: `--group` (radio channel, URI `radio://0/<group>/2M`), `--camera`, `--crop` (default 80), `--rate`, `--out`, `--no-analysis`.
 - `analyze_il_data.py`: per-demo checks, plots, `trajectory.mp4`.
-- `dataloader.py`: `create_dataloaders`, `CrazyflieILDataset`, `preprocess_frame`, `mean_forward_distance`.
-  Crops every demo to the largest crop (staff = 110), trims idle frames, mirror augmentation
-  with label flipping, trial-level train/val split, `get_stats()` to save with the model.
+- `dataloader.py`: `create_dataloaders`, `CrazyflieILDataset`, `preprocess_frame`, `mean_forward_distance`,
+  `recorded_crops`, `split_trials`. Image size 144x256, ImageNet normalization. Crops every demo to the
+  largest crop (staff = 110), trims idle frames, mirror augmentation with label flipping (vy, yaw_rate),
+  trial-level train/val split, `get_stats()` to save with the model. `python dataloader.py` = self-check.
 - `camera_test.ipynb`: camera / receiver setup.
+- `crazyflie-tips.md`, `photos/`, `env-mae345.yml`, `firmware-precompiled/` (cf2 / cf21bl .bin),
+  `LICENSE`: course reference material.
+- `quad_utils/`, `quad_data/`: quadrotor model, plotting, LQR gains from earlier labs. Not used by the
+  final-project pipeline.
 
-Written in an earlier chat with Claude (tested only on SYNTHETIC demos, not yet on the real data or a drone):
-- `policy_model.py`: shared network. Backbone (`resnet18` pretrained default, `mobilenet_v3_small`,
-  `small_cnn`) -> **SpatialPool** (1x1 conv -> 3x4 adaptive avg pool -> flatten) -> MLP head.
-  Optional state input via `config['state_keys']`.
-- `train.py`: classification over the action set (default; label smoothing 0.1, sqrt class weights)
-  or `--mode regress`. AdamW, backbone LR x0.3, cosine schedule. Extra training-only photometric
-  augmentation (`strong_photometric_aug`: gamma/brightness/white balance, RGB channel permutation,
-  grayscale, noise) for the demo-day lighting-change and recolored-obstacle flights. Saves best
-  val balanced accuracy to `checkpoints/<name>.pt` = {model, stats, config, epoch, val, args}
-  + `<name>_history.json`.
-- `evaluate.py`: offline replay of val trials through the raw-frame path; accuracy, same-steering-side
-  rate, `--video` overlays (green pilot, red policy) in `eval_videos/`.
+**Not in this repo yet:** in an earlier chat Claude wrote a policy pipeline (tested only on SYNTHETIC
+demos), but those files were never copied here: `policy_model.py`, `train.py`, `evaluate.py`,
+`fly_policy.py`, `POLICY_README.md`. Ask the user for them before rewriting. Their design, for reference:
+- `policy_model.py`: backbone (`resnet18` pretrained default, `mobilenet_v3_small`, `small_cnn`) ->
+  **SpatialPool** (1x1 conv -> 3x4 adaptive avg pool -> flatten) -> MLP head. Optional state input via `config['state_keys']`.
+- `train.py`: classification over the action set (default; label smoothing 0.1, sqrt class weights) or
+  `--mode regress`. AdamW, backbone LR x0.3, cosine schedule. Extra training-only photometric aug
+  (gamma/brightness/white balance, RGB permutation, grayscale, noise) for the lighting-change and
+  recolored-obstacle flights. Saves best val balanced accuracy to `checkpoints/<name>.pt` =
+  {model, stats, config, epoch, val, args} + `<name>_history.json`.
+- `evaluate.py`: offline replay of val trials through the raw-frame path; accuracy, same-steering-side rate,
+  `--video` overlays (green pilot, red policy) in `eval_videos/`.
 - `fly_policy.py`: PID + estimator wait, arm, take off 0.5 m, 3 s hover (matches demos), policy at 20 Hz.
-  Latest-frame camera thread; action mask (only forward/sideways/diagonals by default, `--allow`);
-  EMA smoothing `--smooth`; lands at `--land-distance` (default = demos' mean forward distance),
-  `--max-time`, `l`/Ctrl-C; `esc` = emergency motor cut; holds if video stale >0.5 s, lands >2 s.
-  `--dry-run` (no drone), `--record` (writes a demo-format folder in `flight_logs/`).
-- `POLICY_README.md`: usage.
+  Latest-frame camera thread; action mask (forward/sideways/diagonals by default, `--allow`); EMA `--smooth`;
+  lands at `--land-distance` (default = demos' mean forward distance), `--max-time`, `l`/Ctrl-C; `esc` =
+  motor cut; holds if video stale >0.5 s, lands >2 s. `--dry-run`, `--record` (demo-format folder in `flight_logs/`).
 
 ## Key decisions / lessons
 - **Don't use global average pooling before the head.** It discards obstacle position. On synthetic
@@ -50,11 +64,14 @@ Written in an earlier chat with Claude (tested only on SYNTHETIC demos, not yet 
 - Flight preprocessing must equal training: always `preprocess_frame(raw_640x480_frame, stats['crop_top'],
   stats['image_size'])`. Any new preprocessing goes into one shared function.
 - Don't feed absolute `x`/`y` state to the policy (it would memorize the training layouts).
-- CPU latency in Claude's cloud workspace: resnet18 ~27 ms, mobilenet_v3_small ~12 ms, small_cnn ~4 ms per frame (budget 50 ms).
+- CPU latency measured in Claude's cloud workspace: resnet18 ~27 ms, mobilenet_v3_small ~12 ms,
+  small_cnn ~4 ms per frame (budget 50 ms). Re-measure on the Mac (MPS may be faster).
 
 ## Status / next steps
+0. Setup: `pip install pynput` in `mae345`; create `mae345-il`; download + unzip `il_dataset/`;
+   extend `.gitignore`; get the policy files from the earlier chat into this repo.
 1. `python dataloader.py` on the real data: check action set + counts.
-2. `python train.py --name r18` (add `--num-workers 0` if needed). Look at the final confusion table.
+2. `python train.py --name r18`. Look at the final confusion table.
 3. `python evaluate.py --ckpt checkpoints/r18.pt --video`, then watch the videos.
 4. `fly_policy.py --dry-run` while carrying the drone through the course, then real flights with `--record`.
 5. Compare alternatives for the slides: classify vs regress, resnet18 vs mobilenet, with/without `--no-extra-aug`.
