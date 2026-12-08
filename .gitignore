@@ -7,3 +7,6 @@ cache/
 *.gif
 il_dataset.zip
 il_dataset/
+checkpoints/
+eval_videos/
+flight_logs/

@@ -1,6 +1,6 @@
-# Policy code: train, evaluate, fly
+# AI-written policy code: train, evaluate, fly
 
-Four files, dropped into `F2026/FinalProject/` next to `dataloader.py`. All run in the `mae345-il` env.
+Written with Claude. They import `dataloader.py` from the repo root, and default to `il_dataset/`, `checkpoints/`, `eval_videos/` and `flight_logs/` in the repo root, so they work from any folder. The commands below are run from the repo root.
 
 | File | What it does |
 | --- | --- |
@@ -13,10 +13,10 @@ Four files, dropped into `F2026/FinalProject/` next to `dataloader.py`. All run 
 
 ```
 python dataloader.py                                   # data check (once)
-python train.py --name r18                             # ResNet-18 classifier, 20 epochs
-python evaluate.py --ckpt checkpoints/r18.pt --video   # eval_videos/trial_XX.mp4: green = pilot, red = policy
-python fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --dry-run     # hold the drone, walk it through the course
-python fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --group 7 --record
+python ai_outputs/train.py --name r18                             # ResNet-18 classifier, 20 epochs
+python ai_outputs/evaluate.py --ckpt checkpoints/r18.pt --video   # eval_videos/trial_XX.mp4: green = pilot, red = policy
+python ai_outputs/fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --dry-run     # hold the drone, walk it through the course
+python ai_outputs/fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --group 7 --record
 python analyze_il_data.py flight_logs/run_...          # video + plots of the policy's flight
 ```
 

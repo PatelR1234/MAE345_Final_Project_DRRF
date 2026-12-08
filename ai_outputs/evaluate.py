@@ -1,9 +1,9 @@
 """
 Replay demos through a trained policy, offline (no drone).
 
-    python evaluate.py --ckpt checkpoints/policy.pt                 # the checkpoint's validation trials
-    python evaluate.py --ckpt checkpoints/policy.pt --trials 3 17   # specific trials
-    python evaluate.py ... --video                                  # + eval_videos/trial_XX.mp4
+    python ai_outputs/evaluate.py --ckpt checkpoints/policy.pt                 # the checkpoint's validation trials
+    python ai_outputs/evaluate.py --ckpt checkpoints/policy.pt --trials 3 17   # specific trials
+    python ai_outputs/evaluate.py ... --video                                  # + eval_videos/trial_XX.mp4
 
 For each trial: how often the policy picks the pilot's action, and how often it
 at least steers the same way (left / straight / right). With --video, every
@@ -14,8 +14,12 @@ The frames go through the same raw-frame path as flight (preprocess_frame), so
 this also checks the flight-time preprocessing.
 """
 
-import argparse
+import sys
 from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent  # repo root: dataloader.py, il_dataset/, checkpoints/
+sys.path.insert(0, str(ROOT))
+
+import argparse
 
 import cv2
 import numpy as np
@@ -45,8 +49,8 @@ def draw_arrow(img, action, color, label, row):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--ckpt', default='checkpoints/policy.pt')
-    p.add_argument('--data', default='il_dataset')
+    p.add_argument('--ckpt', default=str(ROOT / 'checkpoints' / 'policy.pt'))
+    p.add_argument('--data', default=str(ROOT / 'il_dataset'))
     p.add_argument('--trials', type=int, nargs='*', help='default: the validation trials of the checkpoint')
     p.add_argument('--smooth', type=float, default=0.0, help='same as fly_policy.py --smooth')
     p.add_argument('--allow', default='vertical,yaw,backward,hover',
@@ -62,7 +66,7 @@ def main():
         _, trials = split_trials(args.data, a.get('val_fraction', 0.2), a.get('seed', 0))
         print(f"Validation trials of this checkpoint: {trials}")
 
-    out_dir = Path('eval_videos')
+    out_dir = ROOT / 'eval_videos'
     totals = np.zeros(3)
     for n in trials:
         ds = CrazyflieILDataset(args.data, trial_numbers=[n], stats=policy.stats, verbose=False)

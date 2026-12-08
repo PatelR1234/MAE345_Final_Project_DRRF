@@ -2,10 +2,10 @@
 Train a vision policy on the IL demos (behavior cloning).
 
     conda activate mae345-il
-    python train.py                                  # ResNet-18 classifier, defaults below
-    python train.py --arch mobilenet_v3_small        # faster at flight time
-    python train.py --mode regress                   # regression on [vx, vy, vz, yaw_rate]
-    python train.py --state-keys vy,roll             # also feed (some of) the state
+    python ai_outputs/train.py                                  # ResNet-18 classifier, defaults below
+    python ai_outputs/train.py --arch mobilenet_v3_small        # faster at flight time
+    python ai_outputs/train.py --mode regress                   # regression on [vx, vy, vz, yaw_rate]
+    python ai_outputs/train.py --state-keys vy,roll             # also feed (some of) the state
 
 Saves checkpoints/<name>.pt (best validation epoch) with everything flying needs:
 model weights, data stats (crop, image size, normalization, action set) and the
@@ -16,11 +16,15 @@ extra photometric augmentation in `strong_photometric_aug` (training only, so
 the flight-time preprocessing is unchanged).
 """
 
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent  # repo root: dataloader.py, il_dataset/, checkpoints/
+sys.path.insert(0, str(ROOT))
+
 import argparse
 import itertools
 import json
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -172,7 +176,7 @@ def fmt_action(a):
 # ---------------------------------------------------------------------- main
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--data', default='il_dataset')
+    p.add_argument('--data', default=str(ROOT / 'il_dataset'))
     p.add_argument('--name', default='policy', help='checkpoint name -> checkpoints/<name>.pt')
     p.add_argument('--arch', default='resnet18', choices=['resnet18', 'mobilenet_v3_small', 'small_cnn'])
     p.add_argument('--mode', default='classify', choices=['classify', 'regress'])
@@ -235,7 +239,7 @@ def main():
     loss_fn = nn.CrossEntropyLoss(weight=weights.to(device) if weights is not None else None,
                                   label_smoothing=args.label_smoothing)
 
-    out_dir = Path('checkpoints')
+    out_dir = ROOT / 'checkpoints'
     out_dir.mkdir(exist_ok=True)
     ckpt_path = out_dir / f"{args.name}.pt"
     history, best, best_conf = [], None, None

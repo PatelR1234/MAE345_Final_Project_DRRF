@@ -9,6 +9,11 @@ here, so train.py, evaluate.py and fly_policy.py can't drift apart:
                               network output -> [vx, vy, vz, yaw_rate] command
 """
 
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent  # repo root: dataloader.py, il_dataset/, checkpoints/
+sys.path.insert(0, str(ROOT))
+
 import torch
 import torch.nn as nn
 import torchvision

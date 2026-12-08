@@ -2,9 +2,9 @@
 Fly a trained policy on the Crazyflie, in place of the keyboard.
 
     conda activate mae345-il
-    python fly_policy.py --ckpt checkpoints/policy.pt --dry-run --camera 1     # no drone: camera + model only
-    python fly_policy.py --ckpt checkpoints/policy.pt --group 7 --camera 1     # real flight
-    python fly_policy.py ... --record                                          # also log the flight
+    python ai_outputs/fly_policy.py --ckpt checkpoints/policy.pt --dry-run --camera 1     # no drone: camera + model only
+    python ai_outputs/fly_policy.py --ckpt checkpoints/policy.pt --group 7 --camera 1     # real flight
+    python ai_outputs/fly_policy.py ... --record                                          # also log the flight
 
 Same structure as keyboard_control_IL.py: PID controller + estimator wait, arm,
 take off to 0.5 m, 3 s hover (exactly like the demos, whose recording started
@@ -18,13 +18,17 @@ Every frame goes through preprocess_frame with the crop / size saved in the
 checkpoint, so the network sees what it was trained on.
 """
 
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent  # repo root: dataloader.py, il_dataset/, checkpoints/
+sys.path.insert(0, str(ROOT))
+
 import argparse
 import json
 import queue
 import threading
 import time
 from datetime import datetime
-from pathlib import Path
 
 import cv2
 import numpy as np
@@ -155,7 +159,7 @@ class FlightRecorder:
     """Writes the flight in the same layout as a demo (trial folder), so
     `python analyze_il_data.py flight_logs/run_...` makes the video and plots."""
 
-    def __init__(self, crop_top, root='flight_logs'):
+    def __init__(self, crop_top, root=ROOT / 'flight_logs'):
         self.dir = Path(root) / f"run_{datetime.now():%Y%m%d_%H%M%S}"
         (self.dir / 'images').mkdir(parents=True)
         self.crop_top, self.log, self.t0, self.shape = crop_top, [], time.time(), None
@@ -308,14 +312,14 @@ def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--ckpt', default='checkpoints/policy.pt')
+    p.add_argument('--ckpt', default=str(ROOT / 'checkpoints' / 'policy.pt'))
     p.add_argument('--group', type=int, help="drone radio channel (not needed with --dry-run)")
     p.add_argument('--camera', type=int, default=0, help="receiver index from camera_test.ipynb Part 1")
     p.add_argument('--rate', type=float, default=20.0, help='control rate (Hz), as in the demos')
     p.add_argument('--max-time', type=float, default=40.0, help='hard time limit on the policy (s)')
     p.add_argument('--land-distance', type=float, default=None,
                    help='land after flying this far forward (m). Default: mean of the demos in --data')
-    p.add_argument('--data', default='il_dataset', help='demo folder, only used for the default --land-distance')
+    p.add_argument('--data', default=str(ROOT / 'il_dataset'), help='demo folder, only used for the default --land-distance')
     p.add_argument('--smooth', type=float, default=0.3,
                    help='EMA weight on the previous output, damps flicker between actions (0 = off)')
     p.add_argument('--allow', default='', help='comma list to unmask: vertical,yaw,backward,hover')
@@ -388,7 +392,7 @@ def main():
         cflib.crtp.init_drivers(enable_debug_driver=False)
         uri = f'radio://0/{args.group}/2M'
         state = {k: 0.0 for k in STATE_KEYS}
-        with SyncCrazyflie(uri, cf=Crazyflie(rw_cache='./cache')) as scf:
+        with SyncCrazyflie(uri, cf=Crazyflie(rw_cache=str(ROOT / 'cache'))) as scf:
             print("Connected!")
             set_PID_controller(scf)
             logs = start_state_logging(scf, state, args.rate)
