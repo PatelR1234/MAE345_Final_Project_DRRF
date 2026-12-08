@@ -1,16 +1,20 @@
 name: mae345
 channels:
-  - defaults
-  - conda-forge
+- defaults
+- conda-forge
 dependencies:
-  - python=3.9
-  - sympy
-  - numpy
-  - scipy=1.5.2
-  - matplotlib
-  - notebook
-  - jupyterlab
-  - opencv
-  - widgetsnbextension
-  - ipympl
-  - nodejs
+- python=3.9
+- sympy
+- numpy<2
+- scipy=1.5.2
+- matplotlib
+- notebook
+- jupyterlab
+- opencv
+- widgetsnbextension
+- ipympl
+- nodejs
+- pip
+- pip:
+  - torch<2.6
+  - torchvision<0.21
