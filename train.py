@@ -1,0 +1,271 @@
+"""
+Train a vision policy on the IL demos (behavior cloning).
+
+    conda activate mae345-il
+    python train.py                                  # ResNet-18 classifier, defaults below
+    python train.py --arch mobilenet_v3_small        # faster at flight time
+    python train.py --mode regress                   # regression on [vx, vy, vz, yaw_rate]
+    python train.py --state-keys vy,roll             # also feed (some of) the state
+
+Saves checkpoints/<name>.pt (best validation epoch) with everything flying needs:
+model weights, data stats (crop, image size, normalization, action set) and the
+model config. Also writes checkpoints/<name>_history.json for plots / slides.
+
+Robustness to demo day's lighting change and recoloured obstacles comes from the
+extra photometric augmentation in `strong_photometric_aug` (training only, so
+the flight-time preprocessing is unchanged).
+"""
+
+import argparse
+import itertools
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from dataloader import create_dataloaders, IMAGENET_MEAN, IMAGENET_STD, MIRROR_ACTION, _action_key
+from policy_model import build_model, select_state, nearest_action_class, denormalize_actions
+
+
+def pick_device(name):
+    if name != 'auto':
+        return torch.device(name)
+    if torch.cuda.is_available():
+        return torch.device('cuda')
+    if torch.backends.mps.is_available():
+        return torch.device('mps')
+    return torch.device('cpu')
+
+
+# ------------------------------------------------------- extra augmentation
+_PERMS = torch.tensor(list(itertools.permutations(range(3))))  # row 0 = identity
+
+
+def strong_photometric_aug(x, p_perm=0.3, p_gray=0.2, p_noise=0.3):
+    """Per-sample lighting / colour changes on a normalized [B,3,H,W] batch.
+
+    On top of the loader's mild ColorJitter:
+      * gamma + brightness + per-channel gain  -> a different lighting setup
+      * RGB channel permutation, grayscale     -> obstacles of a different colour
+      * sensor noise                           -> analog video noise
+    The labels don't change, so nothing about left/right is affected.
+    """
+    B, dev = x.shape[0], x.device
+    mean = torch.tensor(IMAGENET_MEAN, device=dev).view(1, 3, 1, 1)
+    std = torch.tensor(IMAGENET_STD, device=dev).view(1, 3, 1, 1)
+    x = (x * std + mean).clamp(0, 1)
+
+    # Colour: shuffle channels on some samples, grayscale on others
+    idx = torch.randint(0, 6, (B,), device=dev)
+    idx[torch.rand(B, device=dev) >= p_perm] = 0
+    x = x[torch.arange(B, device=dev)[:, None], _PERMS.to(dev)[idx]]
+    gray = (0.299 * x[:, 0:1] + 0.587 * x[:, 1:2] + 0.114 * x[:, 2:3]).expand_as(x)
+    x = torch.where((torch.rand(B, 1, 1, 1, device=dev) < p_gray), gray, x)
+
+    # Lighting: gamma, overall brightness, white balance
+    gamma = torch.exp(torch.empty(B, 1, 1, 1, device=dev).uniform_(-0.4, 0.4))
+    x = x.clamp(1e-4, 1) ** gamma
+    x = x * torch.empty(B, 1, 1, 1, device=dev).uniform_(0.6, 1.4)
+    x = x * torch.empty(B, 3, 1, 1, device=dev).uniform_(0.85, 1.15)
+
+    # Noise
+    noisy = torch.rand(B, 1, 1, 1, device=dev) < p_noise
+    x = x + noisy * torch.randn_like(x) * 0.03
+    x = x.clamp(0, 1)
+    return (x - mean) / std
+
+
+# ------------------------------------------------------------ class weights
+def class_weights(dataset, scheme):
+    """Weights against the class imbalance (forward dominates). Counts include
+    the mirrored copies the loader makes, since those are what training sees."""
+    n = len(dataset.action_set)
+    if scheme == 'none':
+        return None
+    counts = dataset.action_counts()
+    index = dataset._action_index
+    freq = np.zeros(n)
+    for a, c in counts.items():
+        freq[index[a]] += c / 2
+        freq[index[_action_key(np.array(a) * MIRROR_ACTION)]] += c / 2
+    w = np.zeros(n)
+    seen = freq > 0
+    w[seen] = freq[seen] ** (-0.5 if scheme == 'sqrt' else -1.0)
+    w[seen] /= (w[seen] * freq[seen]).sum() / freq[seen].sum()  # average weight per sample = 1
+    return torch.tensor(w, dtype=torch.float32)
+
+
+# ----------------------------------------------------------------- one epoch
+def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None, extra_aug=False):
+    train = optimizer is not None
+    model.train(train)
+    action_set = torch.tensor(stats['action_set'], dtype=torch.float32)
+    n_classes = len(stats['action_set'])
+    confusion = torch.zeros(n_classes, n_classes, dtype=torch.long)
+    total_loss, total = 0.0, 0
+
+    for batch in loader:
+        img = batch['observation'].to(device, non_blocking=True)
+        if train and extra_aug:
+            img = strong_photometric_aug(img)
+        state = select_state(batch['state'], config)
+        state = state.to(device) if state is not None else None
+        target_cls = batch['action_class'].to(device)
+
+        with torch.set_grad_enabled(train):
+            out = model(img, state)
+            if config['mode'] == 'classify':
+                loss = loss_fn(out, target_cls)
+            else:
+                loss = F.smooth_l1_loss(out, batch['action'].to(device))
+
+        if train:
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+
+        # Accuracy over the action set, comparable between classify and regress
+        with torch.no_grad():
+            if config['mode'] == 'classify':
+                pred = out.argmax(1).cpu()
+            else:
+                pred = nearest_action_class(denormalize_actions(out.float().cpu(), stats, config), action_set)
+            for t, p in zip(target_cls.cpu(), pred):
+                confusion[t, p] += 1
+
+        total_loss += loss.item() * img.shape[0]
+        total += img.shape[0]
+
+    acc = confusion.diag().sum().item() / max(1, confusion.sum().item())
+    per_class = confusion.diag().float() / confusion.sum(1).clamp(min=1).float()
+    present = confusion.sum(1) > 0
+    balanced = per_class[present].mean().item() if present.any() else 0.0
+    return {'loss': total_loss / max(1, total), 'acc': acc, 'balanced_acc': balanced}, confusion
+
+
+def print_confusion(confusion, action_set):
+    names = [fmt_action(a) for a in action_set]
+    print("\n  Validation, per demo action (rows) -> how often each was predicted:")
+    for i, row in enumerate(confusion):
+        n = row.sum().item()
+        if n == 0:
+            continue
+        top = sorted(((c.item(), j) for j, c in enumerate(row) if c > 0), reverse=True)[:3]
+        top_s = ", ".join(f"{names[j]} {100 * c / n:.0f}%" for c, j in top)
+        print(f"    {names[i]:>22} (n={n:5d}): {top_s}")
+
+
+def fmt_action(a):
+    vx, vy, vz, yaw = a
+    parts = []
+    if vx: parts.append('fwd' if vx > 0 else 'back')
+    if vy: parts.append('left' if vy > 0 else 'right')
+    if vz: parts.append('up' if vz > 0 else 'down')
+    if yaw: parts.append('yawL' if yaw > 0 else 'yawR')
+    return '+'.join(parts) or 'hover'
+
+
+# ---------------------------------------------------------------------- main
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--data', default='il_dataset')
+    p.add_argument('--name', default='policy', help='checkpoint name -> checkpoints/<name>.pt')
+    p.add_argument('--arch', default='resnet18', choices=['resnet18', 'mobilenet_v3_small', 'small_cnn'])
+    p.add_argument('--mode', default='classify', choices=['classify', 'regress'])
+    p.add_argument('--state-keys', default='', help='comma list from x,y,z,vx,vy,vz,roll,pitch,yaw (default: image only)')
+    p.add_argument('--epochs', type=int, default=20)
+    p.add_argument('--batch-size', type=int, default=64)
+    p.add_argument('--lr', type=float, default=3e-4)
+    p.add_argument('--backbone-lr-mult', type=float, default=0.3, help='lower LR for the pretrained backbone')
+    p.add_argument('--weight-decay', type=float, default=1e-4)
+    p.add_argument('--dropout', type=float, default=0.3)
+    p.add_argument('--label-smoothing', type=float, default=0.1)
+    p.add_argument('--class-weights', default='sqrt', choices=['none', 'sqrt', 'inv'])
+    p.add_argument('--no-extra-aug', action='store_true', help='turn off the lighting/colour augmentation')
+    p.add_argument('--no-pretrained', action='store_true', help='random init instead of ImageNet weights')
+    p.add_argument('--select', default='balanced_acc', choices=['balanced_acc', 'acc', 'loss'],
+                   help='validation metric used to keep the best checkpoint')
+    p.add_argument('--val-fraction', type=float, default=0.2)
+    p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--num-workers', type=int, default=4)
+    p.add_argument('--device', default='auto')
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = pick_device(args.device)
+    print(f"Device: {device}")
+
+    state_keys = [k.strip() for k in args.state_keys.split(',') if k.strip()]
+    normalize_actions = args.mode == 'regress'
+    train_loader, val_loader = create_dataloaders(
+        args.data, batch_size=args.batch_size, num_workers=args.num_workers,
+        normalize_actions=normalize_actions, val_fraction=args.val_fraction, seed=args.seed)
+    train_ds = train_loader.dataset
+    stats = train_ds.get_stats()
+    action_set = stats['action_set']
+
+    print("\nAction set (training counts):")
+    for a, c in train_ds.action_counts().items():
+        print(f"  {fmt_action(a):>22} {str(a):>28}: {c}")
+
+    config = {
+        'arch': args.arch, 'mode': args.mode, 'state_keys': state_keys,
+        'n_out': len(action_set) if args.mode == 'classify' else 4,
+        'normalize_actions': normalize_actions, 'dropout': args.dropout,
+    }
+    model = build_model(config, pretrained=not args.no_pretrained).to(device)
+
+    # Lower LR on the pretrained backbone, full LR on the new head
+    bb_lr = args.lr * (args.backbone_lr_mult if not args.no_pretrained else 1.0)
+    head_params = [p for n, p in model.named_parameters() if not n.startswith('backbone.')]
+    optimizer = torch.optim.AdamW([
+        {'params': model.backbone.parameters(), 'lr': bb_lr},
+        {'params': head_params, 'lr': args.lr}], weight_decay=args.weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
+
+    weights = class_weights(train_ds, args.class_weights) if args.mode == 'classify' else None
+    loss_fn = nn.CrossEntropyLoss(weight=weights.to(device) if weights is not None else None,
+                                  label_smoothing=args.label_smoothing)
+
+    out_dir = Path('checkpoints')
+    out_dir.mkdir(exist_ok=True)
+    ckpt_path = out_dir / f"{args.name}.pt"
+    history, best, best_conf = [], None, None
+    higher_better = args.select != 'loss'
+
+    for epoch in range(1, args.epochs + 1):
+        t0 = time.time()
+        tr, _ = run_epoch(model, train_loader, config, stats, device, optimizer, loss_fn,
+                          extra_aug=not args.no_extra_aug)
+        va, conf = run_epoch(model, val_loader, config, stats, device, loss_fn=loss_fn)
+        scheduler.step()
+        history.append({'epoch': epoch, 'train': tr, 'val': va})
+
+        score = va[args.select]
+        improved = best is None or (score > best if higher_better else score < best)
+        if improved:
+            best, best_conf = score, conf
+            torch.save({'model': model.state_dict(), 'stats': stats, 'config': config,
+                        'epoch': epoch, 'val': va, 'args': vars(args)}, ckpt_path)
+        print(f"epoch {epoch:3d}/{args.epochs}  "
+              f"train loss {tr['loss']:.4f} acc {tr['acc']:.3f} | "
+              f"val loss {va['loss']:.4f} acc {va['acc']:.3f} bal {va['balanced_acc']:.3f}  "
+              f"({time.time() - t0:.0f}s){'  *saved' if improved else ''}")
+
+        with open(out_dir / f"{args.name}_history.json", 'w') as f:
+            json.dump(history, f, indent=2)
+
+    print(f"\nBest val {args.select} = {best:.4f} -> {ckpt_path}")
+    print_confusion(best_conf, action_set)
+
+
+if __name__ == '__main__':
+    main()

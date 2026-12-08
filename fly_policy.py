@@ -1,0 +1,443 @@
+"""
+Fly a trained policy on the Crazyflie, in place of the keyboard.
+
+    conda activate mae345-il
+    python fly_policy.py --ckpt checkpoints/policy.pt --dry-run --camera 1     # no drone: camera + model only
+    python fly_policy.py --ckpt checkpoints/policy.pt --group 7 --camera 1     # real flight
+    python fly_policy.py ... --record                                          # also log the flight
+
+Same structure as keyboard_control_IL.py: PID controller + estimator wait, arm,
+take off to 0.5 m, 3 s hover (exactly like the demos, whose recording started
+after that hover), then the policy runs at 20 Hz until one of:
+  * the drone has flown --land-distance forward (default: the demos' mean)
+  * --max-time has passed
+  * you press 'l' (land) or Ctrl-C (land) or 'esc' (EMERGENCY: cut motors)
+  * the camera stops delivering frames
+
+Every frame goes through preprocess_frame with the crop / size saved in the
+checkpoint, so the network sees what it was trained on.
+"""
+
+import argparse
+import json
+import queue
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+
+from dataloader import preprocess_frame, mean_forward_distance, STATE_KEYS
+from policy_model import build_model, select_state, nearest_action_class, denormalize_actions
+
+RECEIVER_FRAME_SIZE = (640, 480)
+TAKEOFF_HEIGHT = 0.5
+TAKEOFF_VELOCITY = 0.2
+MAX_SPEED = 0.2      # m/s, as in the demos
+MAX_YAW_RATE = 45.0  # deg/s, as in the demos
+
+
+# ------------------------------------------------------------------- camera
+class LatestFrameCamera:
+    """Reads the receiver in a background thread and keeps only the newest frame,
+    so the policy never acts on a stale, buffered image."""
+
+    def __init__(self, index):
+        self.cap = cv2.VideoCapture(index)
+        if not self.cap.isOpened():
+            raise RuntimeError(f"Could not open camera {index}")
+        ok, frame = self.cap.read()
+        if not ok or frame is None:
+            raise RuntimeError(f"Camera {index} opened but gave no frame -- is the receiver plugged in?")
+        size = (frame.shape[1], frame.shape[0])
+        if size != RECEIVER_FRAME_SIZE:
+            self.cap.release()
+            raise RuntimeError(f"Camera {index} gives {size[0]}x{size[1]}, not the receiver's 640x480 -- "
+                               f"probably the built-in camera. Use the index from camera_test.ipynb Part 1.")
+        self.frame, self.stamp = frame, time.time()
+        self.lock = threading.Lock()
+        self.running = True
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+
+    def _loop(self):
+        while self.running:
+            ok, frame = self.cap.read()
+            if ok and frame is not None:
+                with self.lock:
+                    self.frame, self.stamp = frame, time.time()
+            else:
+                time.sleep(0.005)
+
+    def latest(self):
+        """(frame, age in seconds)."""
+        with self.lock:
+            return self.frame, time.time() - self.stamp
+
+    def close(self):
+        self.running = False
+        self.thread.join(timeout=1.0)
+        self.cap.release()
+
+
+# ------------------------------------------------------------------- policy
+class PolicyRunner:
+    """Checkpoint -> function from (raw frame, state dict) to a velocity command."""
+
+    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=()):
+        ckpt = torch.load(ckpt_path, map_location='cpu')
+        self.config, self.stats = ckpt['config'], ckpt['stats']
+        self.model = build_model(self.config).to(device)
+        self.model.load_state_dict(ckpt['model'])
+        self.model.eval()
+        self.device = device
+        self.crop_top = self.stats['crop_top']
+        self.image_size = tuple(self.stats['image_size'])
+        self.action_set = torch.tensor(self.stats['action_set'], dtype=torch.float32)
+        self.smooth = smooth   # EMA weight on the previous output (0 = no smoothing)
+        self.ema = None
+
+        # Actions the policy may pick. By default only the ones you flew the course
+        # with: forward / sideways / diagonals. Climbing, yawing, backing up and
+        # hovering in place are masked out unless allowed (--allow ...).
+        a = self.action_set
+        ok = torch.ones(len(a), dtype=torch.bool)
+        if 'vertical' not in allow: ok &= a[:, 2] == 0
+        if 'yaw' not in allow:      ok &= a[:, 3] == 0
+        if 'backward' not in allow: ok &= a[:, 0] >= 0
+        if 'hover' not in allow:    ok &= a.abs().sum(1) > 0
+        if not ok.any():
+            raise ValueError("the action mask removes every action; use --allow")
+        self.allowed = ok
+        self.allow = set(allow)
+        print(f"Loaded {ckpt_path}: {self.config['arch']} {self.config['mode']}, epoch {ckpt.get('epoch')}, "
+              f"val {ckpt.get('val')}")
+        print(f"  crop {self.crop_top}, image {self.image_size}, state keys {self.config['state_keys'] or 'none'}")
+        print(f"  allowed actions: {[tuple(round(v, 3) + 0.0 for v in x.tolist()) for x in a[ok]]}")
+
+    def state_tensor(self, state):
+        s = torch.tensor([[state.get(k, 0.0) for k in STATE_KEYS]], dtype=torch.float32)
+        s = (s - self.stats['state_stats']['mean']) / self.stats['state_stats']['std']
+        s = select_state(s, self.config)
+        return s.to(self.device) if s is not None else None
+
+    @torch.no_grad()
+    def __call__(self, frame_bgr, state):
+        x = preprocess_frame(frame_bgr, self.crop_top, self.image_size).to(self.device)
+        out = self.model(x, self.state_tensor(state)).float().cpu()[0]
+
+        if self.config['mode'] == 'classify':
+            probs = out.softmax(0)
+            self.ema = probs if self.ema is None else self.smooth * self.ema + (1 - self.smooth) * probs
+            p = self.ema.masked_fill(~self.allowed, -1.0)
+            i = int(p.argmax())
+            action = self.action_set[i].clone()
+            conf = float(self.ema[i])
+        else:
+            act = denormalize_actions(out[None], self.stats, self.config)[0]
+            self.ema = act if self.ema is None else self.smooth * self.ema + (1 - self.smooth) * act
+            action = self.ema.clone()
+            # same restrictions as the classifier's mask, then clamp to the demo range
+            action[0] = action[0].clamp(-MAX_SPEED if 'backward' in self.allow else 0.0, MAX_SPEED)
+            action[1:3] = action[1:3].clamp(-MAX_SPEED, MAX_SPEED)
+            action[3] = action[3].clamp(-MAX_YAW_RATE, MAX_YAW_RATE)
+            if 'vertical' not in self.allow: action[2] = 0.0
+            if 'yaw' not in self.allow:      action[3] = 0.0
+            conf = float('nan')
+        return [float(v) for v in action], conf
+
+
+# -------------------------------------------------------------- flight log
+class FlightRecorder:
+    """Writes the flight in the same layout as a demo (trial folder), so
+    `python analyze_il_data.py flight_logs/run_...` makes the video and plots."""
+
+    def __init__(self, crop_top, root='flight_logs'):
+        self.dir = Path(root) / f"run_{datetime.now():%Y%m%d_%H%M%S}"
+        (self.dir / 'images').mkdir(parents=True)
+        self.crop_top, self.log, self.t0, self.shape = crop_top, [], time.time(), None
+        self.q = queue.Queue()
+        self.thread = threading.Thread(target=self._writer, daemon=True)
+        self.thread.start()
+
+    def _writer(self):
+        while True:
+            item = self.q.get()
+            if item is None:
+                return
+            path, img = item
+            cv2.imwrite(str(path), img)
+
+    def add(self, frame, state, action, conf):
+        img = frame[self.crop_top:]
+        self.shape = list(img.shape)
+        name = f"frame_{len(self.log):06d}.jpg"
+        self.q.put((self.dir / 'images' / name, img.copy()))
+        self.log.append({'timestep': len(self.log), 'timestamp': time.time() - self.t0,
+                         'image_path': f"images/{name}", 'state': dict(state),
+                         'action': action, 'confidence': conf})
+
+    def close(self, rate_hz):
+        self.q.put(None)
+        self.thread.join(timeout=5)
+        if not self.log:
+            return
+        json.dump(self.log, open(self.dir / 'data_log.json', 'w'), indent=2)
+        duration = self.log[-1]['timestamp'] if len(self.log) > 1 else 1.0
+        json.dump({'session_name': self.dir.name, 'total_timesteps': len(self.log), 'duration': duration,
+                   'collection_rate_hz': rate_hz, 'crop_top': self.crop_top, 'image_shape': self.shape,
+                   'state_variables': STATE_KEYS, 'action_format': ['vx', 'vy', 'vz', 'yaw_rate'],
+                   'data_format': 'policy flight log'}, open(self.dir / 'metadata.json', 'w'), indent=2)
+        print(f"Flight log: {self.dir}  (python analyze_il_data.py {self.dir})")
+
+
+# ------------------------------------------------------------ crazyflie setup
+def wait_for_position_estimator(scf):
+    from cflib.crazyflie.log import LogConfig
+    from cflib.crazyflie.syncLogger import SyncLogger
+    print('Waiting for estimator to find position...')
+    cfg = LogConfig(name='Kalman Variance', period_in_ms=500)
+    for v in ('kalman.varPX', 'kalman.varPY', 'kalman.varPZ'):
+        cfg.add_variable(v, 'float')
+    hist = {v: [1000] * 10 for v in ('kalman.varPX', 'kalman.varPY', 'kalman.varPZ')}
+    with SyncLogger(scf, cfg) as logger:
+        for entry in logger:
+            for v in hist:
+                hist[v].append(entry[1][v])
+                hist[v].pop(0)
+            if all(max(h) - min(h) < 0.001 for h in hist.values()):
+                break
+
+
+def set_PID_controller(scf):
+    print('Initializing PID Controller')
+    scf.cf.param.set_value('stabilizer.controller', '1')
+    scf.cf.param.set_value('kalman.resetEstimation', '1')
+    time.sleep(0.1)
+    scf.cf.param.set_value('kalman.resetEstimation', '0')
+    wait_for_position_estimator(scf)
+    time.sleep(0.1)
+    print('Estimator converged')
+
+
+def start_state_logging(scf, state, rate_hz):
+    from cflib.crazyflie.log import LogConfig
+    period = int(1000 / rate_hz)
+    pos = LogConfig(name='Position', period_in_ms=period)
+    for v in ('x', 'y', 'z', 'vx', 'vy', 'vz'):
+        pos.add_variable(f'stateEstimate.{v}', 'float')
+    att = LogConfig(name='Attitude', period_in_ms=period)
+    for v in ('roll', 'pitch', 'yaw'):
+        att.add_variable(f'stabilizer.{v}', 'float')
+
+    def cb(ts, data, logconf):
+        for k, v in data.items():
+            state[k.split('.')[-1]] = v
+
+    for cfg in (pos, att):
+        scf.cf.log.add_config(cfg)
+        cfg.data_received_cb.add_callback(cb)
+        cfg.start()
+    return pos, att
+
+
+def emergency_stop(cf, mc):
+    """Same as keyboard_control_IL.py: disarm, stop setpoints, stop MotionCommander's thread."""
+    print("!!! EMERGENCY STOP - cutting motors !!!")
+    cf.platform.send_arming_request(False)
+    cf.commander.send_stop_setpoint()
+    if mc._thread is not None:
+        mc._thread.stop()
+        mc._thread = None
+    mc._is_flying = False
+
+
+# ---------------------------------------------------------------- main loop
+def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
+    """Runs the policy at args.rate Hz. `send(action)` commands the drone;
+    `should_stop()` returns a reason string to stop, or None."""
+    dt = 1.0 / args.rate
+    t_start = time.time()
+    x0 = state.get('x', 0.0)
+    n, infer_ms = 0, []
+    reason = None
+    while True:
+        t = time.time()
+        reason = should_stop()
+        if reason:
+            break
+        if t - t_start > args.max_time:
+            reason = f"time limit ({args.max_time:.0f} s)"
+            break
+        travelled = state.get('x', 0.0) - x0
+        if args.land_distance and travelled >= args.land_distance:
+            reason = f"reached {travelled:.2f} m forward"
+            break
+
+        frame, age = camera.latest()
+        if age > args.max_frame_age:
+            send([0.0, 0.0, 0.0, 0.0])  # hold position while the video drops out
+            if age > 4 * args.max_frame_age:
+                reason = f"no camera frame for {age:.1f} s"
+                break
+            time.sleep(dt)
+            continue
+
+        t_inf = time.time()
+        action, conf = policy(frame, state)
+        infer_ms.append(1000 * (time.time() - t_inf))
+        send(action)
+        if recorder:
+            recorder.add(frame, state, action, conf)
+
+        if n % 10 == 0:
+            print(f"t={t - t_start:5.1f}s  x={travelled:5.2f}m y={state.get('y', 0):5.2f}m  "
+                  f"cmd vx={action[0]:+.2f} vy={action[1]:+.2f} vz={action[2]:+.2f} yaw={action[3]:+.0f}  "
+                  f"p={conf:.2f}  infer {infer_ms[-1]:.0f} ms")
+        n += 1
+        time.sleep(max(0.0, dt - (time.time() - t)))
+
+    if infer_ms:
+        print(f"Stopped: {reason}. {n} steps, mean inference {np.mean(infer_ms):.1f} ms "
+              f"(max {np.max(infer_ms):.1f} ms)")
+    return reason
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--ckpt', default='checkpoints/policy.pt')
+    p.add_argument('--group', type=int, help="drone radio channel (not needed with --dry-run)")
+    p.add_argument('--camera', type=int, default=0, help="receiver index from camera_test.ipynb Part 1")
+    p.add_argument('--rate', type=float, default=20.0, help='control rate (Hz), as in the demos')
+    p.add_argument('--max-time', type=float, default=40.0, help='hard time limit on the policy (s)')
+    p.add_argument('--land-distance', type=float, default=None,
+                   help='land after flying this far forward (m). Default: mean of the demos in --data')
+    p.add_argument('--data', default='il_dataset', help='demo folder, only used for the default --land-distance')
+    p.add_argument('--smooth', type=float, default=0.3,
+                   help='EMA weight on the previous output, damps flicker between actions (0 = off)')
+    p.add_argument('--allow', default='', help='comma list to unmask: vertical,yaw,backward,hover')
+    p.add_argument('--max-frame-age', type=float, default=0.5, help='hold position if the newest frame is older (s)')
+    p.add_argument('--device', default='cpu')
+    p.add_argument('--record', action='store_true', help='save the flight to flight_logs/ (same format as a demo)')
+    p.add_argument('--dry-run', action='store_true', help='camera + model only, no drone: prints the commands')
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    torch.set_num_threads(max(1, torch.get_num_threads()))
+    allow = {a.strip() for a in args.allow.split(',') if a.strip()}
+    policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow)
+
+    if args.land_distance is None:
+        try:
+            args.land_distance = mean_forward_distance(args.data)
+            print(f"Landing after {args.land_distance:.2f} m forward (mean of the demos in {args.data})")
+        except Exception as e:
+            raise SystemExit(f"Couldn't read the demos for --land-distance ({e}); pass --land-distance <m>")
+
+    camera = LatestFrameCamera(args.camera)
+    # Warm up (first forward passes are slow) so takeoff isn't followed by a stall
+    for _ in range(3):
+        policy(camera.latest()[0], {})
+    policy.ema = None
+    recorder = FlightRecorder(policy.crop_top) if args.record else None
+
+    stop = {'reason': None}
+
+    def on_key(key):
+        try:
+            if getattr(key, 'char', None) == 'l':
+                stop['reason'] = "'l' pressed"
+            elif key == keyboard.Key.esc:
+                stop['reason'] = 'ESC'
+                stop['estop'] = True
+        except Exception:
+            pass
+
+    try:
+        from pynput import keyboard
+        listener = keyboard.Listener(on_press=on_key)
+        listener.start()
+        print("Keys: 'l' = land now, 'esc' = EMERGENCY STOP (motors off), Ctrl-C = land now")
+    except Exception as e:
+        listener = None
+        print(f"(keyboard listener unavailable: {e}; Ctrl-C still lands)")
+
+    try:
+        if args.dry_run:
+            print("\nDRY RUN: no drone. Move the camera by hand; Ctrl-C to stop.")
+            args.land_distance = None
+            try:
+                control_loop(policy, camera, {}, args, send=lambda a: None,
+                             should_stop=lambda: stop['reason'], recorder=recorder)
+            except KeyboardInterrupt:
+                print("\nStopped (Ctrl-C)")
+            return
+
+        if args.group is None:
+            raise SystemExit("--group <radio channel> is required to fly (or use --dry-run)")
+        import cflib.crtp
+        from cflib.crazyflie import Crazyflie
+        from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
+        from cflib.positioning.motion_commander import MotionCommander
+
+        cflib.crtp.init_drivers(enable_debug_driver=False)
+        uri = f'radio://0/{args.group}/2M'
+        state = {k: 0.0 for k in STATE_KEYS}
+        with SyncCrazyflie(uri, cf=Crazyflie(rw_cache='./cache')) as scf:
+            print("Connected!")
+            set_PID_controller(scf)
+            logs = start_state_logging(scf, state, args.rate)
+            mc = MotionCommander(scf)
+            cf = scf.cf
+            input("\nDrone flat and still, start position, course clear? Press Enter to take off...")
+
+            def send(a):
+                if stop.get('estop'):
+                    return
+                mc.start_linear_motion(a[0], a[1], a[2], a[3])
+
+            def should_stop():
+                return stop['reason']   # ESC: the finally block below cuts the motors
+
+            try:
+                cf.platform.send_arming_request(True)
+                time.sleep(1.0)
+                print("Taking off...")
+                mc.take_off(TAKEOFF_HEIGHT, velocity=TAKEOFF_VELOCITY)
+                print("Hovering 3 s (as in the demos)...")
+                time.sleep(3.0)
+                print("Policy in control")
+                control_loop(policy, camera, state, args, send, should_stop, recorder)
+            except KeyboardInterrupt:
+                print("\nCtrl-C")
+            finally:
+                if stop.get('estop'):
+                    emergency_stop(cf, mc)
+                else:
+                    print("Landing...")
+                    try:
+                        mc.start_linear_motion(0, 0, 0, 0)
+                        time.sleep(0.3)
+                        mc.land()
+                    except Exception as e:
+                        print(f"Land failed ({e}); cutting motors")
+                        emergency_stop(cf, mc)
+                cf.platform.send_arming_request(False)
+                for cfg in logs:
+                    cfg.stop()
+    finally:
+        if recorder:
+            recorder.close(args.rate)
+        if listener:
+            listener.stop()
+        camera.close()
+        print("Done!")
+
+
+if __name__ == '__main__':
+    main()
