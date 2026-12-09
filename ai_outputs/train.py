@@ -31,7 +31,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from dataloader import create_dataloaders, IMAGENET_MEAN, IMAGENET_STD, MIRROR_ACTION, _action_key
+from dataloader import create_dataloaders, split_trials, IMAGENET_MEAN, IMAGENET_STD, MIRROR_ACTION, _action_key
 from policy_model import build_model, select_state, nearest_action_class, denormalize_actions
 
 
@@ -81,6 +81,20 @@ def strong_photometric_aug(x, p_perm=0.3, p_gray=0.2, p_noise=0.3):
     x = x + noisy * torch.randn_like(x) * 0.03
     x = x.clamp(0, 1)
     return (x - mean) / std
+
+
+# ------------------------------------------------------------- label shift
+def shift_labels(dataset, k):
+    """Label frame i with the pilot's action at frame i+k of the same demo (in memory
+    only; the files are untouched). The pilot presses a key some frames after the
+    image that made them decide, so k>0 pairs each image with the decision it caused.
+    Clamped to the trial's trimmed range, so no idle (hover) labels leak in."""
+    if k == 0:
+        return
+    for trial in dataset.trials:
+        log, lo, hi = trial['data_log'], trial['start'], trial['end'] - 1
+        actions = [e['action'] for e in log]
+        trial['data_log'] = [dict(e, action=actions[min(max(i + k, lo), hi)]) for i, e in enumerate(log)]
 
 
 # ------------------------------------------------------------ class weights
@@ -193,6 +207,12 @@ def parse_args():
     p.add_argument('--no-pretrained', action='store_true', help='random init instead of ImageNet weights')
     p.add_argument('--select', default='balanced_acc', choices=['balanced_acc', 'acc', 'loss'],
                    help='validation metric used to keep the best checkpoint')
+    p.add_argument('--label-shift', type=int, default=0,
+                   help="label frame i with the action at frame i+K (K>0 = the pilot's reaction delay); "
+                        "applied to train and val")
+    p.add_argument('--train-all', action='store_true',
+                   help='train on every trial, the val trials too (their numbers are then not held out); '
+                        'saves the last epoch, so pick --epochs from a normal run')
     p.add_argument('--val-fraction', type=float, default=0.2)
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--num-workers', type=int, default=4)
@@ -209,10 +229,20 @@ def main():
 
     state_keys = [k.strip() for k in args.state_keys.split(',') if k.strip()]
     normalize_actions = args.mode == 'regress'
+    split = {}
+    if args.train_all:
+        train_trials, val_trials = split_trials(args.data, args.val_fraction, args.seed)
+        split = dict(train_trials=sorted(train_trials + val_trials), val_trials=val_trials)
+        print(f"--train-all: training on all {len(split['train_trials'])} trials; "
+              f"val trials {val_trials} are in training, so val numbers are NOT held out")
     train_loader, val_loader = create_dataloaders(
         args.data, batch_size=args.batch_size, num_workers=args.num_workers,
-        normalize_actions=normalize_actions, val_fraction=args.val_fraction, seed=args.seed)
+        normalize_actions=normalize_actions, val_fraction=args.val_fraction, seed=args.seed, **split)
     train_ds = train_loader.dataset
+    if args.label_shift:
+        shift_labels(train_ds, args.label_shift)
+        shift_labels(val_loader.dataset, args.label_shift)
+        print(f"Labels shifted by {args.label_shift} frames (train and val)")
     stats = train_ds.get_stats()
     action_set = stats['action_set']
 
@@ -254,7 +284,7 @@ def main():
         history.append({'epoch': epoch, 'train': tr, 'val': va})
 
         score = va[args.select]
-        improved = best is None or (score > best if higher_better else score < best)
+        improved = args.train_all or best is None or (score > best if higher_better else score < best)
         if improved:
             best, best_conf = score, conf
             torch.save({'model': model.state_dict(), 'stats': stats, 'config': config,
