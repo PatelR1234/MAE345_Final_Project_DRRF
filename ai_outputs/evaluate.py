@@ -27,6 +27,7 @@ import torch
 
 from dataloader import split_trials, CrazyflieILDataset, STATE_KEYS
 from fly_policy import PolicyRunner
+from policy_model import nearest_action_class
 
 
 def side(vy):
@@ -81,8 +82,15 @@ def main():
             raw = np.vstack([np.zeros((crop, 640, 3), np.uint8), saved])  # back to a 480-row frame
             pred, _ = policy(raw, entry['state'])
             demo = entry['action']
-            exact += int(np.allclose(pred, demo, atol=1e-3))
-            same_side += int(side(pred[1]) == side(demo[1]))
+            # Score against the demo action set. A regression output is continuous, so snap it
+            # to the nearest demo action first (as train.py does); otherwise it is never "exact"
+            # and any tiny vy counts as steering. The video still shows the raw command.
+            scored = pred
+            if policy.config['mode'] == 'regress':
+                i = int(nearest_action_class(torch.tensor([pred], dtype=torch.float32), policy.action_set)[0])
+                scored = policy.action_set[i].tolist()
+            exact += int(np.allclose(scored, demo, atol=1e-3))
+            same_side += int(side(scored[1]) == side(demo[1]))
             count += 1
             if args.video:
                 if writer is None:
