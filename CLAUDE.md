@@ -132,6 +132,8 @@ Next:
    (no yaw/vertical/backward/hover: masked in flight), l = save + land (press over the box: that's where the model
    learns to stop), n = discard. 15-20 clean demos: ~6 from the old start, ~4 from 0.3 m right and ~4 from 0.3 m left
    that come back to the box, a few late corrections onto the box, a few with lighting / pole-colour changes.
+   Full team plan: `ai_outputs/DATA_COLLECTION_PLAN.md` (held-out test demos, flight A/B log; written before the
+   Dec 10 flights, so its baseline is the regress model: use `models/mnv3_all.pt` (classify) instead).
 2. Baseline on them: `python ai_outputs/evaluate.py --ckpt models/mnv3_all.pt --data imitation_data --trials 39 ... --smooth 0.7`.
 3. Retrain classify on staff (`il_dataset/`, download from README link; not on this Mac yet) + own demos merged into
    one folder (`trial_01..38` + `trial_39..`): check on held-out own demos first, then `--train-all`,
