@@ -106,6 +106,8 @@ Next:
    `models/mnv3_all.pt`. Watch: regression steering too gently near poles; classify flickering (try `--smooth 0.7`).
 3. Real flights with `--record` (writes `flight_logs/`).
 4. Optional but the only thing likely to beat the current models: own demos on the actual course.
+   Full plan for the team: `ai_outputs/DATA_COLLECTION_PLAN.md` (own trials numbered from 39, only w/a/d keys,
+   held-out test demos, flight A/B log). Summary:
    - Record with `python keyboard_control_IL.py --group <ch> --camera <i> --crop 110` (staff used 110;
      the recorder's default 80 works but wastes pixels; anything >110 would crop all staff demos more).
      15-20 clean, smooth flights, varied starts; delete bad ones (the model copies mistakes). A few with
