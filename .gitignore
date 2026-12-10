@@ -5,7 +5,7 @@ __pycache__/
 cache/
 *.avi
 *.gif
-il_dataset.zip
+*.zip
 il_dataset/
 checkpoints/
 eval_videos/
