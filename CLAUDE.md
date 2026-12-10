@@ -113,7 +113,7 @@ Next:
      staff `trial_01..38` + own demos renumbered `trial_39...` (needs `il_dataset/` locally).
    - Check it helps: train regress on staff + ~2/3 of own demos, score on the remaining own demos vs the baseline.
    - Final: `python ai_outputs/train.py --data <merged> --arch mobilenet_v3_small --mode regress --train-all
-     --epochs 9 --name mnv3_combined_regress` (overnight on CPU), copy to `models/`, update `models/RESULTS.md`.
+     --epochs 9 --name mnv3_combined_regress` (hours on a CPU laptop, much faster on the Mac with `--device mps`; plugged in, `caffeinate -i`), copy to `models/`, update `models/RESULTS.md`.
 5. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides
    (numbers in `models/RESULTS.md`).
 The real-flight code path (cflib connect/takeoff/land) has not been run yet. Test it carefully, with
