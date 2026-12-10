@@ -102,7 +102,18 @@ Next:
    --land-distance 3.09 --camera <i>` while carrying the drone through the course; then the same with
    `models/mnv3_all.pt`. Watch: regression steering too gently near poles; classify flickering (try `--smooth 0.7`).
 3. Real flights with `--record` (writes `flight_logs/`).
-4. Optional: record own demos on the actual course (`keyboard_control_IL.py`), retrain on staff + own demos.
+4. Optional but the only thing likely to beat the current models: own demos on the actual course.
+   - Record with `python keyboard_control_IL.py --group <ch> --camera <i> --crop 110` (staff used 110;
+     the recorder's default 80 works but wastes pixels; anything >110 would crop all staff demos more).
+     15-20 clean, smooth flights, varied starts; delete bad ones (the model copies mistakes). A few with
+     changed lighting / differently colored obstacles if possible (only real examples of demo-day conditions).
+   - Baseline first, no training: `python ai_outputs/evaluate.py --ckpt models/mnv3_all_regress.pt
+     --data imitation_data --trials <their trial numbers> --smooth 0.5` (compare same-steering-side to ~68% on staff data).
+   - `train.py` reads one `--data` folder and trial numbers come from folder names, so merge into one folder:
+     staff `trial_01..38` + own demos renumbered `trial_39...` (needs `il_dataset/` locally).
+   - Check it helps: train regress on staff + ~2/3 of own demos, score on the remaining own demos vs the baseline.
+   - Final: `python ai_outputs/train.py --data <merged> --arch mobilenet_v3_small --mode regress --train-all
+     --epochs 9 --name mnv3_combined_regress` (overnight on CPU), copy to `models/`, update `models/RESULTS.md`.
 5. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides
    (numbers in `models/RESULTS.md`).
 The real-flight code path (cflib connect/takeoff/land) has not been run yet. Test it carefully, with
