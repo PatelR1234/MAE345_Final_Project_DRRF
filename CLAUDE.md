@@ -109,6 +109,12 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
 - Results (classify, valid runs): 2 goals; misses were all on the final straight (left/short from the old start,
   right from a start 0.3 m right, left when slid forward). It goes around poles fine but **never aims for the box**:
   the staff demos don't show this course's goal. Route depends strongly on the exact start spot. Fix = own demos.
+- **Final-straight analysis** (`python ai_outputs/final_straight.py`, needs the flight frames from the zip; sheets +
+  `paths.png` + `summary.csv` in `eval_videos/final_straight/`): from x = 1.6 m the box is clearly in view in every
+  miss, and the model's probabilities already lean the right way (left misses: P(right side) 0.25-0.31 vs P(left)
+  0.09-0.14; right misses: P(left) 0.20-0.23 vs P(right) 0.07-0.10), but F (~0.5-0.6) wins the argmax, so it flies
+  straight (0-3% steering) and keeps the lateral offset left over from the poles. It knows where the box is but too
+  weakly: own demos that steer onto the box from 1.6 m (from left and right offsets) are the fix.
 - Start spot: the flow sensor can't track the **white tape**: estimator never settles. Keep the drone's center on turf.
 - Jumpy height (runs 4, 7) was NOT the battery (run 8 on 3.48 V was steady). Unexplained; watch `z_std` in FLIGHTS.md.
 - Low drone battery (<3.7 V at rest) -> video static/colour breakup, radio link loss, brownouts. Charge to >= 3.9 V.
