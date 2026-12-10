@@ -14,7 +14,7 @@ its paths say `F2026/FinalProject/`, but here everything lives at this repo's ro
 - Python envs (anaconda at `/opt/anaconda3`):
   - `mae345` (python 3.9, from `env-mae345.yml`): has torch 2.5.1, torchvision 0.20.1, numpy 1.26,
     cflib 0.1.27, so it can run everything (the README's separate `mae345-il` env isn't needed here).
-    **Missing pynput** (`pip install pynput`), which keyboard_control_IL.py and fly_policy.py need.
+    pynput installed (keyboard_control_IL.py and fly_policy.py need it).
   - `drone/`: a python 3.13 venv with cfclient + cflib (for cfclient / firmware flashing). Self-ignored,
     not tracked. It was created at `../F2026/drone` and moved, so its `bin/` scripts may point at
     the old path; recreate it if they break.
@@ -22,7 +22,8 @@ its paths say `F2026/FinalProject/`, but here everything lives at this repo's ro
   cameras on replug. Check with notebook Part 1; `keyboard_control_IL.py` refuses non-640x480 cameras.
 - `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is only needed to train or replay, not to fly (link in README).
   It must contain `trial_01 ... trial_38` directly (watch for `il_dataset/il_dataset/` nesting).
-- `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/`, `runs/` (not `imitation_data/`, not `models/`).
+- `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/*/images/` (raw flight frames), `runs/`
+  (not `imitation_data/`, not `models/`, not the rest of `flight_logs/`).
 
 ## Files
 Course-provided (don't change their data format):
@@ -40,7 +41,7 @@ Course-provided (don't change their data format):
   final-project pipeline.
 
 AI-written (with Claude), in **`ai_outputs/`**. The top-level pipeline below has been trained and replayed on
-the real demos (`models/`, `models/RESULTS.md`), not yet flown. Keep new AI-written
+the real demos (`models/`, `models/RESULTS.md`) and flown on the real course (Dec 10 2026, `flight_logs/FLIGHTS.md`). Keep new AI-written
 code in this folder. Each file puts the repo root on `sys.path` (`ROOT = Path(__file__).resolve().parent.parent`)
 to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`, `ROOT/checkpoints`,
 `ROOT/eval_videos`, `ROOT/flight_logs`. Run from the repo root as `python ai_outputs/train.py ...`.
@@ -57,7 +58,12 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
 - `ai_outputs/fly_policy.py`: PID + estimator wait, arm, take off 0.5 m, 3 s hover (matches demos), policy at 20 Hz.
   Latest-frame camera thread; action mask (forward/sideways/diagonals by default, `--allow`); EMA `--smooth`;
   lands at `--land-distance` (default = demos' mean forward distance), `--max-time`, `l`/Ctrl-C; `esc` =
-  motor cut; holds if video stale >0.5 s, lands >2 s. `--dry-run`, `--record` (demo-format folder in `flight_logs/`).
+  motor cut; holds if video stale or receiver static (`frame_is_static`) >0.5 s, lands >2 s. `--dry-run`, `--record`
+  (demo-format folder in `flight_logs/`, settings + stop reason in its metadata.json, battery `vbat` per step).
+  Safety checks: estimator wait times out at 30 s; arming confirmed via `supervisor.info`; aborts if height <0.3 m
+  after takeoff; stops when telemetry stops for 1 s (radio link lost).
+- `ai_outputs/flight_summary.py`: builds `flight_logs/FLIGHTS.md` + `flights.csv` from every `flight_logs/run_*` and
+  `flight_logs/notes.json` (what was seen: result, miss). `--last --result ... --miss ... --note ...` annotates a run.
 - `ai_outputs/run_through.py`: guided steps for a flight session (camera live view with crop line -> `fly_policy.py --dry-run`
   -> short `--max-time 15` test flight -> repeatable full-course flights, all `--record`). Only builds fly_policy.py
   commands. `python ai_outputs/run_through.py --camera <i> --group <ch>` (`--ckpt`, `--smooth`, `--land-distance`).
@@ -86,11 +92,32 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   small_cnn ~4 ms per frame (budget 50 ms). Re-measure on the Mac (MPS may be faster).
 
 ## Trained models (Dec 2026)
-- `models/` (tracked): `mnv3_all_regress.pt` (try first), `mnv3_all.pt` (classify fallback), `mnv3.pt`
+- `models/` (tracked): `mnv3_all.pt` (classify: **the one to fly**, see Real flights), `mnv3_all_regress.pt` (regress), `mnv3.pt`
   (held-out baseline), `RESULTS.md` (all runs + conclusions), `README.md` (fly commands).
-  Without `il_dataset/`, pass `--land-distance 3.09` to fly_policy.py.
-- Results: regression beat classification on same-steering-side on every split (+2.8 pts); label shift,
+  Without `il_dataset/`, pass `--land-distance` (2.7 on the Dec 10 course) to fly_policy.py.
+- Offline results: regression beat classification on same-steering-side on every split (+2.8 pts), but flew worse; label shift,
   resnet18, small_cnn, stronger regularization, class weights didn't help; `--smooth` 0.5-0.7 best.
+
+## Real flights (Dec 10 2026, this Mac): setup and lessons
+- Camera 0 = receiver (640x480; built-in + iPhone are 1 and 2). Drone radio group 3 (`radio://0/3/2M`).
+- Command used: `python ai_outputs/fly_policy.py --ckpt models/mnv3_all.pt --group 3 --camera 0 --smooth 0.7
+  --land-distance 2.7 --max-time 25 --record`. All flights + notes: `flight_logs/FLIGHTS.md` (raw frames not in git).
+- **Classification beats regression on the real course** (opposite of offline): regression steered weakly
+  (max |vy| 0.15, 9-17% of steps) and missed 2 ft left; classification dodges every pole with full 0.2 m/s moves.
+  The user chose to stick with classification (`mnv3_all.pt`, `--smooth 0.7`).
+- **This course is shorter than the staff course**: landing at 3.09 m hits the net. 2.6-2.7 m lands at the box.
+- Results (classify, valid runs): 2 goals; misses were all on the final straight (left/short from the old start,
+  right from a start 0.3 m right, left when slid forward). It goes around poles fine but **never aims for the box**:
+  the staff demos don't show this course's goal. Route depends strongly on the exact start spot. Fix = own demos.
+- Start spot: the flow sensor can't track the **white tape**: estimator never settles. Keep the drone's center on turf.
+- Jumpy height (runs 4, 7) was NOT the battery (run 8 on 3.48 V was steady). Unexplained; watch `z_std` in FLIGHTS.md.
+- Low drone battery (<3.7 V at rest) -> video static/colour breakup, radio link loss, brownouts. Charge to >= 3.9 V.
+- Mac on battery at 1% throttled inference to 121 ms (2.8 s stalls): fly with the Mac plugged in.
+- After a motor cut + drop, the drone armed but motors reported 0 RPM and the firmware disarmed at its 2 s
+  `supervisor.spinupTimeout` (`canFly` never set); fixed by hand on the hardware. Diagnose with `supervisor.info`, `rpm.m1-4`.
+- **`esc`/`l` do NOT work when fly_policy.py runs under Claude Code** ("This process is not trusted": no Input
+  Monitoring for that app). Stops there = land distance / `--max-time` / safety checks. Run from a Terminal with
+  Input Monitoring + Accessibility for working keys (required for keyboard_control_IL.py).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
@@ -100,24 +127,15 @@ New training is only worth it with new demos (every model plateaus near 64% exac
 `train.py` also has `--label-shift K` and `--train-all` (final model on every trial, saves last epoch).
 
 Next:
-1. Setup on this machine: `pip install pynput` in `mae345`; find the receiver's camera index.
-2. Dry run: `python ai_outputs/fly_policy.py --ckpt models/mnv3_all_regress.pt --dry-run --smooth 0.5
-   --land-distance 3.09 --camera <i>` while carrying the drone through the course; then the same with
-   `models/mnv3_all.pt`. Watch: regression steering too gently near poles; classify flickering (try `--smooth 0.7`).
-3. Real flights with `--record` (writes `flight_logs/`).
-4. Optional but the only thing likely to beat the current models: own demos on the actual course.
-   - Record with `python keyboard_control_IL.py --group <ch> --camera <i> --crop 110` (staff used 110;
-     the recorder's default 80 works but wastes pixels; anything >110 would crop all staff demos more).
-     15-20 clean, smooth flights, varied starts; delete bad ones (the model copies mistakes). A few with
-     changed lighting / differently colored obstacles if possible (only real examples of demo-day conditions).
-   - Baseline first, no training: `python ai_outputs/evaluate.py --ckpt models/mnv3_all_regress.pt
-     --data imitation_data --trials <their trial numbers> --smooth 0.5` (compare same-steering-side to ~68% on staff data).
-   - `train.py` reads one `--data` folder and trial numbers come from folder names, so merge into one folder:
-     staff `trial_01..38` + own demos renumbered `trial_39...` (needs `il_dataset/` locally).
-   - Check it helps: train regress on staff + ~2/3 of own demos, score on the remaining own demos vs the baseline.
-   - Final: `python ai_outputs/train.py --data <merged> --arch mobilenet_v3_small --mode regress --train-all
-     --epochs 9 --name mnv3_combined_regress` (hours on a CPU laptop, much faster on the Mac with `--device mps`; plugged in, `caffeinate -i`), copy to `models/`, update `models/RESULTS.md`.
-5. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides
-   (numbers in `models/RESULTS.md`).
-The real-flight code path (cflib connect/takeoff/land) has not been run yet. Test it carefully, with
-the emergency stop ready.
+1. Record own demos on this course (steps given Dec 10): `python keyboard_control_IL.py --group 3 --camera 0 --crop 110`
+   from the user's Terminal, trial numbers from 39. Keys u (takeoff, records after 3 s hover), w / a / d only
+   (no yaw/vertical/backward/hover: masked in flight), l = save + land (press over the box: that's where the model
+   learns to stop), n = discard. 15-20 clean demos: ~6 from the old start, ~4 from 0.3 m right and ~4 from 0.3 m left
+   that come back to the box, a few late corrections onto the box, a few with lighting / pole-colour changes.
+2. Baseline on them: `python ai_outputs/evaluate.py --ckpt models/mnv3_all.pt --data imitation_data --trials 39 ... --smooth 0.7`.
+3. Retrain classify on staff (`il_dataset/`, download from README link; not on this Mac yet) + own demos merged into
+   one folder (`trial_01..38` + `trial_39..`): check on held-out own demos first, then `--train-all`,
+   `--mode classify --arch mobilenet_v3_small --device mps` (Mac plugged in, `caffeinate -i`). Copy to `models/`,
+   update `models/RESULTS.md`, fly with the same command, record + annotate with flight_summary.py.
+4. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides
+   (numbers in `models/RESULTS.md`, flights in `flight_logs/FLIGHTS.md`).

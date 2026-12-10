@@ -1,0 +1,30 @@
+{
+  "session_name": "run_20261210_162227",
+  "total_timesteps": 283,
+  "duration": 31.07184600830078,
+  "collection_rate_hz": 20.0,
+  "crop_top": 110,
+  "image_shape": [
+    370,
+    640,
+    3
+  ],
+  "state_variables": [
+    "x",
+    "y",
+    "z",
+    "vx",
+    "vy",
+    "vz",
+    "roll",
+    "pitch",
+    "yaw"
+  ],
+  "action_format": [
+    "vx",
+    "vy",
+    "vz",
+    "yaw_rate"
+  ],
+  "data_format": "policy flight log"
+}

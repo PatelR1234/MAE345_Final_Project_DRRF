@@ -8,6 +8,8 @@ Written with Claude. They import `dataloader.py` from the repo root, and default
 | `train.py` | Trains on `il_dataset/`, saves `checkpoints/<name>.pt` (weights + data stats + config) |
 | `evaluate.py` | Replays validation demos through the policy offline: accuracy + overlay videos |
 | `fly_policy.py` | Flies the policy (or `--dry-run`: camera + model only, no drone) |
+| `flight_summary.py` | One table of every recorded flight (`flight_logs/FLIGHTS.md`, `flights.csv`) + your notes |
+| `run_through.py` | Guided camera check -> dry run -> test flight -> full-course flights |
 
 ## Quick start
 
@@ -35,4 +37,16 @@ python analyze_il_data.py flight_logs/run_...          # video + plots of the po
 - **Action mask:** by default only forward / sideways / diagonal commands can be chosen. Climb, yaw, backward and hover are masked out, so the drone can't stall in front of a pole. `--allow hover,yaw,...` unmasks them.
 - `--smooth 0.3`: EMA over the class probabilities, to damp flicker between neighbouring actions.
 - **Landing:** after `--land-distance` metres forward (default: the demos' mean, from `il_dataset/`), or `--max-time`, or `l` / Ctrl-C (land), or `esc` (cut motors).
-- The camera is read in a background thread and only the newest frame is used. If the video drops out for more than 0.5 s the drone holds position, and after 2 s it lands.
+- The camera is read in a background thread and only the newest frame is used. If the video drops out **or turns to receiver static** (`frame_is_static`) for more than 0.5 s the drone holds position, and after 2 s it lands.
+- **Safety checks** (added after the first real flights, Dec 10 2026): the estimator wait gives up after 30 s (never takes off late, unattended); arming is confirmed from `supervisor.info` (one retry, else abort); after takeoff + hover the height must be > 0.3 m or the policy never starts; no telemetry for 1 s = radio link lost -> stop (the drone's watchdog cuts the motors).
+- Battery voltage is printed before takeoff (warns < 3.7 V) and logged every step.
+
+## Flight log
+
+```
+python ai_outputs/fly_policy.py --ckpt models/mnv3_all.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+python ai_outputs/flight_summary.py --last --result "GOAL" --miss "" --note "what you saw"   # annotate the newest run
+python ai_outputs/flight_summary.py                                                         # rebuild the table
+```
+
+Each `flight_logs/run_*/metadata.json` holds the flight's settings and why it stopped; `data_log.json` the state/action per step. The raw frames (`images/`) are not in git (330 MB for 17 runs); `trajectory.mp4` is.

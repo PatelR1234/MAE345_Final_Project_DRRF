@@ -1,0 +1,45 @@
+{
+  "session_name": "run_20261210_163350",
+  "total_timesteps": 272,
+  "duration": 30.880149841308594,
+  "collection_rate_hz": 20.0,
+  "crop_top": 110,
+  "image_shape": [
+    370,
+    640,
+    3
+  ],
+  "state_variables": [
+    "x",
+    "y",
+    "z",
+    "vx",
+    "vy",
+    "vz",
+    "roll",
+    "pitch",
+    "yaw"
+  ],
+  "action_format": [
+    "vx",
+    "vy",
+    "vz",
+    "yaw_rate"
+  ],
+  "data_format": "policy flight log",
+  "flight": {
+    "ckpt": "models/mnv3_all.pt",
+    "mode": "classify",
+    "smooth": 0.7,
+    "land_distance": 2.6,
+    "max_time": 25.0,
+    "allow": [],
+    "group": 3,
+    "camera": 0,
+    "dry_run": false,
+    "stop_reason": "reached 2.61 m forward",
+    "vbat_preflight": 3.911,
+    "link_lost": false,
+    "estop": false
+  }
+}

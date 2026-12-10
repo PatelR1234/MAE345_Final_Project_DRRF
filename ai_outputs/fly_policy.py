@@ -216,21 +216,36 @@ class FlightRecorder:
 
 
 # ------------------------------------------------------------ crazyflie setup
-def wait_for_position_estimator(scf):
+def wait_for_position_estimator(scf, timeout=30.0):
+    """Wait until the Kalman variances settle. Gives up after `timeout` s, so a drone
+    that connected but sends nothing (dead battery, powered off) can never take off
+    later, unattended, when it suddenly converges."""
     from cflib.crazyflie.log import LogConfig
-    from cflib.crazyflie.syncLogger import SyncLogger
     print('Waiting for estimator to find position...')
     cfg = LogConfig(name='Kalman Variance', period_in_ms=500)
     for v in ('kalman.varPX', 'kalman.varPY', 'kalman.varPZ'):
         cfg.add_variable(v, 'float')
     hist = {v: [1000] * 10 for v in ('kalman.varPX', 'kalman.varPY', 'kalman.varPZ')}
-    with SyncLogger(scf, cfg) as logger:
-        for entry in logger:
-            for v in hist:
-                hist[v].append(entry[1][v])
-                hist[v].pop(0)
-            if all(max(h) - min(h) < 0.001 for h in hist.values()):
-                break
+    got = {'n': 0}
+    done = threading.Event()
+
+    def cb(ts, data, logconf):
+        got['n'] += 1
+        for v in hist:
+            hist[v].append(data[v])
+            hist[v].pop(0)
+        if all(max(h) - min(h) < 0.001 for h in hist.values()):
+            done.set()
+
+    scf.cf.log.add_config(cfg)
+    cfg.data_received_cb.add_callback(cb)
+    cfg.start()
+    ok = done.wait(timeout)
+    cfg.stop()
+    if not ok:
+        why = ('no data from the drone: battery dead / drone off / radio' if got['n'] == 0
+               else 'estimate never settled: is the drone flat and still, flow deck OK?')
+        raise SystemExit(f"Estimator not ready after {timeout:.0f} s ({why}). Not taking off.")
 
 
 def set_PID_controller(scf):
@@ -261,11 +276,30 @@ def start_state_logging(scf, state, rate_hz, link=None):
         if link is not None:
             link['last'] = time.time()   # telemetry is arriving, so the radio link is up
 
-    for cfg in (pos, att):
+    cfgs = [pos, att]
+    if 'info' in scf.cf.log.toc.toc.get('supervisor', {}):   # arming / crash flags (newer firmware)
+        sup = LogConfig(name='Supervisor', period_in_ms=period)
+        sup.add_variable('supervisor.info', 'uint16_t')
+        cfgs.append(sup)
+    for cfg in cfgs:
         scf.cf.log.add_config(cfg)
         cfg.data_received_cb.add_callback(cb)
         cfg.start()
-    return pos, att
+    return cfgs
+
+
+SUPERVISOR_BITS = ['canBeArmed', 'isArmed', 'autoArm', 'canFly', 'isFlying', 'isTumbled', 'isLocked',
+                   'isCrashed', 'hlFlying', 'hlTrajFinished', 'hlDisabled']
+
+
+def supervisor_flags(info):
+    """supervisor.info bitfield -> {name: bool} (Crazyflie firmware supervisor)."""
+    info = int(info)
+    return {n: bool(info >> b & 1) for b, n in enumerate(SUPERVISOR_BITS)}
+
+
+def supervisor_names(info):
+    return ', '.join(n for n, v in supervisor_flags(info).items() if v) or 'no flags'
 
 
 def emergency_stop(cf, mc):
@@ -462,10 +496,21 @@ def main():
             try:
                 cf.platform.send_arming_request(True)
                 time.sleep(1.0)
+                if 'info' in state and not supervisor_flags(state['info']).get('isArmed'):
+                    print(f"Not armed yet ({supervisor_names(state['info'])}); retrying arming...")
+                    cf.platform.send_arming_request(True)
+                    time.sleep(1.5)
+                    if not supervisor_flags(state['info']).get('isArmed'):
+                        stop['reason'] = (f"drone refused to arm: {supervisor_names(state['info'])}. "
+                                          "Power-cycle it, set it flat, check props")
+                        raise RuntimeError(stop['reason'])
                 print("Taking off...")
                 mc.take_off(TAKEOFF_HEIGHT, velocity=TAKEOFF_VELOCITY)
                 print("Hovering 3 s (as in the demos)...")
                 time.sleep(3.0)
+                if state.get('z', 0.0) < 0.6 * TAKEOFF_HEIGHT and not stop['reason']:
+                    stop['reason'] = (f"did not take off (height {state.get('z', 0.0):.2f} m): "
+                                      "check props / motors / battery")
                 if should_stop():
                     print(f"Not starting the policy: {stop['reason']}")
                 else:
@@ -473,6 +518,8 @@ def main():
                     reason = control_loop(policy, camera, state, args, send, should_stop, recorder)
                     if recorder:
                         recorder.info['stop_reason'] = reason
+            except RuntimeError as e:
+                print(f"Aborted: {e}")
             except KeyboardInterrupt:
                 print("\nCtrl-C")
                 if recorder:
