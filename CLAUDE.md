@@ -22,7 +22,7 @@ its paths say `F2026/FinalProject/`, but here everything lives at this repo's ro
   cameras on replug. Check with notebook Part 1; `keyboard_control_IL.py` refuses non-640x480 cameras.
 - `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is only needed to train or replay, not to fly (link in README).
   It must contain `trial_01 ... trial_38` directly (watch for `il_dataset/il_dataset/` nesting).
-- `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/` (not `imitation_data/`).
+- `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/`, `runs/` (not `imitation_data/`, not `models/`).
 
 ## Files
 Course-provided (don't change their data format):
@@ -39,7 +39,8 @@ Course-provided (don't change their data format):
 - `quad_utils/`, `quad_data/`: quadrotor model, plotting, LQR gains from earlier labs. Not used by the
   final-project pipeline.
 
-AI-written (with Claude), in **`ai_outputs/`**, tested only on SYNTHETIC demos. Keep new AI-written
+AI-written (with Claude), in **`ai_outputs/`**. The top-level pipeline below has been trained and replayed on
+the real demos (`models/`, `models/RESULTS.md`), not yet flown. Keep new AI-written
 code in this folder. Each file puts the repo root on `sys.path` (`ROOT = Path(__file__).resolve().parent.parent`)
 to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`, `ROOT/checkpoints`,
 `ROOT/eval_videos`, `ROOT/flight_logs`. Run from the repo root as `python ai_outputs/train.py ...`.
@@ -57,6 +58,20 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   Latest-frame camera thread; action mask (forward/sideways/diagonals by default, `--allow`); EMA `--smooth`;
   lands at `--land-distance` (default = demos' mean forward distance), `--max-time`, `l`/Ctrl-C; `esc` =
   motor cut; holds if video stale >0.5 s, lands >2 s. `--dry-run`, `--record` (demo-format folder in `flight_logs/`).
+- `ai_outputs/classifier/` (newer, image-only classifier; `ROOT = parents[2]`), outputs in `runs/<run_name>/`:
+  - `models.py`: resnet18 / mobilenet_v3_small + 1x1 conv + `GridPool` (3x4) + MLP. `GridPool` is a
+    hand-written AdaptiveAvgPool2d because MPS can't pool 5x8 -> 3x4. `action_names()` gives "fwd-left" etc.
+  - `train.py`: inverse-sqrt class-weighted CE (`--loss ce` = plain), `robust_photometric_aug` on the
+    normalized GPU batch (unnormalize -> brightness/contrast/gamma, YIQ hue rotation/saturation, grayscale
+    p=0.2, blur -> renormalize; `--no-extra-aug`), AdamW, warmup + cosine, backbone LR x0.1. Writes best.pt /
+    last.pt, log.csv, curves, confusion, gradcam, aug_examples, latency.json, summary.json. `--smoke` = quick check.
+  - `predict.py`: `load_policy(ckpt)` -> callable(raw BGR 640x480) -> (vx, vy, vz, yaw_rate, probs);
+    `python predict.py --ckpt ...` self-test (bit-exact vs the dataloader on synthetic data).
+  - Written in parallel with the real-data runs; tested on synthetic demos only (97% val after 5 epochs),
+    never trained on `il_dataset/`. Its defaults (resnet18, class weights) are what `models/RESULTS.md` found
+    didn't help, so if used, start from `--arch mobilenet_v3_small`. Not needed for flying (`models/` is).
+    ~12 s/epoch per 1,760 frames on MPS (M3 Pro); resnet18 measured 8.7 ms/frame CPU, 5.8 ms MPS on this Mac.
+    Keep the Mac plugged in and run under `caffeinate -i`: a battery-powered run slept mid-training.
 
 ## Key decisions / lessons
 - **Don't use global average pooling before the head.** It discards obstacle position. On synthetic

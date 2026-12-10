@@ -10,3 +10,4 @@ il_dataset/
 checkpoints/
 eval_videos/
 flight_logs/
+runs/
