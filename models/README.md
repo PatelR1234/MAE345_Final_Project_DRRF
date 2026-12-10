@@ -14,6 +14,12 @@ About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
 
 ## Flying (from the repo root)
 
+Easiest: the guided run-through (camera check -> dry run -> short test flight -> full course; Enter / s = skip / q = quit at each step). Close camera_test.ipynb first, only one program can use the camera.
+```
+python ai_outputs/run_through.py --camera <receiver index> --group <radio channel>
+```
+Or run each step yourself:
+
 `il_dataset/` isn't needed to fly, but without it pass `--land-distance 3.09`
 (the demos' mean forward distance, which is otherwise read from the dataset):
 

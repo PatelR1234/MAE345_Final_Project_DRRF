@@ -55,7 +55,7 @@ class LatestFrameCamera:
             raise RuntimeError(f"Could not open camera {index}")
         ok, frame = self.cap.read()
         if not ok or frame is None:
-            raise RuntimeError(f"Camera {index} opened but gave no frame -- is the receiver plugged in?")
+            raise RuntimeError(f"Camera {index} opened but gave no frame -- is the receiver plugged in, or is another program (the notebook, a camera app) using it?")
         size = (frame.shape[1], frame.shape[0])
         if size != RECEIVER_FRAME_SIZE:
             self.cap.release()

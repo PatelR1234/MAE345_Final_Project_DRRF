@@ -58,6 +58,9 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   Latest-frame camera thread; action mask (forward/sideways/diagonals by default, `--allow`); EMA `--smooth`;
   lands at `--land-distance` (default = demos' mean forward distance), `--max-time`, `l`/Ctrl-C; `esc` =
   motor cut; holds if video stale >0.5 s, lands >2 s. `--dry-run`, `--record` (demo-format folder in `flight_logs/`).
+- `ai_outputs/run_through.py`: guided steps for a flight session (camera live view with crop line -> `fly_policy.py --dry-run`
+  -> short `--max-time 15` test flight -> repeatable full-course flights, all `--record`). Only builds fly_policy.py
+  commands. `python ai_outputs/run_through.py --camera <i> --group <ch>` (`--ckpt`, `--smooth`, `--land-distance`).
 - `ai_outputs/classifier/` (newer, image-only classifier; `ROOT = parents[2]`), outputs in `runs/<run_name>/`:
   - `models.py`: resnet18 / mobilenet_v3_small + 1x1 conv + `GridPool` (3x4) + MLP. `GridPool` is a
     hand-written AdaptiveAvgPool2d because MPS can't pool 5x8 -> 3x4. `action_names()` gives "fwd-left" etc.
