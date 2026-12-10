@@ -20,7 +20,7 @@ its paths say `F2026/FinalProject/`, but here everything lives at this repo's ro
     the old path; recreate it if they break.
 - Camera index: receiver is usually not 0 on a Mac with a built-in camera, and macOS can renumber
   cameras on replug. Check with notebook Part 1; `keyboard_control_IL.py` refuses non-640x480 cameras.
-- `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is **not downloaded yet** (link in README).
+- `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is only needed to train or replay, not to fly (link in README).
   It must contain `trial_01 ... trial_38` directly (watch for `il_dataset/il_dataset/` nesting).
 - `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/` (not `imitation_data/`).
 
@@ -75,12 +75,20 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   resnet18, small_cnn, stronger regularization, class weights didn't help; `--smooth` 0.5-0.7 best.
 
 ## Status / next steps
-0. Setup: `pip install pynput` in `mae345`; download + unzip `il_dataset/`.
-1. `python dataloader.py` on the real data: check action set + counts.
-2. `python ai_outputs/train.py --name r18`. Look at the final confusion table.
-3. `python ai_outputs/evaluate.py --ckpt checkpoints/r18.pt --video`, then watch the videos.
-4. `python ai_outputs/fly_policy.py --dry-run` while carrying the drone through the course, then real flights with `--record`.
-5. Compare alternatives for the slides: classify vs regress, resnet18 vs mobilenet, with/without `--no-extra-aug`.
-6. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides.
+Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
+slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
+label shift, smoothing, 5 train/val splits). **Don't retrain to reproduce these**: use `models/`.
+New training is only worth it with new demos (every model plateaus near 64% exact match).
+`train.py` also has `--label-shift K` and `--train-all` (final model on every trial, saves last epoch).
+
+Next:
+1. Setup on this machine: `pip install pynput` in `mae345`; find the receiver's camera index.
+2. Dry run: `python ai_outputs/fly_policy.py --ckpt models/mnv3_all_regress.pt --dry-run --smooth 0.5
+   --land-distance 3.09 --camera <i>` while carrying the drone through the course; then the same with
+   `models/mnv3_all.pt`. Watch: regression steering too gently near poles; classify flickering (try `--smooth 0.7`).
+3. Real flights with `--record` (writes `flight_logs/`).
+4. Optional: record own demos on the actual course (`keyboard_control_IL.py`), retrain on staff + own demos.
+5. Demo day: 2 nominal flights, 1 with a lighting change, 1 with different-colored obstacles; 4-5 slides
+   (numbers in `models/RESULTS.md`).
 The real-flight code path (cflib connect/takeoff/land) has not been run yet. Test it carefully, with
 the emergency stop ready.
