@@ -1,27 +1,28 @@
 # Plan: collecting our own demos and testing the retrained policy
 
 Goal: add demos flown on **our** course to the 38 staff demos, retrain, and show with numbers that it
-flies better than the current model (`models/mnv3_all_regress.pt`).
+flies better than the current model (`models/mnv3_all.pt`, classify, `--smooth 0.7 --land-distance 2.7`: it flew best
+on Dec 10; it dodges poles but never aims for the box, because the staff demos don't show our goal).
 
-## 0. Before recording: write down the 9 policy flights
+## 0. Before recording: the policy flights so far
 
-Fill this in for the 9 flights already done (the `flight_logs/` folders), and keep using it for every
-policy flight. It is the "before" number for the slides, and it shows which situations to demo more.
-
-| # | model | layout | lighting | reached goal? | hit a pole? where / what happened |
-|---|---|---|---|---|---|
-| 1 | mnv3_all_regress | A | normal | | |
+Done: `flight_logs/FLIGHTS.md` has all 17 Dec 10 flights with notes (2 goals; misses all on the final
+straight). After every new policy flight annotate it with
+`python ai_outputs/flight_summary.py --last --result ... --miss ... --note ...`. These are the "before" numbers
+for the slides, and they show where to start the recovery demos.
 
 **Success** = reaches the goal region without touching a pole and without a manual land / `esc`.
 
 ## 1. Recording setup (same every time)
 
 ```
-python keyboard_control_IL.py --group <channel> --camera 0 --crop 110
+python keyboard_control_IL.py --group 3 --camera 0 --crop 110
 ```
 - **Trial number:** when it asks, start at **39** and count up (39, 40, ...). The staff demos are
   1-38, so the two sets can be merged without renaming anything.
 - **`--crop 110`**, the crop the staff demos used.
+- Run it from a **Terminal** with Input Monitoring + Accessibility (under Claude Code the keys don't work).
+- Start with the drone's centre on turf, not the white tape (the flow sensor can't track tape).
 - Camera mounted at the same angle as in the policy flights. Don't bend the mount between sessions.
 - Fresh battery when the drone starts to sag (sagging changes how it flies). Expect ~4-5 demos per battery.
 - The recorder takes off to 0.5 m and hovers 3 s, then starts recording, the same as `fly_policy.py`.
@@ -34,7 +35,7 @@ python keyboard_control_IL.py --group <channel> --camera 0 --crop 110
   and always pick the side with more room. If the same view sometimes means left and sometimes
   right, the model learns neither.
 - **Smooth.** Hold keys rather than tapping them.
-- **Fly through to the goal region**, then `l` = save and land. Anything that goes wrong (touch, wobble,
+- **Fly to the box and press `l` over it** (= save and land): where you land is where the model learns to stop. Anything that goes wrong (touch, wobble,
   wrong key, late dodge): **`n` = discard**. A bad demo is worse than no demo.
 - After each saved demo, glance at the `analyze_il_data.py` output that pops up (it runs automatically).
 
@@ -60,17 +61,18 @@ Keep a session log (a shared sheet is fine):
 
 1. **Baseline:** score the current model on the held-out test demos:
    ```
-   python ai_outputs/evaluate.py --ckpt models/mnv3_all_regress.pt --data imitation_data --trials <test numbers> --smooth 0.5
+   python ai_outputs/evaluate.py --ckpt models/mnv3_all.pt --data imitation_data --trials <test numbers> --smooth 0.7
    ```
    The main number is "same steering side": it was ~68% on the staff demos.
 2. **Merge:** copy `il_dataset/trial_01..38` and our `imitation_data/trial_39...` into one folder, e.g.
    `il_combined/`. Move the test trials out of it so they can't leak into training.
-3. **Retrain** (regression, like the current best):
+3. **Retrain** (classification, the mode that flew best):
    ```
-   python ai_outputs/train.py --data il_combined --arch mobilenet_v3_small --mode regress --train-all --epochs 9 --name mnv3_combined_regress
+   python ai_outputs/train.py --data il_combined --arch mobilenet_v3_small --mode classify --train-all --epochs 7 --name mnv3_combined
    ```
-   On the Mac: plugged in, under `caffeinate -i`.
-4. **Compare** on the same test demos: run the same `evaluate.py` command with `--ckpt checkpoints/mnv3_combined_regress.pt`.
+   On the Mac: add `--device mps`, plugged in, under `caffeinate -i`.
+   Check first without `--train-all` on staff + most own demos (test demos moved out), then train the final one.
+4. **Compare** on the same test demos: run the same `evaluate.py` command with `--ckpt checkpoints/mnv3_combined.pt`.
    Better than the baseline = keep it. Add `--video` to see both models' choices drawn on the frames.
 
 ## 5. Flight testing (the numbers for demo day)
@@ -79,10 +81,11 @@ Keep a session log (a shared sheet is fine):
   At least **5 flights per model** on the nominal course, then 2-3 each with the lighting change and the colored obstacles.
 - Use the guided script, or `fly_policy.py` directly with `--record`:
   ```
-  python ai_outputs/run_through.py --camera 0 --group <channel> --ckpt checkpoints/mnv3_combined_regress.pt
+  python ai_outputs/run_through.py --camera 0 --group 3 --ckpt checkpoints/mnv3_combined.pt
   ```
-- Log every flight in the step-0 table. Report: success rate per model and condition, and where the failures happened.
+- Annotate every flight with `flight_summary.py` (step 0). Report: success rate per model and condition, and where the failures happened.
 - Fly the winner on demo day. Copy it to `models/` and add its numbers to `models/RESULTS.md`.
 
 ## Safety, every flight
-`esc` = motors off; `l` = land. Fresh battery, clear area, one person only watching the drone.
+`esc` = motors off; `l` = land (Terminal only, see step 1). Battery >= 3.9 V at rest (low battery = video static,
+link loss). Mac plugged in (on battery it throttled to 121 ms/frame). Clear area, one person only watching the drone.

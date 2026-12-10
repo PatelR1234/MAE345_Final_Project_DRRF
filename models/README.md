@@ -5,8 +5,8 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 
 | file | what | use |
 |---|---|---|
-| `mnv3_all_regress.pt` | regression, all 38 trials, 9 epochs | **try first**: regression steered the same way as the pilot +2.8 pts more often than classification on every held-out split |
-| `mnv3_all.pt` | classification, all 38 trials, 7 epochs | fallback, if regression steers too gently near poles |
+| `mnv3_all_regress.pt` | regression, all 38 trials, 9 epochs | better offline (+2.8 pts same steering side), but **flew worse** on the real course (Dec 10): steered too gently, missed poles |
+| `mnv3_all.pt` | classification, all 38 trials, 7 epochs | **fly this one** (`--smooth 0.7`): dodged every pole on the real course (`flight_logs/FLIGHTS.md`) |
 | `mnv3.pt` | classification, 30 trials (8 held out), best epoch 6 | the one with honest held-out numbers (63.8% exact, 68.2% same side), for the slides |
 
 The two `_all` models trained on every trial, so their val numbers are not held out.
@@ -20,11 +20,10 @@ python ai_outputs/run_through.py --camera <receiver index> --group <radio channe
 ```
 Or run each step yourself:
 
-`il_dataset/` isn't needed to fly, but without it pass `--land-distance 3.09`
-(the demos' mean forward distance, which is otherwise read from the dataset):
+`il_dataset/` isn't needed to fly; pass `--land-distance` (otherwise read from the dataset as the staff demos'
+mean, 3.09 m, which hit the net on our shorter Dec 10 course). The command used on Dec 10 (radio group 3, receiver = camera 0):
 
-    python ai_outputs/fly_policy.py --ckpt models/mnv3_all_regress.pt --dry-run --smooth 0.5 --land-distance 3.09
-    python ai_outputs/fly_policy.py --ckpt models/mnv3_all.pt --dry-run --smooth 0.5 --land-distance 3.09
+    python ai_outputs/fly_policy.py --ckpt models/mnv3_all.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
 
-`--smooth` 0.5-0.7 was best in replay. Add `--camera <index>` for the receiver (check with
-camera_test.ipynb Part 1). Drop `--dry-run` only after the dry run looks right; keep `esc` (motor cut) ready.
+Add `--dry-run` (and drop `--group`) to test without the drone. Run from a Terminal with Input Monitoring +
+Accessibility, or `esc` (motor cut) and `l` (land) don't work. Real-flight results and lessons: `flight_logs/FLIGHTS.md`, `CLAUDE.md`.
