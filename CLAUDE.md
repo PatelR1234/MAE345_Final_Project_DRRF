@@ -67,6 +67,13 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
 - CPU latency measured in Claude's cloud workspace: resnet18 ~27 ms, mobilenet_v3_small ~12 ms,
   small_cnn ~4 ms per frame (budget 50 ms). Re-measure on the Mac (MPS may be faster).
 
+## Trained models (Dec 2026)
+- `models/` (tracked): `mnv3_all_regress.pt` (try first), `mnv3_all.pt` (classify fallback), `mnv3.pt`
+  (held-out baseline), `RESULTS.md` (all runs + conclusions), `README.md` (fly commands).
+  Without `il_dataset/`, pass `--land-distance 3.09` to fly_policy.py.
+- Results: regression beat classification on same-steering-side on every split (+2.8 pts); label shift,
+  resnet18, small_cnn, stronger regularization, class weights didn't help; `--smooth` 0.5-0.7 best.
+
 ## Status / next steps
 0. Setup: `pip install pynput` in `mae345`; download + unzip `il_dataset/`.
 1. `python dataloader.py` on the real data: check action set + counts.

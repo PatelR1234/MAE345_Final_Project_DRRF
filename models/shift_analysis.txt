@@ -1,0 +1,41 @@
+Loaded C:\Users\fcram\OneDrive\Documents\F2026-main\MAE345_Final_Project_DRRF\checkpoints\mnv3.pt: mobilenet_v3_small classify, epoch 6, val {'loss': 1.7478444396245145, 'acc': 0.6384260900389933, 'balanced_acc': 0.44497549533843994}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+trial_01 done
+trial_13 done
+trial_14 done
+trial_23 done
+trial_24 done
+trial_29 done
+trial_36 done
+trial_38 done
+
+mnv3 prediction at frame i vs pilot action at frame i+k (20 Hz, 1 frame = 50 ms):
+  k=-10: exact  56.3%   same side  59.9%
+  k= -9: exact  56.7%   same side  60.4%
+  k= -8: exact  57.5%   same side  61.4%
+  k= -7: exact  58.2%   same side  62.2%
+  k= -6: exact  59.3%   same side  63.6%
+  k= -5: exact  60.6%   same side  64.9%
+  k= -4: exact  61.6%   same side  65.9%
+  k= -3: exact  62.8%   same side  67.1%
+  k= -2: exact  63.6%   same side  68.0%
+  k= -1: exact  64.1%   same side  68.4%
+  k= +0: exact  63.8%   same side  68.2%
+  k= +1: exact  63.3%   same side  67.8%
+  k= +2: exact  62.8%   same side  67.2%
+  k= +3: exact  62.1%   same side  66.5%
+  k= +4: exact  61.7%   same side  65.9%
+  k= +5: exact  61.2%   same side  65.4%
+  k= +6: exact  60.6%   same side  64.9%
+  k= +7: exact  60.0%   same side  64.3%
+  k= +8: exact  59.4%   same side  63.8%
+  k= +9: exact  59.1%   same side  63.4%
+  k=+10: exact  58.8%   same side  63.0%
+peak exact match at k=-1
+
+Exact match if the pilot did that action anywhere within +-w frames:
+  w=0:  63.8%
+  w=2:  69.7%
+  w=4:  73.8%
+  w=6:  76.4%
