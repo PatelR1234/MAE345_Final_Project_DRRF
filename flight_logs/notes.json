@@ -1,0 +1,43 @@
+{
+  "run_20261210_162227": {
+    "ckpt": "models/mnv3_all_regress.pt",
+    "mode": "regress",
+    "smooth": 0.5,
+    "stop_reason": "time limit (15 s)",
+    "result": "pass pole, short",
+    "note": "15 s test. Passed the blue pole very close on the left, steered late/gently (vy <= +0.10). Ended 2.73 m forward facing the goal box. Started 0.24 m left after takeoff.",
+    "land_distance": 3.09
+  },
+  "run_20261210_162412": {
+    "ckpt": "models/mnv3_all_regress.pt",
+    "mode": "regress",
+    "smooth": 0.5,
+    "stop_reason": "time limit (15 s)",
+    "result": "no takeoff",
+    "note": "Radio link lost during takeoff (Too many packets lost); drone stayed on the ground. Video kept turning to static: likely low battery. Before the link-loss / static checks existed.",
+    "land_distance": 3.09
+  },
+  "run_20261210_162743": {
+    "ckpt": "models/mnv3_all_regress.pt",
+    "mode": "regress",
+    "smooth": 0.5,
+    "stop_reason": "time limit (15 s)",
+    "result": "miss",
+    "miss": "~0.6 m (2 ft) left of goal",
+    "note": "15 s test. Steered left around the first pole (vy up to +0.14 at 4-5 s), then flew straight; drifted left ~0.5 m with ~zero vy commands. Ended at the net, 2.97 m forward. Position jumps at 8 s and 14.5 s.",
+    "land_distance": 3.09
+  },
+  "run_20261210_163033": {
+    "result": "GOAL (landed in box)",
+    "note": "Classify model. Cleared both poles with full +-0.2 sideways moves (left at 3.7 s, right at 6.4 s and 9.6-11.7 s). Passed over/next to the goal box around x=2.3-2.4 m, reached the net at x~2.7 m and dithered left/right (no forward, hover masked) until the 25 s limit. Landed IN the box when the 25 s limit hit (x=2.76 m), so the box reaches the net: land at ~2.6 m. Very jerky up/down the whole flight (z 0.35-0.68 m, from the first second, before any steering), unlike runs 1/3 (+-1.5 cm): suspect low battery (4th flight on it)."
+  },
+  "run_20261210_163350": {
+    "result": "miss (left of box)",
+    "miss": "landed left of the box",
+    "note": "Classify, land 2.6 m. Height good (z std 0.019). Threaded between red and blue poles (right 3.2 s, left 5.4 s, right 8 s), then straight with steady left drift (+0.4 m total). Box ended bottom-right of view; landed left of it. Takeoff+hover already put it ~0.24 m left before the policy started (every run)."
+  },
+  "run_20261210_163610": {
+    "result": "INVALID: laptop throttled",
+    "note": "Mac at 1% battery (Battery Warning: Final) -> CPU throttled: inference mean 121 ms, max 2.8 s (normal 14 ms), only 165 steps in 20 s. Drone flew on stale commands from 1.6-7.7 s, then pushed right for ~7 s stuck at x~1.2 m, then a 0.7 m sideways position jump. Not a policy result; don't use for comparisons."
+  }
+}

@@ -42,6 +42,21 @@ TAKEOFF_HEIGHT = 0.5
 TAKEOFF_VELOCITY = 0.2
 MAX_SPEED = 0.2      # m/s, as in the demos
 MAX_YAW_RATE = 45.0  # deg/s, as in the demos
+STATIC_RATIO = 0.25  # noise / contrast above this = receiver static (good frames <0.2, static 0.3-0.4)
+TELEMETRY_TIMEOUT = 1.0  # s without state logs from the drone = radio link lost
+
+
+def frame_is_static(frame):
+    """True if the frame is receiver static (snow) or blank, not a camera picture.
+    Static has pixel-level noise that is large relative to the image's overall
+    contrast; a blank (lost-signal) frame has almost no contrast. Calibrated on
+    flight_logs/run_20261210_162227 (good) and run_20261210_162412 (static)."""
+    g = cv2.cvtColor(cv2.resize(frame, (160, 120), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    contrast = float(g.std())
+    if contrast < 5.0:
+        return True
+    noise = float(np.mean(cv2.absdiff(g, cv2.medianBlur(g, 3))))
+    return noise / contrast > STATIC_RATIO
 
 
 # ------------------------------------------------------------------- camera
@@ -163,6 +178,7 @@ class FlightRecorder:
         self.dir = Path(root) / f"run_{datetime.now():%Y%m%d_%H%M%S}"
         (self.dir / 'images').mkdir(parents=True)
         self.crop_top, self.log, self.t0, self.shape = crop_top, [], time.time(), None
+        self.info = {}   # flight settings + outcome, saved into metadata.json (see flight_summary.py)
         self.q = queue.Queue()
         self.thread = threading.Thread(target=self._writer, daemon=True)
         self.thread.start()
@@ -194,7 +210,8 @@ class FlightRecorder:
         json.dump({'session_name': self.dir.name, 'total_timesteps': len(self.log), 'duration': duration,
                    'collection_rate_hz': rate_hz, 'crop_top': self.crop_top, 'image_shape': self.shape,
                    'state_variables': STATE_KEYS, 'action_format': ['vx', 'vy', 'vz', 'yaw_rate'],
-                   'data_format': 'policy flight log'}, open(self.dir / 'metadata.json', 'w'), indent=2)
+                   'data_format': 'policy flight log', 'flight': self.info},
+                  open(self.dir / 'metadata.json', 'w'), indent=2)
         print(f"Flight log: {self.dir}  (python analyze_il_data.py {self.dir})")
 
 
@@ -227,7 +244,7 @@ def set_PID_controller(scf):
     print('Estimator converged')
 
 
-def start_state_logging(scf, state, rate_hz):
+def start_state_logging(scf, state, rate_hz, link=None):
     from cflib.crazyflie.log import LogConfig
     period = int(1000 / rate_hz)
     pos = LogConfig(name='Position', period_in_ms=period)
@@ -236,10 +253,13 @@ def start_state_logging(scf, state, rate_hz):
     att = LogConfig(name='Attitude', period_in_ms=period)
     for v in ('roll', 'pitch', 'yaw'):
         att.add_variable(f'stabilizer.{v}', 'float')
+    att.add_variable('pm.vbat', 'float')   # battery voltage, logged for flight_summary.py (not a policy input)
 
     def cb(ts, data, logconf):
         for k, v in data.items():
             state[k.split('.')[-1]] = v
+        if link is not None:
+            link['last'] = time.time()   # telemetry is arriving, so the radio link is up
 
     for cfg in (pos, att):
         scf.cf.log.add_config(cfg)
@@ -268,6 +288,7 @@ def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
     x0 = state.get('x', 0.0)
     n, infer_ms = 0, []
     reason = None
+    bad_since = None   # when the video went stale or turned to static
     while True:
         t = time.time()
         reason = should_stop()
@@ -282,13 +303,21 @@ def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
             break
 
         frame, age = camera.latest()
-        if age > args.max_frame_age:
+        problem = ('stale video' if age > args.max_frame_age
+                   else 'video static' if frame_is_static(frame) else None)
+        if problem:
             send([0.0, 0.0, 0.0, 0.0])  # hold position while the video drops out
-            if age > 4 * args.max_frame_age:
-                reason = f"no camera frame for {age:.1f} s"
+            if bad_since is None:
+                bad_since = t
+                print(f"t={t - t_start:5.1f}s  {problem}: holding position")
+            if t - bad_since > 4 * args.max_frame_age:
+                reason = f"{problem} for {t - bad_since:.1f} s"
                 break
             time.sleep(dt)
             continue
+        if bad_since is not None:
+            print(f"t={t - t_start:5.1f}s  video back after {t - bad_since:.1f} s")
+            bad_since = None
 
         t_inf = time.time()
         action, conf = policy(frame, state)
@@ -349,6 +378,11 @@ def main():
         policy(camera.latest()[0], {})
     policy.ema = None
     recorder = FlightRecorder(policy.crop_top) if args.record else None
+    if recorder:
+        recorder.info.update(ckpt=str(args.ckpt), mode=policy.config['mode'], smooth=args.smooth,
+                             land_distance=args.land_distance, max_time=args.max_time,
+                             allow=sorted(allow), group=args.group, camera=args.camera,
+                             dry_run=args.dry_run, stop_reason=None)
 
     stop = {'reason': None}
 
@@ -392,10 +426,23 @@ def main():
         cflib.crtp.init_drivers(enable_debug_driver=False)
         uri = f'radio://0/{args.group}/2M'
         state = {k: 0.0 for k in STATE_KEYS}
+        link = {'last': time.time()}
         with SyncCrazyflie(uri, cf=Crazyflie(rw_cache=str(ROOT / 'cache'))) as scf:
             print("Connected!")
+
+            def on_link_lost(*a):
+                stop['link_lost'] = True
+                stop['reason'] = stop['reason'] or 'radio link lost'
+            scf.cf.connection_lost.add_callback(on_link_lost)
+
             set_PID_controller(scf)
-            logs = start_state_logging(scf, state, args.rate)
+            logs = start_state_logging(scf, state, args.rate, link)
+            time.sleep(0.3)
+            vbat = state.get('vbat')
+            if vbat is not None:
+                print(f"Battery: {vbat:.2f} V" + ("  <-- LOW: charge / swap before flying" if vbat < 3.7 else ""))
+                if recorder:
+                    recorder.info['vbat_preflight'] = round(vbat, 3)
             mc = MotionCommander(scf)
             cf = scf.cf
             input("\nDrone flat and still, start position, course clear? Press Enter to take off...")
@@ -406,6 +453,10 @@ def main():
                 mc.start_linear_motion(a[0], a[1], a[2], a[3])
 
             def should_stop():
+                quiet = time.time() - link['last']
+                if quiet > TELEMETRY_TIMEOUT and not stop['reason']:
+                    stop['link_lost'] = True
+                    stop['reason'] = f"radio link lost (no telemetry for {quiet:.1f} s)"
                 return stop['reason']   # ESC: the finally block below cuts the motors
 
             try:
@@ -415,13 +466,32 @@ def main():
                 mc.take_off(TAKEOFF_HEIGHT, velocity=TAKEOFF_VELOCITY)
                 print("Hovering 3 s (as in the demos)...")
                 time.sleep(3.0)
-                print("Policy in control")
-                control_loop(policy, camera, state, args, send, should_stop, recorder)
+                if should_stop():
+                    print(f"Not starting the policy: {stop['reason']}")
+                else:
+                    print("Policy in control")
+                    reason = control_loop(policy, camera, state, args, send, should_stop, recorder)
+                    if recorder:
+                        recorder.info['stop_reason'] = reason
             except KeyboardInterrupt:
                 print("\nCtrl-C")
+                if recorder:
+                    recorder.info['stop_reason'] = 'Ctrl-C'
             finally:
+                if recorder:
+                    recorder.info['stop_reason'] = recorder.info['stop_reason'] or stop['reason']
+                    recorder.info['link_lost'] = bool(stop.get('link_lost'))
+                    recorder.info['estop'] = bool(stop.get('estop'))
                 if stop.get('estop'):
                     emergency_stop(cf, mc)
+                elif stop.get('link_lost'):
+                    # Nothing reaches the drone; its firmware stops the motors once
+                    # setpoints stop arriving. Try a disarm in case the link comes back.
+                    print("Radio link lost: can't command a landing. The drone's watchdog cuts the motors.")
+                    try:
+                        emergency_stop(cf, mc)
+                    except Exception:
+                        pass
                 else:
                     print("Landing...")
                     try:
@@ -431,9 +501,12 @@ def main():
                     except Exception as e:
                         print(f"Land failed ({e}); cutting motors")
                         emergency_stop(cf, mc)
-                cf.platform.send_arming_request(False)
-                for cfg in logs:
-                    cfg.stop()
+                try:
+                    cf.platform.send_arming_request(False)
+                    for cfg in logs:
+                        cfg.stop()
+                except Exception as e:
+                    print(f"(cleanup after flight failed: {e})")
     finally:
         if recorder:
             recorder.close(args.rate)

@@ -9,5 +9,8 @@ il_dataset.zip
 il_dataset/
 checkpoints/
 eval_videos/
-flight_logs/
+flight_logs/*
+!flight_logs/notes.json
+!flight_logs/FLIGHTS.md
+!flight_logs/flights.csv
 runs/
