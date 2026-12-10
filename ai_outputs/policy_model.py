@@ -44,6 +44,26 @@ def _backbone(arch: str, pretrained: bool):
     raise ValueError(f"unknown arch {arch!r} (resnet18, mobilenet_v3_small, small_cnn)")
 
 
+class GridAvgPool(nn.Module):
+    """Same bins and output as nn.AdaptiveAvgPool2d(grid), written out with slices because
+    MPS (Apple GPU) refuses adaptive pooling when the input size isn't divisible by the grid
+    (mobilenet at 144x256 gives 5x8 -> 3x4). No parameters, so old checkpoints load unchanged."""
+
+    def __init__(self, grid=(3, 4)):
+        super().__init__()
+        self.grid = grid
+
+    def forward(self, x):
+        H, W = x.shape[-2:]
+        oh, ow = self.grid
+        rows = []
+        for i in range(oh):
+            r0, r1 = (i * H) // oh, -((-(i + 1) * H) // oh)
+            rows.append(torch.stack([x[..., r0:r1, (j * W) // ow:-((-(j + 1) * W) // ow)].mean(dim=(-2, -1))
+                                     for j in range(ow)], dim=-1))
+        return torch.stack(rows, dim=-2)
+
+
 class SpatialPool(nn.Module):
     """Feature map -> flat vector that keeps a coarse layout: 1x1 conv down to
     `ch` channels, then average into a `grid` (rows x cols) of cells."""
@@ -51,7 +71,7 @@ class SpatialPool(nn.Module):
     def __init__(self, in_ch, ch=64, grid=(3, 4)):
         super().__init__()
         self.net = nn.Sequential(nn.Conv2d(in_ch, ch, 1), nn.BatchNorm2d(ch), nn.ReLU(inplace=True),
-                                 nn.AdaptiveAvgPool2d(grid), nn.Flatten())
+                                 GridAvgPool(grid), nn.Flatten())
         self.out_dim = ch * grid[0] * grid[1]
 
     def forward(self, x):
