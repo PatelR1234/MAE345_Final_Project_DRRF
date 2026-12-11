@@ -1,6 +1,7 @@
 # Trained policies
 
-Trained 2026-12-08/09 on the 38 staff demos (`il_dataset/`), CPU, mobilenet_v3_small backbone.
+Trained 2026-12-08/09 on the 38 staff demos (`il_dataset/`), CPU, mobilenet_v3_small backbone (the table below).
+Mac models trained on staff + own demos: next section (`m3mac__*.pt`).
 Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_analysis.txt`.
 
 | file | what | use |
@@ -11,6 +12,31 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
+
+## Mac models (`m3mac__*.pt`): trained Dec 10-11 2026 on the M3 Pro MacBook (`mps`)
+
+Overnight queue on this Mac (`ai_outputs/TRAINING_PLAN_m3mac.md`, `ai_outputs/training_queue.py --machine m3mac`).
+Training data: 38 staff demos + 41 own demos (`imitation_data/`, this course). All of them: classification,
+mobilenet_v3_small, crop 110, 6 actions (same setup as `mnv3_all.pt`, so same flight command, change `--ckpt`).
+"ft" = fine-tuned from `mnv3_all.pt`; "scratch" = trained from ImageNet; "alldata" = also trained on the 4 held-out own
+demos (8 19 30 41), so its held-out score is not fair. Full results: `training_results/m3mac/SUMMARY.md`.
+
+Two columns of numbers:
+- **held-out**: score on the 4 held-out own demos.
+- **replay**: on the final straight of yesterday's real misses, % of frames steering toward the box. `mnv3_all.pt`
+  scores 46.4 held-out and 9.5% replay.
+
+| file | recipe | held-out | replay | use |
+|---|---|---|---|---|
+| `m3mac__ft_comb1_e6_alldata_s21.pt` | fine-tune, staff + all own, 6 epochs | (trained on it) | 92.2% | **Mac pick 1** |
+| `m3mac__ft_comb1_e6_s11.pt` | fine-tune, staff + own, 6 epochs | 73.2 | 91.4% | **Mac pick 2** |
+| `m3mac__scratch_comb1_e7_alldata_s20.pt` | from ImageNet, staff + all own, 7 epochs | (trained on it) | 89.7% | **Mac pick 3** (other model family) |
+| `m3mac__ft_comb1_e6_alldata_s20.pt` | as pick 1, other seed | (trained on it) | 90.8% | spare |
+| `m3mac__ft_comb1_e6_s29.pt` | as pick 2, other seed | 73.15 | 89.7% | spare |
+| `m3mac__ft_comb1_e3_s12.pt` | fine-tune, staff + own, 3 epochs | 73.25 | 87.4% | spare |
+
+Not flown yet. Watch for overshoot: they steer much more on the final straight than `mnv3_all.pt`.
+The Zenbook's models will be `asuszenbook__*.pt` (see `ai_outputs/TRAINING_PLAN_asuszenbook.md`).
 
 ## Flying (from the repo root)
 
