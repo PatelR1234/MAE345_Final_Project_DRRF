@@ -43,6 +43,16 @@ user to download it into the repo root. Don't commit the zip or the unzipped fra
   demos (trial_02..43 except 22). Same files as in the big zip; use this one when only training. Unzip at the
   repo root (`unzip -n`). Trials are numbered 02..43 and overlap the staff numbers: renumber when merging.
 
+## Merged training set (`il_merged/`, Dec 10 2026)
+
+- `il_merged.zip` — not uploaded yet. Size 2,205,308,942 bytes (2.21 GB). SHA-256
+  `917f2e074e3082bfabcecba81490eb9246ff438ca1126f18ba00c5721afcbdb4`
+- Built by `node ai_outputs/merge_demos.js` from `il_dataset/` + `imitation_data/` (rebuild instead of
+  downloading if you have both). 79 trials, 26,358 steps: staff `trial_01..38` unchanged, own
+  `trial_02..43` (no 22) -> `trial_40..81` (+38), with the 2,447 mid-flight hover steps and 31 backward
+  steps removed (masked in flight). Details per trial in `il_merged/MERGE_REPORT.json`.
+- Unzip at the repo root (`il_merged/trial_XX/` directly). Train with `--data il_merged`.
+
 ## Staff demos (`il_dataset/`)
 
 38 staff demos, 1.2 GB, needed only to train or replay: download link in `README.md`. Unzip so that
