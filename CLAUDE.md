@@ -22,7 +22,10 @@ its paths say `F2026/FinalProject/`, but here everything lives at this repo's ro
   cameras on replug. Check with notebook Part 1; `keyboard_control_IL.py` refuses non-640x480 cameras.
 - `il_dataset/` (38 staff demos, 1.2 GB, crop 110) is only needed to train or replay, not to fly (link in README).
   It must contain `trial_01 ... trial_38` directly (watch for `il_dataset/il_dataset/` nesting).
-- `.gitignore` ignores `il_dataset/`, `checkpoints/`, `eval_videos/`, `flight_logs/*/images/` (raw flight frames), `runs/`
+  On this Mac since Dec 10 2026 (unzipped from `il_dataset.zip` at the root, 13,733 log steps).
+- `train_data/` (git-ignored, rebuilt by `ai_outputs/merge_demos.py`): merged training folders whose logs point at
+  the images in `il_dataset/` + `imitation_data/`; `train_data/heldout/` = own demos 8 19 30 41 (as trial_1XX).
+- `.gitignore` ignores `il_dataset/`, `train_data/`, `*.zip`, `checkpoints/`, `eval_videos/`, `flight_logs/*/images/` (raw flight frames), `runs/`
   (not `imitation_data/`, not `models/`, not the rest of `flight_logs/`).
 - **Data not in git** (flight camera frames, notebook videos; staff demos): see `DATA.md` for the Google Drive
   zip, its checksum and how to restore it into place.
@@ -140,6 +143,18 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
 - Starts are mostly within +-0.16 m of center (only 08 at -0.28 m): few off-center starts that steer back.
 - 21-43 (second batch) OK too, smoother: mid-flight idle <= 1.5 s except 21 (3.6 s); backward key in 21 (4 steps);
   40 ended short (2.54 m forward vs 2.7-3.2 for the rest): check it ended over the box. Starts -0.14..+0.14 m.
+
+## Overnight training (Dec 10-11 2026): two laptops
+Plans: **`ai_outputs/TRAINING_PLAN_m3mac.md`** (this Mac) and **`ai_outputs/TRAINING_PLAN_asuszenbook.md`** (ASUS Zenbook,
+RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --machine m3mac|asuszenbook`
+(resumable; results in `training_results/<machine>/SUMMARY.md`, best 3 -> `models/<machine>__<run>.pt`).
+- Mac = fine-tune `mnv3_all.pt` (`train.py --init`, lr 1e-4) on own / staff+own demos; Zenbook = from ImageNet on
+  staff + own demos x1 / x3 / x5, + a 12-epoch run. All classify mnv3, crop 110.
+- Ranking: `score_heldout.py` on held-out own demos 8 19 30 41 with the flight mask + smooth 0.7.
+  score = (side + steer_final) / 2. Baseline mnv3_all: side 61.3, poles 70.0, steer_final 31.5, score 46.4
+  (regress: steer_final 9.9, matches its weak flights). 1-epoch smoke tests already reach ~70-73: held-out demos
+  are from the same session, so numbers are optimistic; use them to rank, flights to decide.
+- Mac speed: 64 s/epoch on staff + own (23.6k samples), 46 s/epoch own only, ~20 s to score a checkpoint.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

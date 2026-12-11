@@ -47,3 +47,5 @@ user to download it into the repo root. Don't commit the zip or the unzipped fra
 
 38 staff demos, 1.2 GB, needed only to train or replay: download link in `README.md`. Unzip so that
 `il_dataset/trial_01 ... trial_38` sit directly in the repo root (watch for `il_dataset/il_dataset/`).
+The zip (`il_dataset.zip`, 1.18 GB, 13,886 files) unpacks to exactly that with `unzip -n il_dataset.zip` at the root.
+On this Mac it is in place since Dec 10 2026.

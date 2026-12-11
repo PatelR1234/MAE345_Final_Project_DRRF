@@ -31,7 +31,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from dataloader import create_dataloaders, split_trials, IMAGENET_MEAN, IMAGENET_STD, MIRROR_ACTION, _action_key
+from dataloader import (create_dataloaders, split_trials, CrazyflieILDataset, IMAGENET_MEAN, IMAGENET_STD,
+                        MIRROR_ACTION, _action_key)
+from torch.utils.data import DataLoader
 from policy_model import build_model, select_state, nearest_action_class, denormalize_actions
 
 
@@ -187,6 +189,23 @@ def fmt_action(a):
     return '+'.join(parts) or 'hover'
 
 
+def loaders_with_fixed_stats(args, stats, normalize_actions, split):
+    """Like create_dataloaders, but with the crop, image size and action set of an existing
+    checkpoint (for --init), so its output classes keep their meaning."""
+    if split:
+        train_trials, val_trials = split['train_trials'], split['val_trials']
+    else:
+        train_trials, val_trials = split_trials(args.data, args.val_fraction, args.seed)
+    common = dict(image_size=tuple(stats['image_size']), normalize_actions=normalize_actions)
+    train_ds = CrazyflieILDataset(args.data, trial_numbers=train_trials, augment=True,
+                                  crop_top=stats['crop_top'], action_set=stats['action_set'], **common)
+    val_ds = CrazyflieILDataset(args.data, trial_numbers=val_trials, augment=False,
+                                stats=train_ds.get_stats(), **common)
+    kw = dict(batch_size=args.batch_size, num_workers=args.num_workers,
+              pin_memory=torch.cuda.is_available(), persistent_workers=args.num_workers > 0)
+    return DataLoader(train_ds, shuffle=True, **kw), DataLoader(val_ds, shuffle=False, **kw)
+
+
 # ---------------------------------------------------------------------- main
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -217,6 +236,9 @@ def parse_args():
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--num-workers', type=int, default=4)
     p.add_argument('--device', default='auto')
+    p.add_argument('--init', default=None,
+                   help='fine-tune from this checkpoint (e.g. models/mnv3_all.pt): keeps its arch, mode, '
+                        'action set, crop and image size; use a lower --lr (1e-4) and fewer epochs')
     return p.parse_args()
 
 
@@ -235,9 +257,19 @@ def main():
         split = dict(train_trials=sorted(train_trials + val_trials), val_trials=val_trials)
         print(f"--train-all: training on all {len(split['train_trials'])} trials; "
               f"val trials {val_trials} are in training, so val numbers are NOT held out")
-    train_loader, val_loader = create_dataloaders(
-        args.data, batch_size=args.batch_size, num_workers=args.num_workers,
-        normalize_actions=normalize_actions, val_fraction=args.val_fraction, seed=args.seed, **split)
+    init = None
+    if args.init:
+        init = torch.load(args.init, map_location='cpu', weights_only=False)
+        ic = init['config']
+        args.arch, args.mode = ic['arch'], ic['mode']
+        state_keys, normalize_actions = ic['state_keys'], ic['normalize_actions']
+        print(f"--init {args.init}: fine-tuning {ic['arch']} {ic['mode']} (epoch {init.get('epoch')}); "
+              f"keeping its action set, crop {init['stats']['crop_top']}, image {init['stats']['image_size']}")
+        train_loader, val_loader = loaders_with_fixed_stats(args, init['stats'], normalize_actions, split)
+    else:
+        train_loader, val_loader = create_dataloaders(
+            args.data, batch_size=args.batch_size, num_workers=args.num_workers,
+            normalize_actions=normalize_actions, val_fraction=args.val_fraction, seed=args.seed, **split)
     train_ds = train_loader.dataset
     if args.label_shift:
         shift_labels(train_ds, args.label_shift)
@@ -255,7 +287,13 @@ def main():
         'n_out': len(action_set) if args.mode == 'classify' else 4,
         'normalize_actions': normalize_actions, 'dropout': args.dropout,
     }
-    model = build_model(config, pretrained=not args.no_pretrained).to(device)
+    if init is not None:
+        config = dict(init['config'], dropout=args.dropout)
+        model = build_model(config, pretrained=False)
+        model.load_state_dict(init['model'])
+        model = model.to(device)
+    else:
+        model = build_model(config, pretrained=not args.no_pretrained).to(device)
 
     # Lower LR on the pretrained backbone, full LR on the new head
     bb_lr = args.lr * (args.backbone_lr_mult if not args.no_pretrained else 1.0)

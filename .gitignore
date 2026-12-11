@@ -15,3 +15,5 @@ runs/
 imitation_data/*/images/
 imitation_data/*/trajectory.mp4
 imitation_data/*/image_samples.png
+# merged training folders (merge_demos.py): logs pointing at il_dataset/ + imitation_data/ images, machine-specific
+train_data/
