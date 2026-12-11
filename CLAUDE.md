@@ -128,15 +128,18 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   Input Monitoring + Accessibility for working keys (required for keyboard_control_IL.py).
 
 ## Own demos (`imitation_data/`, recorded Dec 10 2026, reviewed)
-- 20 folders `trial_01..20` (numbered from 1, NOT 39: renumber to `trial_39..` when merging with the staff demos).
+- 43 folders `trial_01..43` (numbered from 1, NOT 39: renumber (e.g. +38 -> `trial_40..81`) when merging with the
+  staff demos `trial_01..38`). 41 usable.
   Logs/metadata/plots in git; frames + videos in the Drive zip (`DATA.md`).
-- `trial_01`: incomplete (images only, no data_log.json / metadata.json): exclude / delete.
+- `trial_01`, `trial_22`: incomplete (images only, no data_log.json / metadata.json): exclude / delete.
 - 02-20 OK: every log step has its image, crop 110, ~18 Hz (max gap 230 ms), height steady (z std <= 0.016),
   no static frames, all end 2.6-3.2 m forward at the net (over the box). Keys: w / a / d + diagonals.
 - To handle at training time: long mid-flight hovers (no key) in 02, 03, 11, 15 (15-18 s, ~40-50% of frames),
   14 and 16 (~10 s): only leading/trailing idle is trimmed by the dataloader, so drop mid-flight idle steps
   for these demos (hover is masked in flight). Backward key in 02 (25 steps) and 06 (2): drop those steps too.
 - Starts are mostly within +-0.16 m of center (only 08 at -0.28 m): few off-center starts that steer back.
+- 21-43 (second batch) OK too, smoother: mid-flight idle <= 1.5 s except 21 (3.6 s); backward key in 21 (4 steps);
+  40 ended short (2.54 m forward vs 2.7-3.2 for the rest): check it ended over the box. Starts -0.14..+0.14 m.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
