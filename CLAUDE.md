@@ -155,6 +155,11 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   (regress: steer_final 9.9, matches its weak flights). 1-epoch smoke tests already reach ~70-73: held-out demos
   are from the same session, so numbers are optimistic; use them to rank, flights to decide.
 - Mac speed: 64 s/epoch on staff + own (23.6k samples), 46 s/epoch own only, ~20 s to score a checkpoint.
+- **Mac results (Dec 11, `training_results/m3mac/SUMMARY.md`)**: 55 runs in 3.5 h. Best eligible recipe = fine-tune
+  mnv3_all on staff + own x1 for 6 epochs (`ft_comb1_e6`, mean score 71.9 vs 46.4). From-scratch and own x3 aim better
+  but lose pole steering on held-out demos. Replay of the real misses (`ai_outputs/replay_flights.py`): new models steer
+  toward the box on 85-94% of final-straight frames (mnv3_all 9.5%), never away. Fly order: `models/m3mac__ft_comb1_e6_alldata_s21.pt`,
+  `models/m3mac__ft_comb1_e6_s11.pt`, `models/m3mac__scratch_comb1_e7_alldata_s20.pt`; fallback mnv3_all. Watch for overshoot.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

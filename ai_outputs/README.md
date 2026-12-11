@@ -12,6 +12,7 @@ Written with Claude. They import `dataloader.py` from the repo root, and default
 | `run_through.py` | Guided camera check -> dry run -> test flight -> full-course flights |
 | `merge_demos.py` | Builds `train_data/<name>`: staff + own demos (own trial N -> 100+N, repeats 200+N...), mid-flight idle / backward dropped, own 8 19 30 41 held out to `train_data/heldout` |
 | `score_heldout.py` | Scores checkpoints on the held-out own demos through the flight path; `steer_final` = steering onto the box on the final straight |
+| `replay_flights.py` | Replays the recorded flights (frames from the zip) through checkpoints: on the final straight of each miss, % of frames steering toward / away from the box |
 | `training_queue.py` | Unattended overnight queue per machine (`--machine m3mac` / `asuszenbook`): train, score, rank, more seeds, best -> `models/`. Plans: `TRAINING_PLAN_m3mac.md`, `TRAINING_PLAN_asuszenbook.md` |
 
 ## Quick start

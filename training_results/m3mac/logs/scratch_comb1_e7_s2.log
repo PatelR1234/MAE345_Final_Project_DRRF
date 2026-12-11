@@ -1,0 +1,30 @@
+Device: mps
+--train-all: training on all 75 trials; val trials [1, 4, 7, 10, 23, 31, 37, 102, 104, 106, 110, 112, 118, 120, 134] are in training, so val numbers are NOT held out
+Recorded crops: [110] -> training at crop_top=110
+Dataset: 75 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 23501 samples (1527 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 15 trials [1, 4, 7, 10, 102, 104, 106, 110, 112, 118, 120, 134, 23, 31, 37], 4730 samples (402 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 1630
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 1709
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 2249
+                     fwd         (0.2, 0.0, 0.0, 0.0): 15377
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2478
+epoch   1/7  train loss 1.8026 acc 0.643 | val loss 1.5952 acc 0.697 bal 0.548  (56s)  *saved
+epoch   2/7  train loss 1.5902 acc 0.705 | val loss 1.4655 acc 0.775 bal 0.626  (44s)  *saved
+epoch   3/7  train loss 1.4945 acc 0.756 | val loss 1.4042 acc 0.788 bal 0.783  (44s)  *saved
+epoch   4/7  train loss 1.4425 acc 0.778 | val loss 1.3447 acc 0.840 bal 0.797  (45s)  *saved
+epoch   5/7  train loss 1.4027 acc 0.794 | val loss 1.3211 acc 0.841 bal 0.803  (45s)  *saved
+epoch   6/7  train loss 1.3858 acc 0.804 | val loss 1.3106 acc 0.847 bal 0.812  (45s)  *saved
+epoch   7/7  train loss 1.3704 acc 0.807 | val loss 1.3025 acc 0.855 bal 0.813  (44s)  *saved
+
+Best val balanced_acc = 0.8132 -> /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/checkpoints/m3mac__scratch_comb1_e7_s2.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  361): right 75%, fwd 15%, fwd+right 9%
+                     hover (n=    3): hover 67%, left 33%
+                      left (n=  398): left 89%, fwd+left 7%, fwd 4%
+                 fwd+right (n=  574): fwd+right 80%, fwd 13%, right 7%
+                       fwd (n= 2736): fwd 86%, fwd+left 8%, fwd+right 3%
+                  fwd+left (n=  658): fwd+left 91%, fwd 8%, left 1%

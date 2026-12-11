@@ -1,0 +1,29 @@
+Device: mps
+--train-all: training on all 75 trials; val trials [2, 3, 5, 11, 13, 14, 16, 25, 27, 33, 35, 105, 124, 131, 138] are in training, so val numbers are NOT held out
+--init /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/models/mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 75 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 23501 samples (1527 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 15 trials [2, 3, 5, 105, 11, 124, 13, 131, 138, 14, 16, 25, 27, 33, 35], 4570 samples (314 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 1630
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 1709
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 2249
+                     fwd         (0.2, 0.0, 0.0, 0.0): 15377
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2478
+epoch   1/6  train loss 1.5373 acc 0.733 | val loss 1.4588 acc 0.819 bal 0.702  (56s)  *saved
+epoch   2/6  train loss 1.4757 acc 0.761 | val loss 1.4353 acc 0.836 bal 0.733  (45s)  *saved
+epoch   3/6  train loss 1.4498 acc 0.772 | val loss 1.4229 acc 0.834 bal 0.752  (45s)  *saved
+epoch   4/6  train loss 1.4289 acc 0.782 | val loss 1.4187 acc 0.830 bal 0.770  (44s)  *saved
+epoch   5/6  train loss 1.4195 acc 0.785 | val loss 1.4090 acc 0.846 bal 0.761  (45s)  *saved
+epoch   6/6  train loss 1.4058 acc 0.793 | val loss 1.4073 acc 0.841 bal 0.765  (44s)  *saved
+
+Best val balanced_acc = 0.7654 -> /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/checkpoints/m3mac__ft_comb1_e6_s13.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  257): right 83%, fwd 12%, fwd+right 5%
+                     hover (n=   25): hover 56%, fwd 32%, left 12%
+                      left (n=  208): left 78%, fwd 15%, fwd+left 2%
+                 fwd+right (n=  431): fwd+right 73%, fwd 24%, right 3%
+                       fwd (n= 3143): fwd 87%, fwd+left 5%, fwd+right 4%
+                  fwd+left (n=  506): fwd+left 83%, fwd 14%, left 3%

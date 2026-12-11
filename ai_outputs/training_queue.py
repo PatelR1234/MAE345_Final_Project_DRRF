@@ -70,7 +70,7 @@ RECIPES = {
 }
 DEVICE = {'m3mac': 'mps', 'asuszenbook': 'cuda'}
 PHASE1_SEEDS = [0, 1, 2]           # every recipe gets these (round-robin), as long as phase 1 time lasts
-FINAL_SEEDS = list(range(10, 40))  # phase 2: best / runner-up recipes alternate (2:1) until the budget is used
+FINAL_SEEDS = list(range(10, 200)) # phase 2: best / runner-up recipes alternate (2:1) until the budget is used
 POLE_TOLERANCE = 3.0     # points of pole-section steering a recipe may lose vs mnv3_all
 N_TO_MODELS = 3          # best checkpoints copied to models/
 
@@ -176,7 +176,7 @@ class Queue:
         pole_min = float(base['side_poles']) - POLE_TOLERANCE if base else -1
         by = defaultdict(list)
         for run, r in sc.items():
-            if run == 'mnv3_all' or '_s' not in run:
+            if run == 'mnv3_all' or '_s' not in run or 'alldata' in run:
                 continue
             by[run.rsplit('_s', 1)[0]].append(r)
         rows = []
@@ -191,7 +191,8 @@ class Queue:
     def write_summary(self, copied=()):
         rows, base = self.ranking()
         sc = self.scores()
-        runs = sorted(((float(r['score']), run, r) for run, r in sc.items() if run != 'mnv3_all'), reverse=True)
+        runs = sorted(((float(r['score']), run, r) for run, r in sc.items()
+                       if run != 'mnv3_all' and 'alldata' not in run), reverse=True)
         L = [f"# Training results: {self.m}", "",
              f"Updated {time.strftime('%Y-%m-%d %H:%M')}, {self.hours():.1f} h into the queue. "
              "Scores on held-out own demos 8 19 30 41 (`score_heldout.py`, flight path, smooth 0.7). "
@@ -207,6 +208,11 @@ class Queue:
         L += ["", "## Best runs", "", "| run | score | side | poles | steer_final |", "|---|---|---|---|---|"]
         L += [f"| {run} | {r['score']} | {r['side']} | {r['side_poles']} | {r['steer_final']} |"
               for _, run, r in runs[:10]]
+        ad = [(run, r) for run, r in sc.items() if 'alldata' in run]
+        if ad:
+            L += ["", "## All-data finals (best recipe retrained with the held-out demos too)", "",
+                  "Held-out scores below are NOT fair (these models trained on those demos); only flights compare them.", ""]
+            L += [f"- {run}: score {r['score']}, steer_final {r['steer_final']}" for run, r in ad]
         if copied:
             L += ["", "## Copied to models/ (fly these)", ""] + [f"- `models/{p}`" for p in copied]
         (self.out / 'SUMMARY.md').write_text('\n'.join(L) + '\n')
@@ -244,29 +250,57 @@ class Queue:
             return
         best = eligible[0]['recipe'] if eligible else names[0]
         second = eligible[1]['recipe'] if len(eligible) > 1 else best
-        self.log(f"phase 2: {best} (and {second}) with seeds from {FINAL_SEEDS[0]} until {a.hours} h")
+        # time kept back for the all-data runs at the end
+        reserve = a.final_all * self.dur.get(best, 0) / 60 * 1.15 + (0.05 if a.final_all else 0)
+        end2 = a.hours - reserve
+        self.log(f"phase 2: {best} (and {second}) with seeds from {FINAL_SEEDS[0]} until {end2:.2f} h"
+                 + (f" (then {a.final_all} all-data runs of {best})" if a.final_all else ""))
         for i, seed in enumerate(FINAL_SEEDS):
-            if not (self.fits(best, a.hours) or self.fits(second, a.hours)):
-                self.log("time budget reached; stopping")
+            if not (self.fits(best, end2) or self.fits(second, end2)):
+                self.log("phase 2 time used up")
                 break
             if self.args.dry_run and i >= 3:
                 print("   ... (repeats until the time budget)")
                 break
-            self.train(second if i % 3 == 2 else best, seed, limit_h=a.hours)
+            self.train(second if i % 3 == 2 else best, seed, limit_h=end2)
             self.write_summary()
+
+        # All-data finals: the best recipe once more, now with the held-out demos in training too.
+        # Their held-out scores are NOT fair (they trained on those demos): flights decide.
+        alldata = []
+        if a.final_all:
+            r = self.recipes[best]
+            data_all = r['data'] + '_all'
+            self.log(f"all-data: train_data/{data_all} (held-out demos included)")
+            self.run([PY, 'ai_outputs/merge_demos.py', '--out', f'train_data/{data_all}', '--holdout']
+                     + DATA[r['data']], self.out / 'logs' / f'merge_{data_all}.log')
+            name = f'{best}_alldata'
+            self.recipes[name] = dict(r, data=data_all)
+            if best in self.dur:
+                self.dur[name] = self.dur[best]
+            for seed in range(20, 20 + a.final_all):
+                self.train(name, seed, limit_h=a.hours + 0.25)
+                if self.ckpt(f'{name}_s{seed}').exists():
+                    alldata.append(f'{name}_s{seed}')
 
         # Copy the best runs to models/ (only runs whose pole steering is within tolerance of mnv3_all)
         sc = self.scores()
         base = sc.get('mnv3_all')
         pole_min = float(base['side_poles']) - POLE_TOLERANCE if base else -1
         ranked = sorted(((float(r['score']), run) for run, r in sc.items()
-                         if run != 'mnv3_all' and float(r['side_poles']) >= pole_min), reverse=True)
+                         if run != 'mnv3_all' and 'alldata' not in run and float(r['side_poles']) >= pole_min),
+                        reverse=True)
         copied = []
         for _, run in ranked[:N_TO_MODELS]:
             src = self.ckpt(run)
             if src.exists() and not a.dry_run:
                 dst = ROOT / 'models' / f'{self.m}__{run}.pt'
                 shutil.copy2(src, dst)
+                copied.append(dst.name)
+        for run in alldata:
+            if not a.dry_run:
+                dst = ROOT / 'models' / f'{self.m}__{run}.pt'
+                shutil.copy2(self.ckpt(run), dst)
                 copied.append(dst.name)
         if not a.dry_run:
             self.write_summary(copied)
@@ -279,6 +313,8 @@ def main():
     p.add_argument('--device', help='default: mps on m3mac, cuda on asuszenbook')
     p.add_argument('--hours', type=float, default=7.5, help='stop starting runs after this')
     p.add_argument('--phase1-hours', type=float, default=5.0)
+    p.add_argument('--final-all', type=int, default=0,
+                   help='at the end, retrain the best recipe N times with the held-out demos included (all data)')
     p.add_argument('--num-workers', type=int, default=4, help='DataLoader workers (0 if Windows complains)')
     p.add_argument('--dry-run', action='store_true', help='print the commands only')
     args = p.parse_args()

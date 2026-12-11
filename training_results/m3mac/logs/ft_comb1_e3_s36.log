@@ -1,0 +1,26 @@
+Device: mps
+--train-all: training on all 75 trials; val trials [4, 6, 13, 22, 24, 28, 31, 102, 118, 124, 125, 126, 127, 128, 140] are in training, so val numbers are NOT held out
+--init /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/models/mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 75 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 23501 samples (1527 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 15 trials [4, 6, 102, 118, 124, 125, 126, 127, 128, 13, 140, 22, 24, 28, 31], 4549 samples (285 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 1630
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 1709
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 2249
+                     fwd         (0.2, 0.0, 0.0, 0.0): 15377
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2478
+epoch   1/3  train loss 1.5367 acc 0.730 | val loss 1.5489 acc 0.760 bal 0.552  (56s)  *saved
+epoch   2/3  train loss 1.4819 acc 0.755 | val loss 1.5141 acc 0.761 bal 0.570  (44s)  *saved
+epoch   3/3  train loss 1.4538 acc 0.769 | val loss 1.5024 acc 0.768 bal 0.578  (44s)  *saved
+
+Best val balanced_acc = 0.5777 -> /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/checkpoints/m3mac__ft_comb1_e3_s36.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  254): right 50%, fwd 39%, fwd+right 9%
+                     hover (n=    2): fwd 100%
+                      left (n=  276): left 81%, fwd 13%, fwd+left 5%
+                 fwd+right (n=  476): fwd+right 64%, fwd 33%, right 2%
+                       fwd (n= 2865): fwd 83%, fwd+left 8%, fwd+right 7%
+                  fwd+left (n=  676): fwd+left 69%, fwd 25%, left 4%

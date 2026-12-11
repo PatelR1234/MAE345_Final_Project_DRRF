@@ -1,0 +1,4 @@
+  own trial 1: incomplete recording (no data_log.json / metadata.json), skipped
+  own trial 22: incomplete recording (no data_log.json / metadata.json), skipped
+/Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/train_data/comb_1_all: 38 staff trials + 41 own trials x1 (own demos: dropped 2447 mid-flight idle + 31 backward steps)
+nothing held out (final-model folder)

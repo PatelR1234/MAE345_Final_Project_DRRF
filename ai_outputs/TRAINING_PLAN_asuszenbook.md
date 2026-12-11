@@ -88,3 +88,8 @@ python ai_outputs\training_queue.py --machine asuszenbook --hours 7.5
 ## Files
 `ai_outputs/merge_demos.py` (builds `train_data\`), `ai_outputs/train.py` (`--init` = fine-tune),
 `ai_outputs/score_heldout.py`, `ai_outputs/training_queue.py`.
+
+## Mac results (for comparison, Dec 11)
+See `training_results/m3mac/SUMMARY.md`. Best fair held-out score among eligible Mac runs: 73.2 (`ft_comb1_e6`).
+Also check the Zenbook's models on the real flights, on the Mac (it has the flight frames):
+`python ai_outputs/replay_flights.py models/asuszenbook__*.pt` (Mac models: 85-94% toward the box; mnv3_all 9.5%).

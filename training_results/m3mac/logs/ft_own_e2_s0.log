@@ -1,0 +1,24 @@
+Device: mps
+--train-all: training on all 37 trials; val trials [102, 117, 121, 124, 126, 127, 140] are in training, so val numbers are NOT held out
+--init /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/models/mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 37 trials [102, 103, 104, 105, 106, 107, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 120, 121, 123, 124, 125, 126, 127, 128, 129, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 142, 143], 10602 samples (693 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 7 trials [102, 117, 121, 124, 126, 127, 140], 1836 samples (145 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 453
+                   hover         (0.0, 0.0, 0.0, 0.0): 0
+                    left         (0.0, 0.2, 0.0, 0.0): 959
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 911
+                     fwd         (0.2, 0.0, 0.0, 0.0): 7093
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 1186
+epoch   1/2  train loss 1.2664 acc 0.665 | val loss 1.2088 acc 0.676 bal 0.495  (32s)  *saved
+epoch   2/2  train loss 1.1299 acc 0.707 | val loss 1.1651 acc 0.712 bal 0.511  (20s)  *saved
+
+Best val balanced_acc = 0.5110 -> /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/checkpoints/m3mac__ft_own_e2_s0.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=   89): fwd 84%, right 13%, fwd+right 1%
+                      left (n=  146): left 75%, fwd 21%, fwd+left 3%
+                 fwd+right (n=  172): fwd 72%, fwd+right 19%, right 10%
+                       fwd (n= 1086): fwd 87%, fwd+right 6%, fwd+left 5%
+                  fwd+left (n=  343): fwd+left 61%, fwd 37%, left 1%

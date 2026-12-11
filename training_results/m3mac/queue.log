@@ -1,0 +1,166 @@
+[2026-12-10 23:33:50 +0.00 h] === m3mac: device mps, budget 8.0 h (phase 1 until 5.0 h) ===
+[2026-12-10 23:33:50 +0.00 h] data: train_data/comb_1
+[2026-12-10 23:33:51 +0.00 h] data: train_data/comb_3
+[2026-12-10 23:33:52 +0.00 h] data: train_data/own_1
+[2026-12-10 23:34:10 +0.01 h] train ft_own_e2_s0: data own_1, 2 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:35:04 +0.02 h]    ft_own_e2_s0 trained in 0.9 min
+[2026-12-10 23:35:21 +0.03 h]    ft_own_e2_s0: side 70.4  poles 68.2  steer_final 74.0  score 72.2
+[2026-12-10 23:35:21 +0.03 h] train ft_own_e4_s0: data own_1, 4 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:36:54 +0.05 h]    ft_own_e4_s0 trained in 1.6 min
+[2026-12-10 23:37:11 +0.06 h]    ft_own_e4_s0: side 69.8  poles 67.4  steer_final 70.5  score 70.15
+[2026-12-10 23:37:11 +0.06 h] train ft_own_e8_s0: data own_1, 8 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:40:08 +0.11 h]    ft_own_e8_s0 trained in 3.0 min
+[2026-12-10 23:40:24 +0.11 h]    ft_own_e8_s0: side 68.3  poles 63.5  steer_final 71.2  score 69.75
+[2026-12-10 23:40:24 +0.11 h] train ft_comb1_e3_s0: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:42:52 +0.15 h]    ft_comb1_e3_s0 trained in 2.5 min
+[2026-12-10 23:43:09 +0.16 h]    ft_comb1_e3_s0: side 70.8  poles 69.0  steer_final 72.9  score 71.85
+[2026-12-10 23:43:09 +0.16 h] train ft_comb1_e6_s0: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:47:49 +0.23 h]    ft_comb1_e6_s0 trained in 4.7 min
+[2026-12-10 23:48:04 +0.24 h]    ft_comb1_e6_s0: side 71.7  poles 67.8  steer_final 73.6  score 72.65
+[2026-12-10 23:48:04 +0.24 h] train ft_comb3_e3_s0: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:52:35 +0.31 h]    ft_comb3_e3_s0 trained in 4.5 min
+[2026-12-10 23:52:50 +0.32 h]    ft_comb3_e3_s0: side 69.0  poles 63.5  steer_final 75.7  score 72.35
+[2026-12-10 23:52:50 +0.32 h] train scratch_comb1_e7_s0: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-10 23:58:17 +0.41 h]    scratch_comb1_e7_s0 trained in 5.4 min
+[2026-12-10 23:58:32 +0.41 h]    scratch_comb1_e7_s0: side 72.1  poles 65.0  steer_final 79.5  score 75.8
+[2026-12-10 23:58:32 +0.41 h] train ft_own_e2_s1: data own_1, 2 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-10 23:59:27 +0.43 h]    ft_own_e2_s1 trained in 0.9 min
+[2026-12-10 23:59:42 +0.43 h]    ft_own_e2_s1: side 69.5  poles 67.4  steer_final 70.2  score 69.85
+[2026-12-10 23:59:42 +0.43 h] train ft_own_e4_s1: data own_1, 4 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:01:18 +0.46 h]    ft_own_e4_s1 trained in 1.6 min
+[2026-12-11 00:01:33 +0.46 h]    ft_own_e4_s1: side 70.5  poles 68.2  steer_final 72.9  score 71.7
+[2026-12-11 00:01:33 +0.46 h] train ft_own_e8_s1: data own_1, 8 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:04:29 +0.51 h]    ft_own_e8_s1 trained in 2.9 min
+[2026-12-11 00:04:44 +0.52 h]    ft_own_e8_s1: side 69.7  poles 66.0  steer_final 71.2  score 70.45
+[2026-12-11 00:04:44 +0.52 h] train ft_comb1_e3_s1: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:07:11 +0.56 h]    ft_comb1_e3_s1 trained in 2.4 min
+[2026-12-11 00:07:27 +0.56 h]    ft_comb1_e3_s1: side 69.7  poles 66.8  steer_final 73.6  score 71.65
+[2026-12-11 00:07:27 +0.56 h] train ft_comb1_e6_s1: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:12:13 +0.64 h]    ft_comb1_e6_s1 trained in 4.8 min
+[2026-12-11 00:12:29 +0.64 h]    ft_comb1_e6_s1: side 71.8  poles 68.7  steer_final 74.0  score 72.9
+[2026-12-11 00:12:29 +0.64 h] train ft_comb3_e3_s1: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:16:54 +0.72 h]    ft_comb3_e3_s1 trained in 4.4 min
+[2026-12-11 00:17:10 +0.72 h]    ft_comb3_e3_s1: side 70.9  poles 65.6  steer_final 77.7  score 74.3
+[2026-12-11 00:17:10 +0.72 h] train scratch_comb1_e7_s1: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 00:22:39 +0.81 h]    scratch_comb1_e7_s1 trained in 5.5 min
+[2026-12-11 00:22:54 +0.82 h]    scratch_comb1_e7_s1: side 70.0  poles 62.3  steer_final 80.8  score 75.4
+[2026-12-11 00:22:54 +0.82 h] train ft_own_e2_s2: data own_1, 2 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:23:48 +0.83 h]    ft_own_e2_s2 trained in 0.9 min
+[2026-12-11 00:24:03 +0.84 h]    ft_own_e2_s2: side 70.5  poles 70.0  steer_final 69.9  score 70.2
+[2026-12-11 00:24:03 +0.84 h] train ft_own_e4_s2: data own_1, 4 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:25:38 +0.86 h]    ft_own_e4_s2 trained in 1.6 min
+[2026-12-11 00:25:53 +0.87 h]    ft_own_e4_s2: side 70.4  poles 68.4  steer_final 70.5  score 70.45
+[2026-12-11 00:25:53 +0.87 h] train ft_own_e8_s2: data own_1, 8 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:28:47 +0.92 h]    ft_own_e8_s2 trained in 2.9 min
+[2026-12-11 00:29:03 +0.92 h]    ft_own_e8_s2: side 69.3  poles 64.8  steer_final 71.9  score 70.6
+[2026-12-11 00:29:03 +0.92 h] train ft_comb1_e3_s2: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:31:29 +0.96 h]    ft_comb1_e3_s2 trained in 2.4 min
+[2026-12-11 00:31:45 +0.97 h]    ft_comb1_e3_s2: side 69.2  poles 67.7  steer_final 68.5  score 68.85
+[2026-12-11 00:31:45 +0.97 h] train ft_comb1_e6_s2: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:36:27 +1.04 h]    ft_comb1_e6_s2 trained in 4.7 min
+[2026-12-11 00:36:43 +1.05 h]    ft_comb1_e6_s2: side 70.0  poles 67.1  steer_final 70.2  score 70.1
+[2026-12-11 00:36:43 +1.05 h] train ft_comb3_e3_s2: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:41:12 +1.12 h]    ft_comb3_e3_s2 trained in 4.5 min
+[2026-12-11 00:41:27 +1.13 h]    ft_comb3_e3_s2: side 70.9  poles 67.2  steer_final 74.3  score 72.6
+[2026-12-11 00:41:27 +1.13 h] train scratch_comb1_e7_s2: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 00:46:53 +1.22 h]    scratch_comb1_e7_s2 trained in 5.4 min
+[2026-12-11 00:47:10 +1.22 h]    scratch_comb1_e7_s2: side 68.8  poles 60.2  steer_final 82.9  score 75.85
+[2026-12-11 00:47:10 +1.22 h] phase 2: ft_comb1_e6 (and ft_comb1_e3) with seeds from 10 until 7.77 h (then 2 all-data runs of ft_comb1_e6)
+[2026-12-11 00:47:10 +1.22 h] train ft_comb1_e6_s10: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:51:51 +1.30 h]    ft_comb1_e6_s10 trained in 4.7 min
+[2026-12-11 00:52:09 +1.31 h]    ft_comb1_e6_s10: side 70.3  poles 68.1  steer_final 70.5  score 70.4
+[2026-12-11 00:52:09 +1.31 h] train ft_comb1_e6_s11: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:56:50 +1.38 h]    ft_comb1_e6_s11 trained in 4.7 min
+[2026-12-11 00:57:06 +1.39 h]    ft_comb1_e6_s11: side 71.1  poles 67.5  steer_final 75.3  score 73.2
+[2026-12-11 00:57:06 +1.39 h] train ft_comb1_e3_s12: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 00:59:32 +1.43 h]    ft_comb1_e3_s12 trained in 2.4 min
+[2026-12-11 00:59:48 +1.43 h]    ft_comb1_e3_s12: side 71.2  poles 68.7  steer_final 75.3  score 73.25
+[2026-12-11 00:59:48 +1.43 h] train ft_comb1_e6_s13: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:04:29 +1.51 h]    ft_comb1_e6_s13 trained in 4.7 min
+[2026-12-11 01:04:44 +1.52 h]    ft_comb1_e6_s13: side 71.6  poles 68.5  steer_final 71.6  score 71.6
+[2026-12-11 01:04:44 +1.52 h] train ft_comb1_e6_s14: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:09:21 +1.59 h]    ft_comb1_e6_s14 trained in 4.6 min
+[2026-12-11 01:09:37 +1.60 h]    ft_comb1_e6_s14: side 72.1  poles 69.4  steer_final 72.9  score 72.5
+[2026-12-11 01:09:37 +1.60 h] train ft_comb1_e3_s15: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:12:02 +1.64 h]    ft_comb1_e3_s15 trained in 2.4 min
+[2026-12-11 01:12:19 +1.64 h]    ft_comb1_e3_s15: side 71.6  poles 70.2  steer_final 70.2  score 70.9
+[2026-12-11 01:12:19 +1.64 h] train ft_comb1_e6_s16: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:17:00 +1.72 h]    ft_comb1_e6_s16 trained in 4.7 min
+[2026-12-11 01:17:16 +1.72 h]    ft_comb1_e6_s16: side 71.8  poles 69.3  steer_final 71.9  score 71.85
+[2026-12-11 01:17:16 +1.72 h] train ft_comb1_e6_s17: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:21:57 +1.80 h]    ft_comb1_e6_s17 trained in 4.7 min
+[2026-12-11 01:22:14 +1.81 h]    ft_comb1_e6_s17: side 70.9  poles 67.8  steer_final 72.6  score 71.75
+[2026-12-11 01:22:14 +1.81 h] train ft_comb1_e3_s18: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:24:42 +1.85 h]    ft_comb1_e3_s18 trained in 2.5 min
+[2026-12-11 01:24:58 +1.85 h]    ft_comb1_e3_s18: side 70.5  poles 69.7  steer_final 66.8  score 68.65
+[2026-12-11 01:24:58 +1.85 h] train ft_comb1_e6_s19: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:29:37 +1.93 h]    ft_comb1_e6_s19 trained in 4.7 min
+[2026-12-11 01:29:53 +1.93 h]    ft_comb1_e6_s19: side 71.7  poles 69.3  steer_final 72.9  score 72.3
+[2026-12-11 01:29:53 +1.93 h] train ft_comb1_e6_s20: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:34:35 +2.01 h]    ft_comb1_e6_s20 trained in 4.7 min
+[2026-12-11 01:34:50 +2.02 h]    ft_comb1_e6_s20: side 71.7  poles 69.4  steer_final 71.9  score 71.8
+[2026-12-11 01:34:50 +2.02 h] train ft_comb1_e3_s21: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:37:18 +2.06 h]    ft_comb1_e3_s21 trained in 2.5 min
+[2026-12-11 01:37:34 +2.06 h]    ft_comb1_e3_s21: side 70.2  poles 68.1  steer_final 72.6  score 71.4
+[2026-12-11 01:37:34 +2.06 h] train ft_comb1_e6_s22: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:42:15 +2.14 h]    ft_comb1_e6_s22 trained in 4.7 min
+[2026-12-11 01:42:30 +2.14 h]    ft_comb1_e6_s22: side 70.7  poles 68.2  steer_final 70.5  score 70.6
+[2026-12-11 01:42:30 +2.14 h] train ft_comb1_e6_s23: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:47:09 +2.22 h]    ft_comb1_e6_s23 trained in 4.6 min
+[2026-12-11 01:47:26 +2.23 h]    ft_comb1_e6_s23: side 70.6  poles 67.4  steer_final 73.3  score 71.95
+[2026-12-11 01:47:26 +2.23 h] train ft_comb1_e3_s24: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:49:53 +2.27 h]    ft_comb1_e3_s24 trained in 2.5 min
+[2026-12-11 01:50:09 +2.27 h]    ft_comb1_e3_s24: side 71.1  poles 69.9  steer_final 71.2  score 71.15
+[2026-12-11 01:50:09 +2.27 h] train ft_comb1_e6_s25: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:54:50 +2.35 h]    ft_comb1_e6_s25 trained in 4.7 min
+[2026-12-11 01:55:06 +2.35 h]    ft_comb1_e6_s25: side 71.4  poles 68.1  steer_final 74.3  score 72.85
+[2026-12-11 01:55:06 +2.35 h] train ft_comb1_e6_s26: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 01:59:46 +2.43 h]    ft_comb1_e6_s26 trained in 4.7 min
+[2026-12-11 02:00:02 +2.44 h]    ft_comb1_e6_s26: side 70.6  poles 68.8  steer_final 70.2  score 70.4
+[2026-12-11 02:00:02 +2.44 h] train ft_comb1_e3_s27: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:02:30 +2.48 h]    ft_comb1_e3_s27 trained in 2.5 min
+[2026-12-11 02:02:45 +2.48 h]    ft_comb1_e3_s27: side 69.7  poles 67.1  steer_final 72.3  score 71.0
+[2026-12-11 02:02:45 +2.48 h] train ft_comb1_e6_s28: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:07:24 +2.56 h]    ft_comb1_e6_s28 trained in 4.6 min
+[2026-12-11 02:07:40 +2.56 h]    ft_comb1_e6_s28: side 70.5  poles 67.1  steer_final 71.6  score 71.05
+[2026-12-11 02:07:40 +2.56 h] train ft_comb1_e6_s29: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:12:17 +2.64 h]    ft_comb1_e6_s29 trained in 4.6 min
+[2026-12-11 02:12:33 +2.65 h]    ft_comb1_e6_s29: side 71.3  poles 67.8  steer_final 75.0  score 73.15
+[2026-12-11 02:12:33 +2.65 h] train ft_comb1_e3_s30: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:15:01 +2.69 h]    ft_comb1_e3_s30 trained in 2.5 min
+[2026-12-11 02:15:17 +2.69 h]    ft_comb1_e3_s30: side 70.2  poles 68.7  steer_final 68.8  score 69.5
+[2026-12-11 02:15:17 +2.69 h] train ft_comb1_e6_s31: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:19:57 +2.77 h]    ft_comb1_e6_s31 trained in 4.7 min
+[2026-12-11 02:20:13 +2.77 h]    ft_comb1_e6_s31: side 71.7  poles 67.8  steer_final 74.0  score 72.85
+[2026-12-11 02:20:13 +2.77 h] train ft_comb1_e6_s32: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:24:56 +2.85 h]    ft_comb1_e6_s32 trained in 4.7 min
+[2026-12-11 02:25:13 +2.86 h]    ft_comb1_e6_s32: side 71.2  poles 68.1  steer_final 75.0  score 73.1
+[2026-12-11 02:25:13 +2.86 h] train ft_comb1_e3_s33: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:27:41 +2.90 h]    ft_comb1_e3_s33 trained in 2.5 min
+[2026-12-11 02:27:57 +2.90 h]    ft_comb1_e3_s33: side 69.4  poles 68.4  steer_final 70.2  score 69.8
+[2026-12-11 02:27:57 +2.90 h] train ft_comb1_e6_s34: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:32:36 +2.98 h]    ft_comb1_e6_s34 trained in 4.7 min
+[2026-12-11 02:32:52 +2.98 h]    ft_comb1_e6_s34: side 71.4  poles 68.2  steer_final 73.3  score 72.35
+[2026-12-11 02:32:52 +2.98 h] train ft_comb1_e6_s35: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:37:33 +3.06 h]    ft_comb1_e6_s35 trained in 4.7 min
+[2026-12-11 02:37:49 +3.07 h]    ft_comb1_e6_s35: side 72.1  poles 69.1  steer_final 73.3  score 72.7
+[2026-12-11 02:37:49 +3.07 h] train ft_comb1_e3_s36: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:40:16 +3.11 h]    ft_comb1_e3_s36 trained in 2.4 min
+[2026-12-11 02:40:32 +3.11 h]    ft_comb1_e3_s36: side 70.6  poles 69.6  steer_final 69.2  score 69.9
+[2026-12-11 02:40:32 +3.11 h] train ft_comb1_e6_s37: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:45:13 +3.19 h]    ft_comb1_e6_s37 trained in 4.7 min
+[2026-12-11 02:45:29 +3.19 h]    ft_comb1_e6_s37: side 70.7  poles 68.2  steer_final 68.8  score 69.75
+[2026-12-11 02:45:29 +3.19 h] train ft_comb1_e6_s38: data comb_1, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:50:09 +3.27 h]    ft_comb1_e6_s38 trained in 4.7 min
+[2026-12-11 02:50:25 +3.28 h]    ft_comb1_e6_s38: side 70.2  poles 66.9  steer_final 74.0  score 72.1
+[2026-12-11 02:50:25 +3.28 h] train ft_comb1_e3_s39: data comb_1, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:52:51 +3.32 h]    ft_comb1_e3_s39 trained in 2.4 min
+[2026-12-11 02:53:10 +3.32 h]    ft_comb1_e3_s39: side 71.1  poles 69.6  steer_final 69.9  score 70.5
+[2026-12-11 02:53:10 +3.32 h] all-data: train_data/comb_1_all (held-out demos included)
+[2026-12-11 02:53:11 +3.32 h] train ft_comb1_e6_alldata_s20: data comb_1_all, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 02:58:05 +3.40 h]    ft_comb1_e6_alldata_s20 trained in 4.9 min
+[2026-12-11 02:58:23 +3.41 h]    ft_comb1_e6_alldata_s20: side 78.9  poles 77.7  steer_final 84.2  score 81.55
+[2026-12-11 02:58:23 +3.41 h] train ft_comb1_e6_alldata_s21: data comb_1_all, 6 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 03:03:19 +3.49 h]    ft_comb1_e6_alldata_s21 trained in 4.9 min
+[2026-12-11 03:03:35 +3.50 h]    ft_comb1_e6_alldata_s21: side 77.5  poles 76.1  steer_final 80.5  score 79.0
+[2026-12-11 03:03:35 +3.50 h] === done in 3.5 h. models/: ['m3mac__ft_comb1_e3_s12.pt', 'm3mac__ft_comb1_e6_s11.pt', 'm3mac__ft_comb1_e6_s29.pt', 'm3mac__ft_comb1_e6_alldata_s20.pt', 'm3mac__ft_comb1_e6_alldata_s21.pt']. See /Users/rpatel/Documents/Python Learning/MAE 345 Robotics/MAE345_Final_Project_DRRF/training_results/m3mac/SUMMARY.md ===
