@@ -86,5 +86,5 @@ Copied to `models/` (flight-test both against `mnv3_all.pt`; fall back if they c
 | `asuszenbook__scratch_comb1_e7_s12.pt` | 77.75 | 72.3 | 66.3 | 83.2 | best run overall |
 | `asuszenbook__ft_comb3_e3_s2.pt` | 73.45 | 70.9 | 66.8 | 76.0 | best pole steering of all 44 runs |
 
-Round 2 (`--machine asuszenbook_r2`): fine-tunes only (own x1, 6 epochs, lr 5e-5) to try to keep pole steering;
+Round 2 (`--machine asuszenbook_r2`): fine-tunes of mnv3_all on own x2 (3 / 6 epochs), own x1 for 10 epochs, own x3 at lr 5e-5: the middle of the poles vs steer_final tradeoff (Mac ft_comb1 = 68 / 72, ft_comb3 = 65 / 76);
 results in `training_results/asuszenbook_r2/SUMMARY.md`.

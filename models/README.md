@@ -9,8 +9,6 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 | `mnv3_all_regress.pt` | regression, all 38 trials, 9 epochs | better offline (+2.8 pts same steering side), but **flew worse** on the real course (Dec 10): steered too gently, missed poles |
 | `mnv3_all.pt` | classification, all 38 trials, 7 epochs | flew Dec 10 (`--smooth 0.7`): dodged every pole but never steered onto the box (`flight_logs/FLIGHTS.md`). The baseline for A/B flights |
 | `mnv3.pt` | classification, 30 trials (8 held out), best epoch 6 | the one with honest held-out numbers (63.8% exact, 68.2% same side), for the slides |
-| `asuszenbook__scratch_comb1_e7_s12.pt` | classify, staff + own demos, from ImageNet, 7 epochs (Dec 11) | **flight-test next**: steers onto the box (steer_final 83 vs 31) but a bit weaker on poles (66 vs 70) |
-| `asuszenbook__ft_comb3_e3_s2.pt` | classify, `mnv3_all.pt` fine-tuned 3 epochs on staff + own x3 (Dec 11) | **flight-test next**: best pole steering of the retrained models (67), steer_final 76 |
 
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
@@ -52,7 +50,18 @@ Replay of the real misses (`replay_flights.py`, same test as the Mac table):
 Both laptops agree: every staff + own model steers onto the box on ~90% of the missed flights' final-straight
 frames (mnv3_all: 9.5%). Pick by flying, not by these numbers: they are within noise of each other.
 
-The Zenbook's models will be `asuszenbook__*.pt` (see `ai_outputs/TRAINING_PLAN_asuszenbook.md`).
+## Zenbook models (`asuszenbook__*.pt`): Dec 11 2026, RTX 4070
+
+`training_queue.py --machine asuszenbook` (44 runs, mostly from ImageNet on staff + own x1/x3/x5; results
+`training_results/asuszenbook/SUMMARY.md`, `RESULTS.md` last section). steer_final rose from 31 to ~80 but pole
+steering fell to 59-66 (mnv3_all 70), so none passed the queue's tolerance; these two were copied by hand.
+
+| file | recipe | held-out | poles | steer_final | use |
+|---|---|---|---|---|---|
+| `asuszenbook__scratch_comb1_e7_s12.pt` | from ImageNet, staff + own x1, 7 epochs | 77.75 | 66.3 | 83.2 | best run of the 44 |
+| `asuszenbook__ft_comb3_e3_s2.pt` | fine-tune, staff + own x3, 3 epochs | 73.45 | 66.8 | 76.0 | best pole steering of the 44 |
+
+Same held-out test as the Mac's column (comparable: Mac pick 2 = 73.2). Not replayed on the real misses yet.
 
 ## Flying (from the repo root)
 

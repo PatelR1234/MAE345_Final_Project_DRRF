@@ -169,7 +169,7 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   steer_final 31 -> ~80 in every recipe, but poles 70 -> 59-66, so none passed the queue's 3-point pole tolerance
   and it copied nothing. Copied by hand to flight-test: `models/asuszenbook__scratch_comb1_e7_s12.pt` (best,
   77.75) and `models/asuszenbook__ft_comb3_e3_s2.pt` (best poles, 66.8). x3/x5 own weight and 12 epochs = seed noise.
-  Round 2 = fine-tune variants (`--machine asuszenbook_r2`). Zenbook: use `C:\Users\patel\miniconda3\envs\mae345\python.exe`
+  Round 2 = fine-tunes on own x2 / x1 10 ep / x3 lr 5e-5 (the poles vs steer middle) (`--machine asuszenbook_r2`). Zenbook: use `C:\Users\patel\miniconda3\envs\mae345\python.exe`
   (plain `python` has no torch) and `--num-workers 12` (4 workers left the GPU idle; 12 halved run times:
   ~36 s/epoch comb_1, ~65 s/epoch comb_3).
 

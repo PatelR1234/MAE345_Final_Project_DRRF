@@ -43,6 +43,7 @@ PY = sys.executable
 DATA = {
     'own_1': ['--staff', 'none'],
     'comb_1': ['--own-repeat', '1'],
+    'comb_2': ['--own-repeat', '2'],
     'comb_3': ['--own-repeat', '3'],
     'comb_5': ['--own-repeat', '5'],
 }
@@ -67,13 +68,13 @@ RECIPES = {
         # + scratch_comb<best>_e12 after the three above (added at run time)
         'ft_comb3_e3': dict(data='comb_3', epochs=3, **FT),
     },
-    # Round 2 (Dec 11 afternoon). Round 1 raised steer_final from 31 to ~80 but every recipe lost
-    # pole steering (poles 59-65 vs mnv3_all's 70); the fine-tune lost least. So: fine-tunes only,
-    # with less own-demo weight (comb_1), more epochs, or a gentler learning rate.
+    # Round 2 (Dec 11 afternoon). Own-demo weight trades pole steering for steering onto the box:
+    # Mac ft_comb1 = poles 68-69 / steer_final 71-73 (eligible); ft_comb3 = 65 / 76; scratch = 60-62 / 81.
+    # So: the untried middle (own x2), a longer x1 fine-tune, and a gentler x3 fine-tune.
     'asuszenbook_r2': {
-        'ft_comb1_e3': dict(data='comb_1', epochs=3, **FT),
-        'ft_comb1_e6': dict(data='comb_1', epochs=6, **FT),
-        'ft_comb3_e6': dict(data='comb_3', epochs=6, **FT),
+        'ft_comb2_e3': dict(data='comb_2', epochs=3, **FT),
+        'ft_comb2_e6': dict(data='comb_2', epochs=6, **FT),
+        'ft_comb1_e10': dict(data='comb_1', epochs=10, **FT),
         'ft_comb3_e3_lr5e-5': dict(data='comb_3', epochs=3, init=True, lr=5e-5),
     },
 }
