@@ -1,0 +1,30 @@
+Device: cuda
+--train-all: training on all 75 trials; val trials [7, 12, 27, 32, 34, 105, 111, 114, 126, 129, 131, 132, 138, 139, 142] are in training, so val numbers are NOT held out
+Recorded crops: [110] -> training at crop_top=110
+Dataset: 75 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 23501 samples (1527 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 15 trials [7, 105, 111, 114, 12, 126, 129, 131, 132, 138, 139, 142, 27, 32, 34], 4499 samples (284 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 1630
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 1709
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 2249
+                     fwd         (0.2, 0.0, 0.0, 0.0): 15377
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2478
+epoch   1/7  train loss 1.7972 acc 0.644 | val loss 1.6538 acc 0.719 bal 0.531  (92s)  *saved
+epoch   2/7  train loss 1.5882 acc 0.705 | val loss 1.5248 acc 0.818 bal 0.595  (23s)  *saved
+epoch   3/7  train loss 1.4975 acc 0.748 | val loss 1.4736 acc 0.826 bal 0.631  (28s)  *saved
+epoch   4/7  train loss 1.4455 acc 0.773 | val loss 1.4461 acc 0.850 bal 0.627  (29s)  *saved
+epoch   5/7  train loss 1.4116 acc 0.790 | val loss 1.4185 acc 0.852 bal 0.643  (30s)  *saved
+epoch   6/7  train loss 1.3855 acc 0.802 | val loss 1.4021 acc 0.860 bal 0.658  (34s)  *saved
+epoch   7/7  train loss 1.3721 acc 0.808 | val loss 1.3970 acc 0.857 bal 0.665  (35s)  *saved
+
+Best val balanced_acc = 0.6647 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\asuszenbook__scratch_comb1_e7_s12.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  261): right 75%, fwd 13%, fwd+right 13%
+                     hover (n=    1): fwd 100%
+                      left (n=  307): left 87%, fwd 7%, fwd+left 6%
+                 fwd+right (n=  417): fwd+right 70%, fwd 26%, right 4%
+                       fwd (n= 3012): fwd 90%, fwd+left 4%, fwd+right 3%
+                  fwd+left (n=  501): fwd+left 78%, fwd 20%, left 2%

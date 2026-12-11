@@ -56,3 +56,35 @@ Val = held-out trials. Seed 0 (default) val trials: 1,13,14,23,24,29,36,38; `_se
 | 0.85 | 64.6% | 68.5% |
 
 Reaction-delay analysis: `shift_analysis.txt`. Logs: `overnight2.log`, `overnight4.log`.
+
+## Dec 11 2026: retrained on staff + own demos (ASUS Zenbook, RTX 4070)
+
+`python ai_outputs/training_queue.py --machine asuszenbook` (5.1 h, 44 runs, all classify mnv3, crop 110,
+`--train-all`). Scored with `score_heldout.py` on held-out own demos 8 19 30 41 (flight mask, smooth 0.7):
+score = (side + steer_final) / 2. Those demos are from the same session as the training demos, so the numbers are
+optimistic: rank with them, decide with flights. Full table: `training_results/asuszenbook/SUMMARY.md`.
+
+| recipe (mean over seeds) | runs | score | side | poles | steer_final |
+|---|---|---|---|---|---|
+| `mnv3_all.pt` (baseline, flies today) | - | 46.3 | 61.3 | **70.0** | 31.2 |
+| scratch, own demos x1, 7 epochs | 13 | **75.2** | 69.8 | 62.0 | 80.6 |
+| scratch, own x1, 12 epochs | 22 | 74.7 | 68.7 | 60.0 | 80.8 |
+| scratch, own x3, 7 epochs | 3 | 74.7 | 68.1 | 59.3 | 81.3 |
+| fine-tune mnv3_all, own x3, 3 epochs | 3 | 72.7 | 69.9 | 65.3 | 75.4 |
+| scratch, own x5, 7 epochs | 3 | 72.6 | 67.2 | 58.9 | 78.0 |
+
+- Own demos fix the final straight: steer_final (steering onto the box when the pilot did) goes from 31% to ~80%
+  in every recipe.
+- Cost: pole steering drops 5-11 points. No recipe stayed within the queue's 3-point tolerance, so it copied
+  nothing to `models/`; the two below were copied by hand to flight-test.
+- Own-demo weight x3 / x5 and 12 epochs didn't help over x1 / 7 epochs: differences are seed noise (+-2).
+
+Copied to `models/` (flight-test both against `mnv3_all.pt`; fall back if they clip poles):
+
+| file | score | side | poles | steer_final | why |
+|---|---|---|---|---|---|
+| `asuszenbook__scratch_comb1_e7_s12.pt` | 77.75 | 72.3 | 66.3 | 83.2 | best run overall |
+| `asuszenbook__ft_comb3_e3_s2.pt` | 73.45 | 70.9 | 66.8 | 76.0 | best pole steering of all 44 runs |
+
+Round 2 (`--machine asuszenbook_r2`): fine-tunes only (own x1, 6 epochs, lr 5e-5) to try to keep pole steering;
+results in `training_results/asuszenbook_r2/SUMMARY.md`.

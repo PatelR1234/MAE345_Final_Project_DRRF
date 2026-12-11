@@ -165,6 +165,13 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   but lose pole steering on held-out demos. Replay of the real misses (`ai_outputs/replay_flights.py`): new models steer
   toward the box on 85-94% of final-straight frames (mnv3_all 9.5%), never away. Fly order: `models/m3mac__ft_comb1_e6_alldata_s21.pt`,
   `models/m3mac__ft_comb1_e6_s11.pt`, `models/m3mac__scratch_comb1_e7_alldata_s20.pt`; fallback mnv3_all. Watch for overshoot.
+- **Zenbook result (Dec 11, 44 runs, `training_results/asuszenbook/SUMMARY.md`, `models/RESULTS.md` last section):**
+  steer_final 31 -> ~80 in every recipe, but poles 70 -> 59-66, so none passed the queue's 3-point pole tolerance
+  and it copied nothing. Copied by hand to flight-test: `models/asuszenbook__scratch_comb1_e7_s12.pt` (best,
+  77.75) and `models/asuszenbook__ft_comb3_e3_s2.pt` (best poles, 66.8). x3/x5 own weight and 12 epochs = seed noise.
+  Round 2 = fine-tune variants (`--machine asuszenbook_r2`). Zenbook: use `C:\Users\patel\miniconda3\envs\mae345\python.exe`
+  (plain `python` has no torch) and `--num-workers 12` (4 workers left the GPU idle; 12 halved run times:
+  ~36 s/epoch comb_1, ~65 s/epoch comb_3).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

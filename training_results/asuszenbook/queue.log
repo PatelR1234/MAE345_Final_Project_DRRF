@@ -1,0 +1,141 @@
+[2026-12-11 09:37:03 +0.00 h] === asuszenbook: device cuda, budget 7.5 h (phase 1 until 5.0 h) ===
+[2026-12-11 09:37:03 +0.00 h] data: train_data/comb_1
+[2026-12-11 09:37:06 +0.00 h] data: train_data/comb_3
+[2026-12-11 09:37:11 +0.00 h] data: train_data/comb_5
+[2026-12-11 09:38:10 +0.02 h] train scratch_comb1_e7_s0: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 09:44:45 +0.13 h]    scratch_comb1_e7_s0 trained in 6.6 min
+[2026-12-11 09:45:01 +0.00 h] === asuszenbook: device cuda, budget 5.2 h (phase 1 until 3.5 h) ===
+[2026-12-11 09:45:01 +0.00 h] data: train_data/comb_1
+[2026-12-11 09:45:04 +0.00 h] data: train_data/comb_3
+[2026-12-11 09:45:08 +0.00 h] data: train_data/comb_5
+[2026-12-11 09:45:34 +0.01 h] train scratch_comb3_e7_s0: data comb_3, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 09:53:10 +0.14 h]    scratch_comb3_e7_s0 trained in 7.6 min
+[2026-12-11 09:53:31 +0.14 h]    scratch_comb3_e7_s0: side 67.0  poles 57.7  steer_final 81.8  score 74.4
+[2026-12-11 09:53:31 +0.14 h] train scratch_comb5_e7_s0: data comb_5, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:04:09 +0.32 h]    scratch_comb5_e7_s0 trained in 10.6 min
+[2026-12-11 10:04:30 +0.32 h]    scratch_comb5_e7_s0: side 66.5  poles 57.9  steer_final 74.7  score 70.6
+[2026-12-11 10:04:30 +0.32 h] train ft_comb3_e3_s0: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 10:07:57 +0.38 h]    ft_comb3_e3_s0 trained in 3.5 min
+[2026-12-11 10:08:18 +0.39 h]    ft_comb3_e3_s0: side 69.0  poles 64.4  steer_final 73.6  score 71.3
+[2026-12-11 10:08:18 +0.39 h] train scratch_comb1_e7_s1: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:12:33 +0.46 h]    scratch_comb1_e7_s1 trained in 4.2 min
+[2026-12-11 10:12:53 +0.46 h]    scratch_comb1_e7_s1: side 68.8  poles 59.6  steer_final 80.8  score 74.8
+[2026-12-11 10:12:53 +0.46 h] train scratch_comb3_e7_s1: data comb_3, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:20:34 +0.59 h]    scratch_comb3_e7_s1 trained in 7.7 min
+[2026-12-11 10:21:03 +0.60 h]    scratch_comb3_e7_s1: side 69.9  poles 61.9  steer_final 84.9  score 77.4
+[2026-12-11 10:21:03 +0.60 h] train scratch_comb5_e7_s1: data comb_5, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:32:32 +0.79 h]    scratch_comb5_e7_s1 trained in 11.5 min
+[2026-12-11 10:33:01 +0.80 h]    scratch_comb5_e7_s1: side 67.6  poles 58.3  steer_final 81.5  score 74.55
+[2026-12-11 10:33:01 +0.80 h] train ft_comb3_e3_s1: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 10:36:43 +0.86 h]    ft_comb3_e3_s1 trained in 3.7 min
+[2026-12-11 10:37:12 +0.87 h]    ft_comb3_e3_s1: side 69.8  poles 64.7  steer_final 76.7  score 73.25
+[2026-12-11 10:37:12 +0.87 h] train scratch_comb1_e7_s2: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:41:50 +0.95 h]    scratch_comb1_e7_s2 trained in 4.6 min
+[2026-12-11 10:42:20 +0.96 h]    scratch_comb1_e7_s2: side 71.1  poles 64.5  steer_final 80.5  score 75.8
+[2026-12-11 10:42:20 +0.96 h] train scratch_comb3_e7_s2: data comb_3, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 10:50:10 +1.09 h]    scratch_comb3_e7_s2 trained in 7.8 min
+[2026-12-11 10:50:39 +1.09 h]    scratch_comb3_e7_s2: side 67.5  poles 58.2  steer_final 77.1  score 72.3
+[2026-12-11 10:50:39 +1.09 h] train scratch_comb5_e7_s2: data comb_5, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:02:10 +1.29 h]    scratch_comb5_e7_s2 trained in 11.5 min
+[2026-12-11 11:02:38 +1.29 h]    scratch_comb5_e7_s2: side 67.6  poles 60.4  steer_final 77.7  score 72.65
+[2026-12-11 11:02:38 +1.29 h] train ft_comb3_e3_s2: data comb_3, 3 epochs, fine-tune mnv3_all, lr 0.0001
+[2026-12-11 11:06:20 +1.36 h]    ft_comb3_e3_s2 trained in 3.7 min
+[2026-12-11 11:06:49 +1.36 h]    ft_comb3_e3_s2: side 70.9  poles 66.8  steer_final 76.0  score 73.45
+[2026-12-11 11:06:49 +1.36 h] train scratch_comb1_e12_s0: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:14:03 +1.48 h]    scratch_comb1_e12_s0 trained in 7.2 min
+[2026-12-11 11:14:32 +1.49 h]    scratch_comb1_e12_s0: side 68.3  poles 59.3  steer_final 80.1  score 74.2
+[2026-12-11 11:14:32 +1.49 h] train scratch_comb1_e12_s1: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:21:45 +1.61 h]    scratch_comb1_e12_s1 trained in 7.2 min
+[2026-12-11 11:22:14 +1.62 h]    scratch_comb1_e12_s1: side 67.6  poles 57.9  steer_final 83.2  score 75.4
+[2026-12-11 11:22:14 +1.62 h] phase 2: scratch_comb1_e12 (and scratch_comb1_e7) with seeds from 10 until 5.2 h
+[2026-12-11 11:22:14 +1.62 h] train scratch_comb1_e12_s10: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:29:31 +1.74 h]    scratch_comb1_e12_s10 trained in 7.3 min
+[2026-12-11 11:30:00 +1.75 h]    scratch_comb1_e12_s10: side 68.6  poles 62.0  steer_final 79.1  score 73.85
+[2026-12-11 11:30:00 +1.75 h] train scratch_comb1_e12_s11: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:37:24 +1.87 h]    scratch_comb1_e12_s11 trained in 7.4 min
+[2026-12-11 11:37:54 +1.88 h]    scratch_comb1_e12_s11: side 66.0  poles 55.6  steer_final 82.5  score 74.25
+[2026-12-11 11:37:54 +1.88 h] train scratch_comb1_e7_s12: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:42:31 +1.96 h]    scratch_comb1_e7_s12 trained in 4.6 min
+[2026-12-11 11:43:01 +1.97 h]    scratch_comb1_e7_s12: side 72.3  poles 66.3  steer_final 83.2  score 77.75
+[2026-12-11 11:43:01 +1.97 h] train scratch_comb1_e12_s13: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:50:21 +2.09 h]    scratch_comb1_e12_s13 trained in 7.3 min
+[2026-12-11 11:50:59 +2.10 h]    scratch_comb1_e12_s13: side 69.1  poles 59.8  steer_final 82.2  score 75.65
+[2026-12-11 11:50:59 +2.10 h] train scratch_comb1_e12_s14: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 11:58:39 +2.23 h]    scratch_comb1_e12_s14 trained in 7.7 min
+[2026-12-11 11:59:08 +2.24 h]    scratch_comb1_e12_s14: side 68.6  poles 59.5  steer_final 80.1  score 74.35
+[2026-12-11 11:59:08 +2.24 h] train scratch_comb1_e7_s15: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:03:46 +2.31 h]    scratch_comb1_e7_s15 trained in 4.6 min
+[2026-12-11 12:04:15 +2.32 h]    scratch_comb1_e7_s15: side 69.1  poles 59.9  steer_final 83.2  score 76.15
+[2026-12-11 12:04:15 +2.32 h] train scratch_comb1_e12_s16: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:11:58 +2.45 h]    scratch_comb1_e12_s16 trained in 7.7 min
+[2026-12-11 12:12:28 +2.46 h]    scratch_comb1_e12_s16: side 69.1  poles 61.1  steer_final 79.1  score 74.1
+[2026-12-11 12:12:28 +2.46 h] train scratch_comb1_e12_s17: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:20:17 +2.59 h]    scratch_comb1_e12_s17 trained in 7.8 min
+[2026-12-11 12:20:46 +2.60 h]    scratch_comb1_e12_s17: side 70.6  poles 63.4  steer_final 79.5  score 75.05
+[2026-12-11 12:20:46 +2.60 h] train scratch_comb1_e7_s18: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:25:25 +2.67 h]    scratch_comb1_e7_s18 trained in 4.7 min
+[2026-12-11 12:25:59 +2.68 h]    scratch_comb1_e7_s18: side 68.8  poles 61.0  steer_final 80.8  score 74.8
+[2026-12-11 12:25:59 +2.68 h] train scratch_comb1_e12_s19: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:33:19 +2.80 h]    scratch_comb1_e12_s19 trained in 7.3 min
+[2026-12-11 12:33:44 +2.81 h]    scratch_comb1_e12_s19: side 68.3  poles 59.9  steer_final 79.5  score 73.9
+[2026-12-11 12:33:44 +2.81 h] train scratch_comb1_e12_s20: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:40:56 +2.93 h]    scratch_comb1_e12_s20 trained in 7.2 min
+[2026-12-11 12:41:22 +2.94 h]    scratch_comb1_e12_s20: side 67.3  poles 57.4  steer_final 82.5  score 74.9
+[2026-12-11 12:41:22 +2.94 h] train scratch_comb1_e7_s21: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:46:11 +3.02 h]    scratch_comb1_e7_s21 trained in 4.8 min
+[2026-12-11 12:46:34 +3.03 h]    scratch_comb1_e7_s21: side 71.6  poles 64.1  steer_final 81.2  score 76.4
+[2026-12-11 12:46:34 +3.03 h] train scratch_comb1_e12_s22: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 12:53:31 +3.14 h]    scratch_comb1_e12_s22 trained in 6.9 min
+[2026-12-11 12:53:53 +3.15 h]    scratch_comb1_e12_s22: side 70.9  poles 63.2  steer_final 82.5  score 76.7
+[2026-12-11 12:53:53 +3.15 h] train scratch_comb1_e12_s23: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:00:49 +3.26 h]    scratch_comb1_e12_s23 trained in 6.9 min
+[2026-12-11 13:01:18 +3.27 h]    scratch_comb1_e12_s23: side 71.4  poles 64.4  steer_final 81.8  score 76.6
+[2026-12-11 13:01:18 +3.27 h] train scratch_comb1_e7_s24: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:06:06 +3.35 h]    scratch_comb1_e7_s24 trained in 4.8 min
+[2026-12-11 13:06:36 +3.36 h]    scratch_comb1_e7_s24: side 69.7  poles 62.5  steer_final 80.1  score 74.9
+[2026-12-11 13:06:36 +3.36 h] train scratch_comb1_e12_s25: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:14:21 +3.49 h]    scratch_comb1_e12_s25 trained in 7.7 min
+[2026-12-11 13:14:50 +3.50 h]    scratch_comb1_e12_s25: side 69.3  poles 60.1  steer_final 82.2  score 75.75
+[2026-12-11 13:14:50 +3.50 h] train scratch_comb1_e12_s26: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:22:11 +3.62 h]    scratch_comb1_e12_s26 trained in 7.3 min
+[2026-12-11 13:22:41 +3.63 h]    scratch_comb1_e12_s26: side 68.7  poles 59.8  steer_final 79.8  score 74.25
+[2026-12-11 13:22:41 +3.63 h] train scratch_comb1_e7_s27: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:27:27 +3.71 h]    scratch_comb1_e7_s27 trained in 4.8 min
+[2026-12-11 13:27:57 +3.72 h]    scratch_comb1_e7_s27: side 70.1  poles 61.1  steer_final 80.8  score 75.45
+[2026-12-11 13:27:57 +3.72 h] train scratch_comb1_e12_s28: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:35:15 +3.84 h]    scratch_comb1_e12_s28 trained in 7.3 min
+[2026-12-11 13:35:48 +3.85 h]    scratch_comb1_e12_s28: side 68.0  poles 60.8  steer_final 76.4  score 72.2
+[2026-12-11 13:35:48 +3.85 h] train scratch_comb1_e12_s29: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:43:14 +3.97 h]    scratch_comb1_e12_s29 trained in 7.4 min
+[2026-12-11 13:43:44 +3.98 h]    scratch_comb1_e12_s29: side 67.9  poles 58.8  steer_final 80.1  score 74.0
+[2026-12-11 13:43:44 +3.98 h] train scratch_comb1_e7_s30: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:48:30 +4.06 h]    scratch_comb1_e7_s30 trained in 4.8 min
+[2026-12-11 13:48:59 +4.07 h]    scratch_comb1_e7_s30: side 68.8  poles 60.5  steer_final 80.8  score 74.8
+[2026-12-11 13:48:59 +4.07 h] train scratch_comb1_e12_s31: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 13:56:21 +4.19 h]    scratch_comb1_e12_s31 trained in 7.4 min
+[2026-12-11 13:56:50 +4.20 h]    scratch_comb1_e12_s31: side 67.8  poles 57.7  steer_final 82.2  score 75.0
+[2026-12-11 13:56:50 +4.20 h] train scratch_comb1_e12_s32: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:04:14 +4.32 h]    scratch_comb1_e12_s32 trained in 7.4 min
+[2026-12-11 14:04:43 +4.33 h]    scratch_comb1_e12_s32: side 67.8  poles 59.9  steer_final 76.4  score 72.1
+[2026-12-11 14:04:43 +4.33 h] train scratch_comb1_e7_s33: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:09:23 +4.41 h]    scratch_comb1_e7_s33 trained in 4.7 min
+[2026-12-11 14:09:52 +4.41 h]    scratch_comb1_e7_s33: side 68.3  poles 59.5  steer_final 79.1  score 73.7
+[2026-12-11 14:09:52 +4.41 h] train scratch_comb1_e12_s34: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:17:10 +4.54 h]    scratch_comb1_e12_s34 trained in 7.3 min
+[2026-12-11 14:17:39 +4.54 h]    scratch_comb1_e12_s34: side 66.6  poles 57.4  steer_final 81.5  score 74.05
+[2026-12-11 14:17:39 +4.54 h] train scratch_comb1_e12_s35: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:24:56 +4.67 h]    scratch_comb1_e12_s35 trained in 7.3 min
+[2026-12-11 14:25:25 +4.67 h]    scratch_comb1_e12_s35: side 68.0  poles 57.9  steer_final 82.9  score 75.45
+[2026-12-11 14:25:25 +4.67 h] train scratch_comb1_e7_s36: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:30:04 +4.75 h]    scratch_comb1_e7_s36 trained in 4.6 min
+[2026-12-11 14:30:32 +4.76 h]    scratch_comb1_e7_s36: side 69.4  poles 62.2  steer_final 78.8  score 74.1
+[2026-12-11 14:30:32 +4.76 h] train scratch_comb1_e12_s37: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:37:57 +4.88 h]    scratch_comb1_e12_s37 trained in 7.4 min
+[2026-12-11 14:38:26 +4.89 h]    scratch_comb1_e12_s37: side 70.5  poles 62.6  steer_final 82.5  score 76.5
+[2026-12-11 14:38:26 +4.89 h] train scratch_comb1_e12_s38: data comb_1, 12 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:45:46 +5.01 h]    scratch_comb1_e12_s38 trained in 7.3 min
+[2026-12-11 14:46:16 +5.02 h]    scratch_comb1_e12_s38: side 70.0  poles 62.2  steer_final 81.5  score 75.75
+[2026-12-11 14:46:16 +5.02 h] train scratch_comb1_e7_s39: data comb_1, 7 epochs, from ImageNet, lr 0.0003
+[2026-12-11 14:50:55 +5.10 h]    scratch_comb1_e7_s39 trained in 4.7 min
+[2026-12-11 14:51:24 +5.11 h]    scratch_comb1_e7_s39: side 70.6  poles 63.8  steer_final 80.5  score 75.55
+[2026-12-11 14:51:24 +5.11 h] === done in 5.1 h. models/: []. See C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\training_results\asuszenbook\SUMMARY.md ===

@@ -1,0 +1,30 @@
+Device: cuda
+--train-all: training on all 223 trials; val trials [13, 14, 15, 20, 21, 32, 34, 36, 37, 38, 102, 104, 107, 127, 131, 135, 203, 206, 207, 211, 217, 221, 232, 235, 303, 310, 314, 325, 327, 329, 333, 342, 411, 412, 413, 416, 425, 426, 427, 428, 440, 503, 514, 525, 533] are in training, so val numbers are NOT held out
+Recorded crops: [110] -> training at crop_top=110
+Dataset: 223 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 25, 26, 27, 28, 29, 30, 302, 303, 304, 305, 306, 307, 309, 31, 310, 311, 312, 313, 314, 315, 316, 317, 318, 32, 320, 321, 323, 324, 325, 326, 327, 328, 329, 33, 331, 332, 333, 334, 335, 336, 337, 338, 339, 34, 340, 342, 343, 35, 36, 37, 38, 402, 403, 404, 405, 406, 407, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 420, 421, 423, 424, 425, 426, 427, 428, 429, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 442, 443, 502, 503, 504, 505, 506, 507, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 520, 521, 523, 524, 525, 526, 527, 528, 529, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 542, 543], 65909 samples (4299 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 45 trials [102, 104, 107, 127, 13, 131, 135, 14, 15, 20, 203, 206, 207, 21, 211, 217, 221, 232, 235, 303, 310, 314, 32, 325, 327, 329, 333, 34, 342, 36, 37, 38, 411, 412, 413, 416, 425, 426, 427, 428, 440, 503, 514, 525, 533], 13510 samples (916 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 3442
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 5545
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 5893
+                     fwd         (0.2, 0.0, 0.0, 0.0): 43749
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 7222
+epoch   1/7  train loss 1.7881 acc 0.700 | val loss 1.6384 acc 0.814 bal 0.652  (141s)  *saved
+epoch   2/7  train loss 1.5798 acc 0.807 | val loss 1.5486 acc 0.862 bal 0.756  (75s)  *saved
+epoch   3/7  train loss 1.5068 acc 0.840 | val loss 1.5146 acc 0.866 bal 0.829  (90s)  *saved
+epoch   4/7  train loss 1.4660 acc 0.858 | val loss 1.4623 acc 0.893 bal 0.861  (106s)  *saved
+epoch   5/7  train loss 1.4346 acc 0.874 | val loss 1.4471 acc 0.896 bal 0.870  (75s)  *saved
+epoch   6/7  train loss 1.4191 acc 0.880 | val loss 1.4362 acc 0.902 bal 0.876  (88s)  *saved
+epoch   7/7  train loss 1.4111 acc 0.883 | val loss 1.4303 acc 0.904 bal 0.882  (105s)  *saved
+
+Best val balanced_acc = 0.8817 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\asuszenbook__scratch_comb5_e7_s1.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  899): right 88%, fwd 6%, fwd+right 5%
+                     hover (n=   15): hover 87%, left 7%, right 7%
+                      left (n= 1429): left 95%, fwd 2%, hover 2%
+                 fwd+right (n= 1216): fwd+right 82%, fwd 14%, right 3%
+                       fwd (n= 8666): fwd 92%, fwd+left 3%, fwd+right 3%
+                  fwd+left (n= 1285): fwd+left 86%, fwd 11%, left 2%

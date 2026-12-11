@@ -9,6 +9,8 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 | `mnv3_all_regress.pt` | regression, all 38 trials, 9 epochs | better offline (+2.8 pts same steering side), but **flew worse** on the real course (Dec 10): steered too gently, missed poles |
 | `mnv3_all.pt` | classification, all 38 trials, 7 epochs | flew Dec 10 (`--smooth 0.7`): dodged every pole but never steered onto the box (`flight_logs/FLIGHTS.md`). The baseline for A/B flights |
 | `mnv3.pt` | classification, 30 trials (8 held out), best epoch 6 | the one with honest held-out numbers (63.8% exact, 68.2% same side), for the slides |
+| `asuszenbook__scratch_comb1_e7_s12.pt` | classify, staff + own demos, from ImageNet, 7 epochs (Dec 11) | **flight-test next**: steers onto the box (steer_final 83 vs 31) but a bit weaker on poles (66 vs 70) |
+| `asuszenbook__ft_comb3_e3_s2.pt` | classify, `mnv3_all.pt` fine-tuned 3 epochs on staff + own x3 (Dec 11) | **flight-test next**: best pole steering of the retrained models (67), steer_final 76 |
 
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
@@ -64,6 +66,11 @@ Or run each step yourself:
 mean, 3.09 m, which hit the net on our shorter Dec 10 course). The command used on Dec 10 (radio group 3, receiver = camera 0):
 
     python ai_outputs/fly_policy.py --ckpt models/mnv3_all.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+
+To flight-test the Dec 11 retrained models, swap the `--ckpt` (numbers: last section of `RESULTS.md`):
+
+    python ai_outputs/fly_policy.py --ckpt models/asuszenbook__scratch_comb1_e7_s12.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+    python ai_outputs/fly_policy.py --ckpt models/asuszenbook__ft_comb3_e3_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
 
 Add `--dry-run` (and drop `--group`) to test without the drone. Run from a Terminal with Input Monitoring +
 Accessibility, or `esc` (motor cut) and `l` (land) don't work. Real-flight results and lessons: `flight_logs/FLIGHTS.md`, `CLAUDE.md`.
