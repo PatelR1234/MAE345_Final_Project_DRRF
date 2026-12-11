@@ -232,6 +232,10 @@ def parse_args():
     p.add_argument('--train-all', action='store_true',
                    help='train on every trial, the val trials too (their numbers are then not held out); '
                         'saves the last epoch, so pick --epochs from a normal run')
+    p.add_argument('--val-trials', type=int, nargs='*', default=None,
+                   help='use exactly these trial numbers as val (instead of the random --val-fraction split)')
+    p.add_argument('--exclude-trials', type=int, nargs='*', default=[],
+                   help='leave these trials out of training (e.g. oversampled copies of the val trials)')
     p.add_argument('--val-fraction', type=float, default=0.2)
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--num-workers', type=int, default=4)
@@ -252,9 +256,22 @@ def main():
     state_keys = [k.strip() for k in args.state_keys.split(',') if k.strip()]
     normalize_actions = args.mode == 'regress'
     split = {}
-    if args.train_all:
+    if args.val_trials is not None or args.exclude_trials:
         train_trials, val_trials = split_trials(args.data, args.val_fraction, args.seed)
-        split = dict(train_trials=sorted(train_trials + val_trials), val_trials=val_trials)
+        every = sorted(train_trials + val_trials)
+        val_trials = sorted(args.val_trials) if args.val_trials is not None else val_trials
+        missing = [t for t in val_trials if t not in every]
+        if missing:
+            raise SystemExit(f'--val-trials {missing} not found in {args.data}')
+        excl = set(args.exclude_trials) | (set() if args.train_all else set(val_trials))
+        split = dict(train_trials=[t for t in every if t not in excl], val_trials=val_trials)
+        print(f"{len(split['train_trials'])} train trials, val trials {val_trials}"
+              + (f", excluded {sorted(args.exclude_trials)}" if args.exclude_trials else ''))
+    if args.train_all:
+        if not split:
+            train_trials, val_trials = split_trials(args.data, args.val_fraction, args.seed)
+            split = dict(train_trials=sorted(train_trials + val_trials), val_trials=val_trials)
+        val_trials = split['val_trials']
         print(f"--train-all: training on all {len(split['train_trials'])} trials; "
               f"val trials {val_trials} are in training, so val numbers are NOT held out")
     init = None

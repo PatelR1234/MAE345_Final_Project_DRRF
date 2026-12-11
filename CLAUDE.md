@@ -97,6 +97,11 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   small_cnn ~4 ms per frame (budget 50 ms). Re-measure on the Mac (MPS may be faster).
 
 ## Trained models (Dec 2026)
+- **Dec 11, Windows laptop (CPU), independent of the Mac run**: `models/mnv3_combined.pt` (staff + 41 own, from ImageNet,
+  5 ep) and `models/mnv3_own.pt` (own only); `models/RESULTS_own_demos.md`. Replay of the real misses: 91.6% / 96.0%
+  toward the box, same tier as the Mac picks (89.7-92.2%), so they are a cross-check; fly the Mac picks first.
+  Its own tools: `ai_outputs/build_combined.py` (merge, like merge_demos.py), `ai_outputs/score_folds.py` (2 folds of
+  8 held-out own demos; different from score_heldout.py's 8 19 30 41), `ai_outputs/own_demos_queue.py`.
 - `models/` (tracked): `mnv3_all.pt` (classify: **the one to fly**, see Real flights), `mnv3_all_regress.pt` (regress), `mnv3.pt`
   (held-out baseline), `RESULTS.md` (all runs + conclusions), `README.md` (fly commands).
   Without `il_dataset/`, pass `--land-distance` (2.7 on the Dec 10 course) to fly_policy.py.

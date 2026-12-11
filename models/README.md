@@ -7,7 +7,7 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 | file | what | use |
 |---|---|---|
 | `mnv3_all_regress.pt` | regression, all 38 trials, 9 epochs | better offline (+2.8 pts same steering side), but **flew worse** on the real course (Dec 10): steered too gently, missed poles |
-| `mnv3_all.pt` | classification, all 38 trials, 7 epochs | **fly this one** (`--smooth 0.7`): dodged every pole on the real course (`flight_logs/FLIGHTS.md`) |
+| `mnv3_all.pt` | classification, all 38 trials, 7 epochs | flew Dec 10 (`--smooth 0.7`): dodged every pole but never steered onto the box (`flight_logs/FLIGHTS.md`). The baseline for A/B flights |
 | `mnv3.pt` | classification, 30 trials (8 held out), best epoch 6 | the one with honest held-out numbers (63.8% exact, 68.2% same side), for the slides |
 
 The two `_all` models trained on every trial, so their val numbers are not held out.
@@ -36,6 +36,20 @@ Two columns of numbers:
 | `m3mac__ft_comb1_e3_s12.pt` | fine-tune, staff + own, 3 epochs | 73.25 | 87.4% | spare |
 
 Not flown yet. Watch for overshoot: they steer much more on the final straight than `mnv3_all.pt`.
+## Windows-laptop models (Dec 11 2026, CPU): a cross-check of the Mac picks
+
+Trained independently on the other laptop (`ai_outputs/own_demos_queue.py`, details `RESULTS_own_demos.md`), from
+ImageNet, same data and merge (own N -> trial_{100+N}, hovers/backward dropped), both on every demo (`--train-all`).
+Replay of the real misses (`replay_flights.py`, same test as the Mac table):
+
+| file | recipe | replay | use |
+|---|---|---|---|
+| `mnv3_combined.pt` | from ImageNet, staff + all own, 5 epochs | 91.6% (goal runs 87%) | same tier as Mac pick 1 (92.2%): independent replicate, use if the Mac picks misbehave |
+| `mnv3_own.pt` | from ImageNet, own demos only, 6 epochs | 96.0% (goal runs 85%) | steers the most, but on held-out own demos also when the pilot flew straight (fwd recall 0.63): risky near poles |
+
+Both laptops agree: every staff + own model steers onto the box on ~90% of the missed flights' final-straight
+frames (mnv3_all: 9.5%). Pick by flying, not by these numbers: they are within noise of each other.
+
 The Zenbook's models will be `asuszenbook__*.pt` (see `ai_outputs/TRAINING_PLAN_asuszenbook.md`).
 
 ## Flying (from the repo root)
