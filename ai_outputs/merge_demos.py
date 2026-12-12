@@ -3,6 +3,7 @@
     python ai_outputs/merge_demos.py --out train_data/comb_3 --own-repeat 3     # staff + own x3
     python ai_outputs/merge_demos.py --out train_data/own_1 --staff none        # own demos only
     python ai_outputs/merge_demos.py --out train_data/comb_3_all --own-repeat 3 --holdout   # finals: no held-out
+    python ai_outputs/merge_demos.py --out train_data/syn1 --synthetic synthetic_data/v1  # + synthetic demos
 
 train.py reads one --data folder and takes trial numbers from folder names, so:
   * staff trials keep their numbers 1..38 (from --staff, default il_dataset/), logs unchanged;
@@ -88,6 +89,8 @@ def main():
                    help='own trial numbers kept out of training; give the flag alone to hold none out')
     p.add_argument('--heldout-out', default=str(ROOT / 'train_data' / 'heldout'))
     p.add_argument('--exclude', type=int, nargs='*', default=[], help='own trial numbers to skip entirely')
+    p.add_argument('--synthetic', nargs='*', default=[],
+                   help='synthetic_data/v<k> folders (make_synthetic.py) to add as they are (trial k*1000+n)')
     args = p.parse_args()
 
     out = resolve(args.out)
@@ -133,6 +136,14 @@ def main():
             write_trial(d, out / f'trial_{100 * r + n}', log, meta)
         n_own += 1
 
+    n_syn = 0
+    for sdir in args.synthetic:
+        for n, d in trials_in(resolve(sdir)):
+            if (d / 'data_log.json').exists() and (d / 'metadata.json').exists():
+                write_trial(d, out / d.name, json.load(open(d / 'data_log.json')), json.load(open(d / 'metadata.json')))
+                n_syn += 1
+    if args.synthetic:
+        print(f"+ {n_syn} synthetic trials from {args.synthetic}")
     print(f"{out}: {n_staff} staff trials + {n_own} own trials x{args.own_repeat} "
           f"(own demos: dropped {dropped_idle} mid-flight idle + {dropped_back} backward steps)")
     if args.holdout:

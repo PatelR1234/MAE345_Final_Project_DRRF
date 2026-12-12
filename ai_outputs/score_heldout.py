@@ -44,8 +44,8 @@ def side(vy):
     return 0 if abs(vy) < 1e-6 else (1 if vy > 0 else -1)
 
 
-def score(ckpt, data, smooth, final_x, trials=None):
-    policy = PolicyRunner(ckpt, smooth=smooth, allow=())
+def score(ckpt, data, smooth, final_x, trials=None, device='cpu'):
+    policy = PolicyRunner(ckpt, device=device, smooth=smooth, allow=())
     if trials is None:
         trials = sorted(int(d.name.split('_')[1]) for d in Path(data).iterdir()
                         if d.is_dir() and d.name.startswith('trial_'))
@@ -96,11 +96,12 @@ def main():
     p.add_argument('--smooth', type=float, default=0.7, help='as flown (fly_policy.py --smooth)')
     p.add_argument('--final-x', type=float, default=1.6, help='metres forward where the final straight starts')
     p.add_argument('--csv', help='append the rows to this CSV')
+    p.add_argument('--device', default='cpu', help='cpu (as flown) or cuda (faster scoring, same numbers up to float rounding)')
     args = p.parse_args()
 
     rows = []
     for ck in args.ckpts:
-        row = score(ck, args.data, args.smooth, args.final_x)
+        row = score(ck, args.data, args.smooth, args.final_x, device=args.device)
         rows.append(row)
         print(f"{Path(ck).name:40s} exact {row['exact']:5.1f}  side {row['side']:5.1f}  "
               f"poles {row['side_poles']:5.1f}  final {row['side_final']:5.1f}  "

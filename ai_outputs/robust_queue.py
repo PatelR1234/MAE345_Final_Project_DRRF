@@ -1,0 +1,262 @@
+"""Robustness training rounds (Dec 12 2026, Zenbook): train, score clean + corrupted, rank, repeat.
+
+    python ai_outputs/robust_queue.py --round A --until 04:30
+    python ai_outputs/robust_queue.py --round B --until 08:40 --final-all 2
+
+Every run is scored by score_robust.py (clean held-out demos + 7 corruptions) and ranked by
+combined = (clean score + robust score) / 2. A recipe is eligible only if its mean CLEAN pole-section
+agreement stays within POLE_TOLERANCE of mnv3_all's (the same rule as training_queue.py).
+Phase 1: every recipe of the round x seeds 0,1,2 (round-robin). Phase 2: more seeds of the best two
+eligible recipes (2:1) until --until minus the time kept for --final-all runs (best recipe retrained
+with the held-out demos too). Top 3 eligible runs + the all-data runs -> models/r3__<run>.pt.
+Resumable: a run with training_results/r3/done/<run> is not retrained. All rounds share one
+scores.csv, so later rounds rank against everything trained so far.
+"""
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+
+import argparse
+import csv
+import datetime as dt
+import shutil
+import subprocess
+import time
+from collections import defaultdict
+
+PY = sys.executable
+BASELINE = ROOT / 'models' / 'mnv3_all.pt'
+OUT = ROOT / 'training_results' / 'r3'
+POLE_TOLERANCE = 3.0
+MERGE = {
+    'comb_1': ['--own-repeat', '1'],
+    'syn1': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1'],
+    'syn2': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1', 'synthetic_data/v2'],
+}
+FT = ['--init', str(BASELINE), '--lr', '1e-4']
+SCRATCH = ['--lr', '3e-4']
+ROUNDS = {
+    # A: does robust aug / synthetic data cost clean accuracy, and how much robustness does it buy?
+    'A': {
+        'ft_comb1_e6_base': ('comb_1', 6, FT + ['--aug', 'default']),      # control (= Mac's best recipe)
+        'ft_comb1_e6_rob': ('comb_1', 6, FT + ['--aug', 'robust']),
+        'ft_syn1_e4_base': ('syn1', 4, FT + ['--aug', 'default']),
+        'ft_syn1_e4_rob': ('syn1', 4, FT + ['--aug', 'robust']),
+        'scratch_syn1_e6_rob': ('syn1', 6, SCRATCH + ['--aug', 'robust']),
+    },
+}
+
+
+class Q:
+    def __init__(self, a):
+        self.a = a
+        self.deadline = a.until_ts
+        (OUT / 'logs').mkdir(parents=True, exist_ok=True)
+        (OUT / 'done').mkdir(exist_ok=True)
+        self.csv = OUT / 'scores.csv'
+        self.recipes = dict(ROUNDS[a.round])
+        self.dur = {}
+        self.pending = None   # (Popen, run, ckpt): scoring runs next to the following training run
+
+    def log(self, msg):
+        line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')} round {self.a.round}] {msg}"
+        print(line, flush=True)
+        with open(OUT / 'queue.log', 'a') as f:
+            f.write(line + '\n')
+
+    def left_min(self):
+        return (self.deadline - time.time()) / 60
+
+    def run(self, cmd, logfile):
+        with open(logfile, 'w') as f:
+            return subprocess.call([str(c) for c in cmd], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+
+    def scores(self):
+        if not self.csv.exists():
+            return {}
+        return {r['run']: r for r in csv.DictReader(open(self.csv))}
+
+    def wait_score(self):
+        if self.pending is None:
+            return
+        proc, run, fh = self.pending
+        code = proc.wait()
+        fh.close()
+        self.pending = None
+        r = self.scores().get(run)
+        if code or not r:
+            self.log(f"   scoring {run} FAILED (logs/score_{run}.log)")
+        else:
+            self.log(f"   {run}: clean {r['score']} (poles {r['side_poles']}, steer_final {r['steer_final']})  "
+                     f"robust {r['robust']} (poles {r['robust_poles']})  combined {r['combined']}")
+
+    def score(self, ckpt, run, wait=False):
+        if run in self.scores():
+            return
+        self.wait_score()          # at most one scoring process at a time
+        fh = open(OUT / 'logs' / f'score_{run}.log', 'w')
+        proc = subprocess.Popen([PY, 'ai_outputs/score_robust.py', str(ckpt), '--csv', str(self.csv)], cwd=ROOT,
+                                stdout=fh, stderr=subprocess.STDOUT)
+        self.pending = (proc, run, fh)
+        if wait:
+            self.wait_score()
+
+    def build(self, names):
+        for d in sorted(names):
+            self.log(f"data: train_data/{d}")
+            if self.run([PY, 'ai_outputs/merge_demos.py', '--out', f'train_data/{d}'] + MERGE[d],
+                        OUT / 'logs' / f'merge_{d}.log'):
+                sys.exit(f"merge failed for {d}")
+
+    def train(self, name, seed, limit_min=0.0):
+        data, epochs, extra = self.recipes[name]
+        run = f'{name}_s{seed}'
+        ckpt = ROOT / 'checkpoints' / f'r3__{run}.pt'
+        if (OUT / 'done' / run).exists():
+            self.score(ckpt, run)
+            return
+        est = self.dur.get(name, 0) * 1.1 + 0.5
+        if self.left_min() - est < limit_min:
+            self.log(f"skip {run}: ~{est:.0f} min would pass the deadline")
+            return
+        self.log(f"train {run}: {data}, {epochs} epochs, {' '.join(extra).replace(str(BASELINE), 'mnv3_all')}")
+        t = time.time()
+        cmd = [PY, 'ai_outputs/train.py', '--data', f'train_data/{data}', '--arch', 'mobilenet_v3_small',
+               '--mode', 'classify', '--train-all', '--epochs', epochs, '--seed', seed, '--name', f'r3__{run}',
+               '--device', 'cuda', '--num-workers', self.a.num_workers] + extra
+        if self.run(cmd, OUT / 'logs' / f'{run}.log'):
+            self.log(f"   {run} FAILED (logs/{run}.log)")
+            return
+        (OUT / 'done' / run).write_text(time.strftime('%Y-%m-%d %H:%M:%S'))
+        self.dur[name] = (time.time() - t) / 60
+        self.log(f"   {run} trained in {self.dur[name]:.1f} min")
+        self.score(ckpt, run)
+
+    def ranking(self):
+        sc = self.scores()
+        base = sc.get('mnv3_all')
+        pole_min = float(base['side_poles']) - POLE_TOLERANCE if base else -1
+        by = defaultdict(list)
+        for run, r in sc.items():
+            if run != 'mnv3_all' and '_s' in run and 'alldata' not in run:
+                by[run.rsplit('_s', 1)[0]].append(r)
+        rows = []
+        for rec, rs in by.items():
+            m = lambda k: sum(float(x[k]) for x in rs) / len(rs)
+            rows.append(dict(recipe=rec, n=len(rs), combined=m('combined'), score=m('score'), robust=m('robust'),
+                             poles=m('side_poles'), robust_poles=m('robust_poles'), steer_final=m('steer_final'),
+                             robust_steer=m('robust_steer'), eligible=m('side_poles') >= pole_min))
+        rows.sort(key=lambda r: (r['eligible'], r['combined']), reverse=True)
+        return rows, base, pole_min
+
+    def summary(self, copied=()):
+        rows, base, pole_min = self.ranking()
+        sc = self.scores()
+        sys.path.insert(0, str(ROOT / 'ai_outputs'))
+        from robust_aug import PERTURBATIONS
+        NAMES = list(PERTURBATIONS)
+        L = ["# Robustness rounds (r3): Zenbook, Dec 12 2026", "",
+             f"Updated {time.strftime('%Y-%m-%d %H:%M')}. Held-out own demos 8 19 30 41, flight path (mask, smooth 0.7). "
+             "clean = score on the held-out demos as recorded; robust = mean score under 7 fixed corruptions "
+             f"({', '.join(NAMES)}; `ai_outputs/robust_aug.py`); combined = (clean + robust) / 2. Eligible = mean clean "
+             f"pole agreement >= {pole_min:.1f} (mnv3_all - {POLE_TOLERANCE}).", ""]
+        if base:
+            L += [f"Baseline `mnv3_all.pt`: clean {base['score']} (poles {base['side_poles']}, steer_final "
+                  f"{base['steer_final']}), robust {base['robust']} (poles {base['robust_poles']}), combined {base['combined']}; "
+                  + ', '.join(f"{n} {base[n]}" for n in NAMES), ""]
+        L += ["## Recipes (mean over seeds)", "",
+              "| recipe | runs | combined | clean | robust | poles | robust poles | steer_final | robust steer | eligible |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"| {r['recipe']} | {r['n']} | {r['combined']:.1f} | {r['score']:.1f} | {r['robust']:.1f} | {r['poles']:.1f} | "
+              f"{r['robust_poles']:.1f} | {r['steer_final']:.1f} | {r['robust_steer']:.1f} | "
+              f"{'yes' if r['eligible'] else 'no'} |" for r in rows]
+        runs = sorted(((float(r['combined']), k, r) for k, r in sc.items() if k != 'mnv3_all' and 'alldata' not in k),
+                      reverse=True)[:12]
+        L += ["", "## Best runs", "", "| run | combined | clean | robust | poles | robust poles | " + ' | '.join(NAMES) + " |",
+              "|---|---|---|---|---|---|" + "---|" * len(NAMES)]
+        L += [f"| {k} | {r['combined']} | {r['score']} | {r['robust']} | {r['side_poles']} | {r['robust_poles']} | "
+              + ' | '.join(r[n] for n in NAMES) + " |" for _, k, r in runs]
+        ad = [(k, r) for k, r in sc.items() if 'alldata' in k]
+        if ad:
+            L += ["", "All-data finals (trained on the held-out demos too, so their clean score is not fair; the "
+                  "robust score still says something about the corruptions):", ""]
+            L += [f"- {k}: clean {r['score']}, robust {r['robust']}" for k, r in ad]
+        if copied:
+            L += ["", "## Copied to models/", ""] + [f"- `models/{c}`" for c in copied]
+        (OUT / 'SUMMARY.md').write_text('\n'.join(L) + '\n')
+
+    def go(self):
+        a = self.a
+        self.log(f"=== start, deadline {dt.datetime.fromtimestamp(self.deadline):%H:%M}, recipes {list(self.recipes)} ===")
+        need = {v[0] for v in self.recipes.values()}
+        self.build(need - set(a.skip_build))
+        self.score(BASELINE, 'mnv3_all', wait=True)
+        names = list(self.recipes)
+        reserve = a.final_all * 8.0
+        for seed in (0, 1, 2):
+            for n in names:
+                self.train(n, seed, limit_min=reserve)
+        self.wait_score()
+        self.summary()
+        rows, _, _ = self.ranking()
+        mine = [r for r in rows if r['recipe'] in self.recipes]
+        elig = [r for r in mine if r['eligible']] or mine
+        if not elig:
+            return
+        best, second = elig[0]['recipe'], (elig[1]['recipe'] if len(elig) > 1 else elig[0]['recipe'])
+        self.log(f"phase 2: {best} (and {second})")
+        for i, seed in enumerate(range(10, 400)):
+            name = second if i % 3 == 2 else best
+            if self.left_min() - (self.dur.get(name, 0) * 1.1 + 0.5) < reserve:
+                break
+            self.train(name, seed, limit_min=reserve)
+            self.summary()
+        alldata = []
+        if a.final_all:
+            data, epochs, extra = self.recipes[best]
+            d_all = data + '_all'
+            MERGE[d_all] = MERGE[data] + ['--holdout']
+            self.build([d_all])
+            self.recipes[best + '_alldata'] = (d_all, epochs, extra)
+            self.dur[best + '_alldata'] = self.dur.get(best, 0)
+            for seed in range(20, 20 + a.final_all):
+                self.train(best + '_alldata', seed, limit_min=-10)
+                if (ROOT / 'checkpoints' / f'r3__{best}_alldata_s{seed}.pt').exists():
+                    alldata.append(f'{best}_alldata_s{seed}')
+        self.wait_score()
+        copied = []
+        if a.copy:
+            sc = self.scores()
+            rows, _, pole_min = self.ranking()
+            ok = {r['recipe'] for r in rows if r['eligible']}
+            top = sorted(((float(r['combined']), k) for k, r in sc.items()
+                          if k.rsplit('_s', 1)[0] in ok and float(r['side_poles']) >= pole_min), reverse=True)[:3]
+            for k in [k for _, k in top] + alldata:
+                src = ROOT / 'checkpoints' / f'r3__{k}.pt'
+                if src.exists():
+                    shutil.copy2(src, ROOT / 'models' / f'r3__{k}.pt')
+                    copied.append(f'r3__{k}.pt')
+        self.summary(copied)
+        self.log(f"=== round {a.round} done. models/: {copied} ===")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--round', required=True, choices=sorted(ROUNDS))
+    p.add_argument('--until', required=True, help='HH:MM (local, next occurrence): stop starting runs before this')
+    p.add_argument('--final-all', type=int, default=0)
+    p.add_argument('--copy', action='store_true', help='copy the top runs to models/ at the end')
+    p.add_argument('--num-workers', type=int, default=12)
+    p.add_argument('--skip-build', nargs='*', default=[], help='data folders that are already built')
+    a = p.parse_args()
+    now = dt.datetime.now()
+    h, m = map(int, a.until.split(':'))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if t <= now:
+        t += dt.timedelta(days=1)
+    a.until_ts = t.timestamp()
+    Q(a).go()
+
+
+if __name__ == '__main__':
+    main()

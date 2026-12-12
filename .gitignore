@@ -19,3 +19,5 @@ imitation_data/*/image_samples.png
 # merged training folders (merge_demos.py): logs pointing at il_dataset/ + imitation_data/ images, machine-specific
 train_data/
 training_results/queue_*.log
+# rendered by ai_outputs/make_synthetic.py (rebuild instead of committing)
+synthetic_data/

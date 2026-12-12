@@ -35,6 +35,7 @@ from dataloader import (create_dataloaders, split_trials, CrazyflieILDataset, IM
                         MIRROR_ACTION, _action_key)
 from torch.utils.data import DataLoader
 from policy_model import build_model, select_state, nearest_action_class, denormalize_actions
+from robust_aug import robust_gpu_aug
 
 
 def pick_device(name):
@@ -120,7 +121,8 @@ def class_weights(dataset, scheme):
 
 
 # ----------------------------------------------------------------- one epoch
-def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None, extra_aug=False):
+def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None, extra_aug=False,
+              aug='default', aug_strength=1.0):
     train = optimizer is not None
     model.train(train)
     action_set = torch.tensor(stats['action_set'], dtype=torch.float32)
@@ -131,7 +133,12 @@ def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None
     for batch in loader:
         img = batch['observation'].to(device, non_blocking=True)
         if train and extra_aug:
-            img = strong_photometric_aug(img)
+            if aug == 'robust':      # lighting, contrast, colour, local light, blur, static, lens distortion
+                img = robust_gpu_aug(img, aug_strength)
+            elif aug == 'both':
+                img = robust_gpu_aug(strong_photometric_aug(img), aug_strength)
+            else:
+                img = strong_photometric_aug(img)
         state = select_state(batch['state'], config)
         state = state.to(device) if state is not None else None
         target_cls = batch['action_class'].to(device)
@@ -223,6 +230,10 @@ def parse_args():
     p.add_argument('--label-smoothing', type=float, default=0.1)
     p.add_argument('--class-weights', default='sqrt', choices=['none', 'sqrt', 'inv'])
     p.add_argument('--no-extra-aug', action='store_true', help='turn off the lighting/colour augmentation')
+    p.add_argument('--aug', default='default', choices=['default', 'robust', 'both'],
+                   help='extra GPU augmentation: default = strong_photometric_aug; robust = robust_aug.py '
+                        '(contrast, brightness, gamma, colour, local lighting, blur, static, lens distortion); both')
+    p.add_argument('--aug-strength', type=float, default=1.0, help='scales every robust_aug range')
     p.add_argument('--no-pretrained', action='store_true', help='random init instead of ImageNet weights')
     p.add_argument('--select', default='balanced_acc', choices=['balanced_acc', 'acc', 'loss'],
                    help='validation metric used to keep the best checkpoint')
@@ -333,7 +344,7 @@ def main():
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         tr, _ = run_epoch(model, train_loader, config, stats, device, optimizer, loss_fn,
-                          extra_aug=not args.no_extra_aug)
+                          extra_aug=not args.no_extra_aug, aug=args.aug, aug_strength=args.aug_strength)
         va, conf = run_epoch(model, val_loader, config, stats, device, loss_fn=loss_fn)
         scheduler.step()
         history.append({'epoch': epoch, 'train': tr, 'val': va})
