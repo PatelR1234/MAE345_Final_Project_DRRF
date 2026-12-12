@@ -61,7 +61,7 @@ steering fell to 59-66 (mnv3_all 70), so none passed the queue's tolerance; thes
 | `asuszenbook__scratch_comb1_e7_s12.pt` | from ImageNet, staff + own x1, 7 epochs | 77.75 | 66.3 | 83.2 | best run of the 44 |
 | `asuszenbook__ft_comb3_e3_s2.pt` | fine-tune, staff + own x3, 3 epochs | 73.45 | 66.8 | 76.0 | best pole steering of the 44 |
 
-Same held-out test as the Mac's column (comparable: Mac pick 2 = 73.2). Not replayed on the real misses yet.
+Same held-out test as the Mac's column (comparable: Mac pick 2 = 73.2). Replayed on the real misses: see the replay table below.
 
 Round 2 (`--machine asuszenbook_r2`, 53 fine-tunes of `mnv3_all.pt`, `training_results/asuszenbook_r2/SUMMARY.md`):
 same tier as the Mac picks (no recipe better beyond seed noise), copied by the queue:
@@ -78,6 +78,31 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 Fine-tunes of `mnv3_all.pt` on staff + own x1 demos, 9 epochs, with the lighting / contrast / colour / distortion
 augmentation (`train.py --aug robust`). Scored on the held-out own demos clean and under 7 corruptions (last section of `RESULTS.md`).
 For the lighting-change and recoloured-obstacle flights, these are the ones to try.
+
+Replay of the Dec 10 real misses for the Zenbook and r3 models (`replay_flights.py`, run Dec 12 on the Windows laptop
+that has the flight frames; same test as the Mac table above):
+
+| model | toward box | away | per miss (toward %) | goal-run steering |
+|---|---|---|---|---|
+| `mnv3_all.pt` (reference) | 9.5% | 0% | 20 0 23 3 0 | 78% |
+| `m3mac__ft_comb1_e6_alldata_s21.pt` (reference) | 92.2% | 0% | 95 91 100 93 82 | 83% |
+| `asuszenbook__scratch_comb1_e7_s12.pt` | 86.1% | 0% | 93 95 100 59 84 | 86% |
+| `asuszenbook__ft_comb3_e3_s2.pt` | 92.6% | 0% | 95 99 100 91 78 | 85% |
+| `asuszenbook_r2__ft_comb1_e10_s1.pt` | 90.8% | 0% | 94 95 100 88 76 | 84% |
+| `asuszenbook_r2__ft_comb2_e3_s30.pt` | 90.1% | 0% | 95 91 100 82 82 | 85% |
+| `asuszenbook_r2__ft_comb3_e3_lr5e-5_s1.pt` | 92.2% | 0% | 95 95 100 91 81 | 84% |
+| `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt` | 92.2% | 0% | 95 90 100 92 84 | 85% |
+| `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s21.pt` | 93.3% | 0% | 95 91 100 95 85 | 85% |
+| `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` | **95.4%** | 0% | 95 100 100 93 89 | 85% |
+| `r3__ft_comb1_e9_rob_ls2_alldata_s20.pt` | 95.0% | 0% | 95 100 100 93 87 | 85% |
+| `r3__ft_comb1_e9_rob_ls2_s0.pt` | 94.1% | 0% | 95 100 100 91 85 | 86% |
+| `r3__ft_comb1_e9_rob_ls2_s2.pt` | 93.1% | 0% | 95 100 100 86 84 | 85% |
+| `r3__ft_comb1_e9_rob_s2.pt` | 92.2% | 0% | 95 100 100 82 84 | 85% |
+
+Misses in order: left, short + left, slightly short + left, right, right. The r3 models score highest (93-95%) and
+are the only ones at 100% on the short + left miss, which agrees with flying `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` first.
+`asuszenbook__scratch_comb1_e7_s12` (best held-out score) is the weakest here (59% on the first right miss).
+Open loop and within a few points of each other: flights decide.
 
 | file | recipe | combined | clean | robust | poles |
 |---|---|---|---|---|---|

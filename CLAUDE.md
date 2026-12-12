@@ -183,7 +183,8 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   `ai_outputs/soup.py` averages checkpoints. Findings: the robust aug gives +2 clean / +1.5 robust over the default
   aug (best recipe = fine-tune mnv3_all, staff + own x1, 9 epochs, `--aug robust`: combined 74.5 vs 72.5); synthetic
   demos, soups, label smoothing / dropout / cutout / stronger aug / more epochs = seed noise. 5 models -> `models/r3__*.pt`
-  (fly first: `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`). Not replay-tested on the Dec 10 flights (frames not on the Zenbook).
+  (fly first: `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`). Replay of the Dec 10 misses (Dec 12, Windows laptop, table in `models/README.md`): r3 models 92-95% toward the box
+  (r3 ls2_alldata_s21 best, 95.4%), Zenbook r1/r2 86-93%, Mac pick 92.2%, mnv3_all 9.5%; none ever steers away.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
