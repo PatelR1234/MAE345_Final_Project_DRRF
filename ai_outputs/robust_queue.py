@@ -28,8 +28,10 @@ PY = sys.executable
 BASELINE = ROOT / 'models' / 'mnv3_all.pt'
 OUT = ROOT / 'training_results' / 'r3'
 POLE_TOLERANCE = 3.0
+ROBUST_POLE_TOLERANCE = 5.0   # mean pole agreement under the corruptions vs mnv3_all's (added in round C)
 MERGE = {
     'comb_1': ['--own-repeat', '1'],
+    'comb_2': ['--own-repeat', '2'],
     'syn1': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1'],
     'syn2': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1', 'synthetic_data/v2'],
 }
@@ -43,6 +45,31 @@ ROUNDS = {
         'ft_syn1_e4_base': ('syn1', 4, FT + ['--aug', 'default']),
         'ft_syn1_e4_rob': ('syn1', 4, FT + ['--aug', 'robust']),
         'scratch_syn1_e6_rob': ('syn1', 6, SCRATCH + ['--aug', 'robust']),
+    },
+    # B: tune around A's leader (fine-tune on real demos + robust aug): strength, both augs, longer.
+    'B': {
+        'ft_comb1_e6_rob': ('comb_1', 6, FT + ['--aug', 'robust']),
+        'ft_comb1_e6_rob06': ('comb_1', 6, FT + ['--aug', 'robust', '--aug-strength', '0.6']),
+        'ft_comb1_e6_rob15': ('comb_1', 6, FT + ['--aug', 'robust', '--aug-strength', '1.5']),
+        'ft_comb1_e6_both': ('comb_1', 6, FT + ['--aug', 'both']),
+        'ft_comb1_e9_rob': ('comb_1', 9, FT + ['--aug', 'robust']),
+    },
+    # C: B's leader is robust aug at 9 epochs; 1.5x strength holds poles best under corruption but steers less.
+    # Longer training for the strong aug, more own-demo weight with aug, and 12 epochs.
+    'C': {
+        'ft_comb1_e9_rob': ('comb_1', 9, FT + ['--aug', 'robust']),
+        'ft_comb1_e9_rob15': ('comb_1', 9, FT + ['--aug', 'robust', '--aug-strength', '1.5']),
+        'ft_comb1_e12_rob': ('comb_1', 12, FT + ['--aug', 'robust']),
+        'ft_comb2_e9_rob': ('comb_2', 9, FT + ['--aug', 'robust']),
+    },
+    # D: new robustness levers on C's leaders (robust aug, 9 epochs): occlusion, regularization, gentler LR.
+    'D': {
+        'ft_comb1_e9_rob': ('comb_1', 9, FT + ['--aug', 'robust']),
+        'ft_comb1_e9_rob15': ('comb_1', 9, FT + ['--aug', 'robust', '--aug-strength', '1.5']),
+        'ft_comb1_e9_rob_cut': ('comb_1', 9, FT + ['--aug', 'robust', '--cutout', '0.5']),
+        'ft_comb1_e9_rob_do5': ('comb_1', 9, FT + ['--aug', 'robust', '--dropout', '0.5']),
+        'ft_comb1_e9_rob_ls2': ('comb_1', 9, FT + ['--aug', 'robust', '--label-smoothing', '0.2']),
+        'ft_comb1_e9_rob_lr5': ('comb_1', 9, ['--init', str(BASELINE), '--lr', '5e-5', '--aug', 'robust']),
     },
 }
 
@@ -136,6 +163,7 @@ class Q:
         sc = self.scores()
         base = sc.get('mnv3_all')
         pole_min = float(base['side_poles']) - POLE_TOLERANCE if base else -1
+        self.rpole_min = float(base['robust_poles']) - ROBUST_POLE_TOLERANCE if base else -1
         by = defaultdict(list)
         for run, r in sc.items():
             if run != 'mnv3_all' and '_s' in run and 'alldata' not in run:
@@ -145,7 +173,8 @@ class Q:
             m = lambda k: sum(float(x[k]) for x in rs) / len(rs)
             rows.append(dict(recipe=rec, n=len(rs), combined=m('combined'), score=m('score'), robust=m('robust'),
                              poles=m('side_poles'), robust_poles=m('robust_poles'), steer_final=m('steer_final'),
-                             robust_steer=m('robust_steer'), eligible=m('side_poles') >= pole_min))
+                             robust_steer=m('robust_steer'),
+                             eligible=m('side_poles') >= pole_min and m('robust_poles') >= self.rpole_min))
         rows.sort(key=lambda r: (r['eligible'], r['combined']), reverse=True)
         return rows, base, pole_min
 
@@ -159,7 +188,8 @@ class Q:
              f"Updated {time.strftime('%Y-%m-%d %H:%M')}. Held-out own demos 8 19 30 41, flight path (mask, smooth 0.7). "
              "clean = score on the held-out demos as recorded; robust = mean score under 7 fixed corruptions "
              f"({', '.join(NAMES)}; `ai_outputs/robust_aug.py`); combined = (clean + robust) / 2. Eligible = mean clean "
-             f"pole agreement >= {pole_min:.1f} (mnv3_all - {POLE_TOLERANCE}).", ""]
+             f"pole agreement >= {pole_min:.1f} (mnv3_all - {POLE_TOLERANCE}) and mean robust pole agreement >= "
+             f"{self.rpole_min:.1f} (mnv3_all - {ROBUST_POLE_TOLERANCE}).", ""]
         if base:
             L += [f"Baseline `mnv3_all.pt`: clean {base['score']} (poles {base['side_poles']}, steer_final "
                   f"{base['steer_final']}), robust {base['robust']} (poles {base['robust_poles']}), combined {base['combined']}; "
@@ -230,7 +260,8 @@ class Q:
             rows, _, pole_min = self.ranking()
             ok = {r['recipe'] for r in rows if r['eligible']}
             top = sorted(((float(r['combined']), k) for k, r in sc.items()
-                          if k.rsplit('_s', 1)[0] in ok and float(r['side_poles']) >= pole_min), reverse=True)[:3]
+                          if k.rsplit('_s', 1)[0] in ok and float(r['side_poles']) >= pole_min
+                          and float(r['robust_poles']) >= self.rpole_min), reverse=True)[:3]
             for k in [k for _, k in top] + alldata:
                 src = ROOT / 'checkpoints' / f'r3__{k}.pt'
                 if src.exists():

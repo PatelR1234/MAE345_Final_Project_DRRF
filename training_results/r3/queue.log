@@ -1,0 +1,221 @@
+[2026-12-12 01:12:35 round A] === start, deadline 03:15, recipes ['ft_comb1_e6_base', 'ft_comb1_e6_rob', 'ft_syn1_e4_base', 'ft_syn1_e4_rob', 'scratch_syn1_e6_rob'] ===
+[2026-12-12 01:12:35 round A] data: train_data/syn1
+[2026-12-12 01:12:42 round A] train ft_comb1_e6_rob_s0: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 01:17:01 round A]    ft_comb1_e6_rob_s0 trained in 4.3 min
+[2026-12-12 01:17:01 round A] train ft_syn1_e4_base_s0: syn1, 4 epochs, --init mnv3_all --lr 1e-4 --aug default
+[2026-12-12 01:22:22 round A]    ft_syn1_e4_base_s0 trained in 5.4 min
+[2026-12-12 01:22:23 round A]    ft_comb1_e6_rob_s0: clean 74.7 (poles 69.0, steer_final 76.7)  robust 74.41 (poles 66.29)  combined 74.56
+[2026-12-12 01:22:23 round A] train ft_syn1_e4_rob_s0: syn1, 4 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 01:27:56 round A]    ft_syn1_e4_rob_s0 trained in 5.6 min
+[2026-12-12 01:27:56 round A]    ft_syn1_e4_base_s0: clean 70.65 (poles 68.7, steer_final 70.2)  robust 72.24 (poles 65.27)  combined 71.44
+[2026-12-12 01:27:56 round A] train scratch_syn1_e6_rob_s0: syn1, 6 epochs, --lr 3e-4 --aug robust
+[2026-12-12 01:36:26 round A]    scratch_syn1_e6_rob_s0 trained in 8.5 min
+[2026-12-12 01:36:26 round A]    ft_syn1_e4_rob_s0: clean 73.3 (poles 69.6, steer_final 74.0)  robust 72.45 (poles 65.97)  combined 72.88
+[2026-12-12 01:38:01 round A]    scratch_syn1_e6_rob_s0: clean 74.2 (poles 58.8, steer_final 80.1)  robust 74.22 (poles 58.99)  combined 74.21
+[2026-12-12 01:38:01 round A] train ft_comb1_e6_rob_s1: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 01:42:35 round A]    ft_comb1_e6_rob_s1 trained in 4.6 min
+[2026-12-12 01:42:35 round A]    ft_comb1_e6_base_s1: clean 72.95 (poles 68.8, steer_final 74.3)  robust 72.94 (poles 65.24)  combined 72.94
+[2026-12-12 01:42:35 round A] train ft_syn1_e4_base_s1: syn1, 4 epochs, --init mnv3_all --lr 1e-4 --aug default
+[2026-12-12 01:47:45 round A]    ft_syn1_e4_base_s1 trained in 5.2 min
+[2026-12-12 01:47:45 round A]    ft_comb1_e6_rob_s1: clean 74.35 (poles 69.7, steer_final 76.4)  robust 73.76 (poles 66.16)  combined 74.06
+[2026-12-12 01:47:45 round A] train ft_syn1_e4_rob_s1: syn1, 4 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 01:53:31 round A]    ft_syn1_e4_rob_s1 trained in 5.8 min
+[2026-12-12 01:53:31 round A]    ft_syn1_e4_base_s1: clean 71.05 (poles 68.5, steer_final 70.5)  robust 71.8 (poles 65.54)  combined 71.42
+[2026-12-12 01:53:31 round A] train scratch_syn1_e6_rob_s1: syn1, 6 epochs, --lr 3e-4 --aug robust
+[2026-12-12 02:01:41 round A]    scratch_syn1_e6_rob_s1 trained in 8.2 min
+[2026-12-12 02:01:41 round A]    ft_syn1_e4_rob_s1: clean 73.4 (poles 69.1, steer_final 74.0)  robust 73.05 (poles 65.69)  combined 73.22
+[2026-12-12 02:03:20 round A]    scratch_syn1_e6_rob_s1: clean 73.3 (poles 59.2, steer_final 78.1)  robust 73.81 (poles 58.63)  combined 73.56
+[2026-12-12 02:03:20 round A] train ft_comb1_e6_rob_s2: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 02:03:46 round B] === start, deadline 05:45, recipes ['ft_comb1_e6_rob', 'ft_comb1_e6_rob06', 'ft_comb1_e6_rob15', 'ft_comb1_e6_both', 'ft_comb1_e9_rob'] ===
+[2026-12-12 02:03:46 round B] train ft_comb1_e6_rob06_s0: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 0.6
+[2026-12-12 02:08:18 round B]    ft_comb1_e6_rob06_s0 trained in 4.5 min
+[2026-12-12 02:08:18 round B] train ft_comb1_e6_rob15_s0: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 02:12:53 round B]    ft_comb1_e6_rob15_s0 trained in 4.6 min
+[2026-12-12 02:12:53 round B]    ft_comb1_e6_rob06_s0: clean 73.45 (poles 69.6, steer_final 74.3)  robust 73.39 (poles 65.79)  combined 73.42
+[2026-12-12 02:12:53 round B] train ft_comb1_e6_both_s0: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug both
+[2026-12-12 02:17:36 round B]    ft_comb1_e6_both_s0 trained in 4.7 min
+[2026-12-12 02:17:36 round B]    ft_comb1_e6_rob15_s0: clean 73.05 (poles 69.9, steer_final 73.6)  robust 73.21 (poles 67.17)  combined 73.13
+[2026-12-12 02:17:36 round B] train ft_comb1_e9_rob_s0: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 02:24:10 round B]    ft_comb1_e9_rob_s0 trained in 6.6 min
+[2026-12-12 02:24:10 round B]    ft_comb1_e6_both_s0: clean 71.6 (poles 68.7, steer_final 72.3)  robust 71.76 (poles 66.3)  combined 71.68
+[2026-12-12 02:24:10 round B] train ft_comb1_e6_rob06_s1: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 0.6
+[2026-12-12 02:28:48 round B]    ft_comb1_e6_rob06_s1 trained in 4.6 min
+[2026-12-12 02:28:48 round B]    ft_comb1_e9_rob_s0: clean 74.75 (poles 68.4, steer_final 77.4)  robust 74.33 (poles 65.47)  combined 74.54
+[2026-12-12 02:28:48 round B] train ft_comb1_e6_rob15_s1: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 02:33:29 round B]    ft_comb1_e6_rob15_s1 trained in 4.7 min
+[2026-12-12 02:33:29 round B]    ft_comb1_e6_rob06_s1: clean 74.35 (poles 69.6, steer_final 76.4)  robust 73.56 (poles 65.79)  combined 73.95
+[2026-12-12 02:33:29 round B] train ft_comb1_e6_both_s1: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug both
+[2026-12-12 02:38:19 round B]    ft_comb1_e6_both_s1 trained in 4.8 min
+[2026-12-12 02:38:19 round B]    ft_comb1_e6_rob15_s1: clean 72.7 (poles 70.0, steer_final 73.3)  robust 72.71 (poles 67.0)  combined 72.7
+[2026-12-12 02:38:19 round B] train ft_comb1_e9_rob_s1: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 02:44:50 round B]    ft_comb1_e9_rob_s1 trained in 6.5 min
+[2026-12-12 02:44:50 round B]    ft_comb1_e6_both_s1: clean 72.55 (poles 69.1, steer_final 74.3)  robust 72.29 (poles 66.03)  combined 72.42
+[2026-12-12 02:44:50 round B] train ft_comb1_e6_rob_s2: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 02:49:28 round B]    ft_comb1_e6_rob_s2 trained in 4.6 min
+[2026-12-12 02:49:28 round B]    ft_comb1_e9_rob_s1: clean 75.05 (poles 70.0, steer_final 77.7)  robust 74.57 (poles 65.9)  combined 74.81
+[2026-12-12 02:49:28 round B] train ft_comb1_e6_rob06_s2: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 0.6
+[2026-12-12 02:54:07 round B]    ft_comb1_e6_rob06_s2 trained in 4.6 min
+[2026-12-12 02:54:07 round B]    ft_comb1_e6_rob_s2: clean 74.75 (poles 71.1, steer_final 76.0)  robust 73.61 (poles 66.64)  combined 74.18
+[2026-12-12 02:54:07 round B] train ft_comb1_e6_rob15_s2: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 02:58:45 round B]    ft_comb1_e6_rob15_s2 trained in 4.6 min
+[2026-12-12 02:58:45 round B]    ft_comb1_e6_rob06_s2: clean 73.2 (poles 70.8, steer_final 73.3)  robust 72.57 (poles 66.47)  combined 72.88
+[2026-12-12 02:58:45 round B] train ft_comb1_e6_both_s2: comb_1, 6 epochs, --init mnv3_all --lr 1e-4 --aug both
+[2026-12-12 03:03:32 round B]    ft_comb1_e6_both_s2 trained in 4.8 min
+[2026-12-12 03:03:32 round B]    ft_comb1_e6_rob15_s2: clean 72.0 (poles 69.9, steer_final 72.3)  robust 73.14 (poles 67.01)  combined 72.57
+[2026-12-12 03:03:32 round B] train ft_comb1_e9_rob_s2: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:10:17 round B]    ft_comb1_e9_rob_s2 trained in 6.8 min
+[2026-12-12 03:10:17 round B]    ft_comb1_e6_both_s2: clean 73.8 (poles 69.1, steer_final 76.0)  robust 73.02 (poles 66.29)  combined 73.41
+[2026-12-12 03:11:52 round B]    ft_comb1_e9_rob_s2: clean 75.5 (poles 70.5, steer_final 77.4)  robust 74.26 (poles 66.17)  combined 74.88
+[2026-12-12 03:11:53 round B] phase 2: ft_comb1_e9_rob (and ft_comb1_e6_rob)
+[2026-12-12 03:11:53 round B] train ft_comb1_e9_rob_s10: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:12:07 round C] === start, deadline 08:45, recipes ['ft_comb1_e9_rob', 'ft_comb1_e9_rob15', 'ft_comb1_e12_rob', 'ft_comb2_e9_rob'] ===
+[2026-12-12 03:12:07 round C] data: train_data/comb_2
+[2026-12-12 03:12:10 round C] train ft_comb1_e9_rob15_s0: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 03:18:26 round C]    ft_comb1_e9_rob15_s0 trained in 6.3 min
+[2026-12-12 03:18:26 round C] train ft_comb1_e12_rob_s0: comb_1, 12 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:26:55 round C]    ft_comb1_e12_rob_s0 trained in 8.5 min
+[2026-12-12 03:26:55 round C]    ft_comb1_e9_rob15_s0: clean 75.05 (poles 69.6, steer_final 76.7)  robust 74.47 (poles 67.2)  combined 74.76
+[2026-12-12 03:26:55 round C] train ft_comb2_e9_rob_s0: comb_2, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:35:33 round C]    ft_comb2_e9_rob_s0 trained in 8.6 min
+[2026-12-12 03:35:33 round C]    ft_comb1_e12_rob_s0: clean 75.05 (poles 68.1, steer_final 78.1)  robust 74.21 (poles 65.01)  combined 74.63
+[2026-12-12 03:35:33 round C] train ft_comb1_e9_rob15_s1: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 03:42:06 round C]    ft_comb1_e9_rob15_s1 trained in 6.5 min
+[2026-12-12 03:42:06 round C]    ft_comb2_e9_rob_s0: clean 74.75 (poles 65.6, steer_final 78.8)  robust 73.48 (poles 62.13)  combined 74.12
+[2026-12-12 03:42:06 round C] train ft_comb1_e12_rob_s1: comb_1, 12 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:50:20 round C]    ft_comb1_e12_rob_s1 trained in 8.2 min
+[2026-12-12 03:50:20 round C]    ft_comb1_e9_rob15_s1: clean 74.05 (poles 68.5, steer_final 76.0)  robust 74.31 (poles 66.94)  combined 74.18
+[2026-12-12 03:50:20 round C] train ft_comb2_e9_rob_s1: comb_2, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 03:58:55 round C]    ft_comb2_e9_rob_s1 trained in 8.6 min
+[2026-12-12 03:58:55 round C]    ft_comb1_e12_rob_s1: clean 75.05 (poles 68.5, steer_final 78.1)  robust 74.54 (poles 64.9)  combined 74.8
+[2026-12-12 03:58:55 round C] train ft_comb1_e9_rob15_s2: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 04:05:34 round C]    ft_comb1_e9_rob15_s2 trained in 6.7 min
+[2026-12-12 04:05:34 round C]    ft_comb2_e9_rob_s1: clean 74.5 (poles 66.2, steer_final 78.4)  robust 73.9 (poles 62.46)  combined 74.2
+[2026-12-12 04:05:34 round C] train ft_comb1_e12_rob_s2: comb_1, 12 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:13:53 round C]    ft_comb1_e12_rob_s2 trained in 8.3 min
+[2026-12-12 04:13:53 round C]    ft_comb1_e9_rob15_s2: clean 75.1 (poles 69.9, steer_final 76.7)  robust 74.14 (poles 66.79)  combined 74.62
+[2026-12-12 04:13:53 round C] train ft_comb2_e9_rob_s2: comb_2, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:22:31 round C]    ft_comb2_e9_rob_s2 trained in 8.6 min
+[2026-12-12 04:22:31 round C]    ft_comb1_e12_rob_s2: clean 74.35 (poles 69.9, steer_final 75.7)  robust 73.75 (poles 66.11)  combined 74.05
+[2026-12-12 04:24:07 round C]    ft_comb2_e9_rob_s2: clean 75.3 (poles 66.2, steer_final 79.1)  robust 74.2 (poles 63.64)  combined 74.75
+[2026-12-12 04:24:08 round C] phase 2: ft_comb1_e9_rob (and ft_comb1_e9_rob15)
+[2026-12-12 04:24:08 round C] train ft_comb1_e9_rob_s10: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:24:24 round C] === start, deadline 08:45, recipes ['ft_comb1_e9_rob', 'ft_comb1_e9_rob15', 'ft_comb1_e12_rob', 'ft_comb2_e9_rob'] ===
+[2026-12-12 04:24:25 round C] phase 2: ft_comb1_e9_rob (and ft_comb1_e9_rob15)
+[2026-12-12 04:24:25 round C] train ft_comb1_e9_rob_s10: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:30:42 round C]    ft_comb1_e9_rob_s10 trained in 6.3 min
+[2026-12-12 04:30:42 round C] train ft_comb1_e9_rob_s11: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:37:00 round C]    ft_comb1_e9_rob_s11 trained in 6.3 min
+[2026-12-12 04:37:00 round C]    ft_comb1_e9_rob_s10: clean 74.6 (poles 69.4, steer_final 77.1)  robust 73.97 (poles 65.47)  combined 74.28
+[2026-12-12 04:37:00 round C] train ft_comb1_e9_rob15_s12: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 04:43:40 round C]    ft_comb1_e9_rob15_s12 trained in 6.7 min
+[2026-12-12 04:43:40 round C]    ft_comb1_e9_rob_s11: clean 75.15 (poles 70.3, steer_final 77.7)  robust 74.31 (poles 66.16)  combined 74.73
+[2026-12-12 04:43:40 round C] train ft_comb1_e9_rob_s13: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:50:16 round C]    ft_comb1_e9_rob_s13 trained in 6.6 min
+[2026-12-12 04:50:16 round C]    ft_comb1_e9_rob15_s12: clean 73.3 (poles 69.6, steer_final 74.7)  robust 74.0 (poles 67.13)  combined 73.65
+[2026-12-12 04:50:16 round C] train ft_comb1_e9_rob_s14: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 04:57:00 round C]    ft_comb1_e9_rob_s14 trained in 6.7 min
+[2026-12-12 04:57:00 round C]    ft_comb1_e9_rob_s13: clean 74.8 (poles 68.7, steer_final 77.1)  robust 73.88 (poles 65.46)  combined 74.34
+[2026-12-12 04:57:00 round C] train ft_comb1_e9_rob15_s15: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --aug-strength 1.5
+[2026-12-12 05:04:56 round C]    ft_comb1_e9_rob15_s15 trained in 7.9 min
+[2026-12-12 05:04:56 round C]    ft_comb1_e9_rob_s14: clean 73.9 (poles 69.3, steer_final 76.0)  robust 73.39 (poles 65.56)  combined 73.65
+[2026-12-12 05:04:56 round C] train ft_comb1_e9_rob_s16: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 05:11:45 round C]    ft_comb1_e9_rob_s16 trained in 6.8 min
+[2026-12-12 05:11:45 round C]    ft_comb1_e9_rob15_s15: clean 73.2 (poles 68.7, steer_final 74.3)  robust 73.22 (poles 65.91)  combined 73.21
+[2026-12-12 05:11:45 round C] train ft_comb1_e9_rob_s17: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust
+[2026-12-12 05:11:56 round D] === start, deadline 08:45, recipes ['ft_comb1_e9_rob', 'ft_comb1_e9_rob15', 'ft_comb1_e9_rob_cut', 'ft_comb1_e9_rob_do5', 'ft_comb1_e9_rob_ls2', 'ft_comb1_e9_rob_lr5'] ===
+[2026-12-12 05:11:56 round D] train ft_comb1_e9_rob_cut_s0: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --cutout 0.5
+[2026-12-12 05:18:21 round D]    ft_comb1_e9_rob_cut_s0 trained in 6.4 min
+[2026-12-12 05:18:21 round D] train ft_comb1_e9_rob_do5_s0: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 05:24:59 round D]    ft_comb1_e9_rob_do5_s0 trained in 6.6 min
+[2026-12-12 05:24:59 round D]    ft_comb1_e9_rob_cut_s0: clean 74.15 (poles 66.6, steer_final 77.4)  robust 73.84 (poles 64.54)  combined 74.0
+[2026-12-12 05:24:59 round D] train ft_comb1_e9_rob_ls2_s0: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 05:31:39 round D]    ft_comb1_e9_rob_ls2_s0 trained in 6.7 min
+[2026-12-12 05:31:39 round D]    ft_comb1_e9_rob_do5_s0: clean 74.7 (poles 69.9, steer_final 76.7)  robust 74.11 (poles 66.24)  combined 74.41
+[2026-12-12 05:31:39 round D] train ft_comb1_e9_rob_lr5_s0: comb_1, 9 epochs, --init mnv3_all --lr 5e-5 --aug robust
+[2026-12-12 05:38:21 round D]    ft_comb1_e9_rob_lr5_s0 trained in 6.7 min
+[2026-12-12 05:38:21 round D]    ft_comb1_e9_rob_ls2_s0: clean 75.35 (poles 68.7, steer_final 78.4)  robust 74.43 (poles 65.19)  combined 74.89
+[2026-12-12 05:38:21 round D] train ft_comb1_e9_rob_cut_s1: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --cutout 0.5
+[2026-12-12 05:45:09 round D]    ft_comb1_e9_rob_cut_s1 trained in 6.8 min
+[2026-12-12 05:45:09 round D]    ft_comb1_e9_rob_lr5_s0: clean 73.0 (poles 68.5, steer_final 74.7)  robust 73.17 (poles 66.39)  combined 73.09
+[2026-12-12 05:45:09 round D] train ft_comb1_e9_rob_do5_s1: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 05:51:54 round D]    ft_comb1_e9_rob_do5_s1 trained in 6.8 min
+[2026-12-12 05:51:54 round D]    ft_comb1_e9_rob_cut_s1: clean 75.1 (poles 70.2, steer_final 76.7)  robust 73.6 (poles 66.34)  combined 74.35
+[2026-12-12 05:51:54 round D] train ft_comb1_e9_rob_ls2_s1: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 05:58:37 round D]    ft_comb1_e9_rob_ls2_s1 trained in 6.7 min
+[2026-12-12 05:58:37 round D]    ft_comb1_e9_rob_do5_s1: clean 74.55 (poles 69.9, steer_final 77.1)  robust 74.49 (poles 66.29)  combined 74.52
+[2026-12-12 05:58:37 round D] train ft_comb1_e9_rob_lr5_s1: comb_1, 9 epochs, --init mnv3_all --lr 5e-5 --aug robust
+[2026-12-12 06:05:19 round D]    ft_comb1_e9_rob_lr5_s1 trained in 6.7 min
+[2026-12-12 06:05:19 round D]    ft_comb1_e9_rob_ls2_s1: clean 74.75 (poles 69.1, steer_final 77.7)  robust 74.76 (poles 65.53)  combined 74.75
+[2026-12-12 06:05:19 round D] train ft_comb1_e9_rob_cut_s2: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --cutout 0.5
+[2026-12-12 06:12:06 round D]    ft_comb1_e9_rob_cut_s2 trained in 6.8 min
+[2026-12-12 06:12:06 round D]    ft_comb1_e9_rob_lr5_s1: clean 73.8 (poles 69.4, steer_final 76.0)  robust 73.44 (poles 65.99)  combined 73.62
+[2026-12-12 06:12:06 round D] train ft_comb1_e9_rob_do5_s2: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 06:18:45 round D]    ft_comb1_e9_rob_do5_s2 trained in 6.7 min
+[2026-12-12 06:18:45 round D]    ft_comb1_e9_rob_cut_s2: clean 74.4 (poles 69.4, steer_final 76.0)  robust 73.65 (poles 67.16)  combined 74.03
+[2026-12-12 06:18:45 round D] train ft_comb1_e9_rob_ls2_s2: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 06:25:23 round D]    ft_comb1_e9_rob_ls2_s2 trained in 6.6 min
+[2026-12-12 06:25:23 round D]    ft_comb1_e9_rob_do5_s2: clean 75.25 (poles 70.9, steer_final 77.1)  robust 73.93 (poles 66.36)  combined 74.59
+[2026-12-12 06:25:23 round D] train ft_comb1_e9_rob_lr5_s2: comb_1, 9 epochs, --init mnv3_all --lr 5e-5 --aug robust
+[2026-12-12 06:32:03 round D]    ft_comb1_e9_rob_lr5_s2 trained in 6.7 min
+[2026-12-12 06:32:03 round D]    ft_comb1_e9_rob_ls2_s2: clean 75.65 (poles 70.8, steer_final 77.7)  robust 74.38 (poles 65.86)  combined 75.02
+[2026-12-12 06:33:38 round D]    ft_comb1_e9_rob_lr5_s2: clean 73.6 (poles 71.1, steer_final 74.7)  robust 72.94 (poles 66.37)  combined 73.27
+[2026-12-12 06:33:40 round D] phase 2: ft_comb1_e9_rob_ls2 (and ft_comb1_e9_rob_do5)
+[2026-12-12 06:33:40 round D] train ft_comb1_e9_rob_ls2_s10: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 06:39:58 round D]    ft_comb1_e9_rob_ls2_s10 trained in 6.3 min
+[2026-12-12 06:39:58 round D] train ft_comb1_e9_rob_ls2_s11: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 06:46:37 round D]    ft_comb1_e9_rob_ls2_s11 trained in 6.7 min
+[2026-12-12 06:46:37 round D]    ft_comb1_e9_rob_ls2_s10: clean 74.55 (poles 68.7, steer_final 77.4)  robust 74.21 (poles 64.91)  combined 74.38
+[2026-12-12 06:46:37 round D] train ft_comb1_e9_rob_do5_s12: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 06:53:12 round D]    ft_comb1_e9_rob_do5_s12 trained in 6.6 min
+[2026-12-12 06:53:12 round D]    ft_comb1_e9_rob_ls2_s11: clean 74.75 (poles 69.4, steer_final 77.7)  robust 74.52 (poles 66.29)  combined 74.63
+[2026-12-12 06:53:12 round D] train ft_comb1_e9_rob_ls2_s13: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 06:59:50 round D]    ft_comb1_e9_rob_ls2_s13 trained in 6.6 min
+[2026-12-12 06:59:50 round D]    ft_comb1_e9_rob_do5_s12: clean 74.85 (poles 70.0, steer_final 77.1)  robust 74.4 (poles 67.39)  combined 74.62
+[2026-12-12 06:59:50 round D] train ft_comb1_e9_rob_ls2_s14: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:06:25 round D]    ft_comb1_e9_rob_ls2_s14 trained in 6.6 min
+[2026-12-12 07:06:26 round D]    ft_comb1_e9_rob_ls2_s13: clean 74.65 (poles 68.2, steer_final 77.4)  robust 74.19 (poles 65.47)  combined 74.42
+[2026-12-12 07:06:26 round D] train ft_comb1_e9_rob_do5_s15: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 07:13:01 round D]    ft_comb1_e9_rob_do5_s15 trained in 6.6 min
+[2026-12-12 07:13:01 round D]    ft_comb1_e9_rob_ls2_s14: clean 74.35 (poles 68.8, steer_final 77.1)  robust 73.63 (poles 65.1)  combined 73.99
+[2026-12-12 07:13:01 round D] train ft_comb1_e9_rob_ls2_s16: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:19:39 round D]    ft_comb1_e9_rob_ls2_s16 trained in 6.6 min
+[2026-12-12 07:19:39 round D]    ft_comb1_e9_rob_do5_s15: clean 73.7 (poles 70.0, steer_final 75.3)  robust 73.64 (poles 65.76)  combined 73.67
+[2026-12-12 07:19:39 round D] train ft_comb1_e9_rob_ls2_s17: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:26:14 round D]    ft_comb1_e9_rob_ls2_s17 trained in 6.6 min
+[2026-12-12 07:26:14 round D]    ft_comb1_e9_rob_ls2_s16: clean 74.35 (poles 68.0, steer_final 77.4)  robust 74.0 (poles 64.71)  combined 74.17
+[2026-12-12 07:26:14 round D] train ft_comb1_e9_rob_do5_s18: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 07:32:50 round D]    ft_comb1_e9_rob_do5_s18 trained in 6.6 min
+[2026-12-12 07:32:50 round D]    ft_comb1_e9_rob_ls2_s17: clean 75.0 (poles 69.7, steer_final 77.1)  robust 73.67 (poles 65.49)  combined 74.34
+[2026-12-12 07:32:50 round D] train ft_comb1_e9_rob_ls2_s19: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:39:29 round D]    ft_comb1_e9_rob_ls2_s19 trained in 6.7 min
+[2026-12-12 07:39:29 round D]    ft_comb1_e9_rob_do5_s18: clean 74.85 (poles 69.6, steer_final 76.7)  robust 73.44 (poles 66.21)  combined 74.14
+[2026-12-12 07:39:29 round D] train ft_comb1_e9_rob_ls2_s20: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:46:06 round D]    ft_comb1_e9_rob_ls2_s20 trained in 6.6 min
+[2026-12-12 07:46:06 round D]    ft_comb1_e9_rob_ls2_s19: clean 74.85 (poles 69.0, steer_final 77.4)  robust 73.96 (poles 65.46)  combined 74.41
+[2026-12-12 07:46:06 round D] train ft_comb1_e9_rob_do5_s21: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 07:52:44 round D]    ft_comb1_e9_rob_do5_s21 trained in 6.6 min
+[2026-12-12 07:52:44 round D]    ft_comb1_e9_rob_ls2_s20: clean 74.55 (poles 69.6, steer_final 76.0)  robust 73.49 (poles 65.64)  combined 74.02
+[2026-12-12 07:52:44 round D] train ft_comb1_e9_rob_ls2_s22: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 07:59:21 round D]    ft_comb1_e9_rob_ls2_s22 trained in 6.6 min
+[2026-12-12 07:59:21 round D]    ft_comb1_e9_rob_do5_s21: clean 74.8 (poles 70.2, steer_final 77.1)  robust 74.34 (poles 65.79)  combined 74.57
+[2026-12-12 07:59:21 round D] train ft_comb1_e9_rob_ls2_s23: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 08:05:46 round D]    ft_comb1_e9_rob_ls2_s23 trained in 6.4 min
+[2026-12-12 08:05:46 round D]    ft_comb1_e9_rob_ls2_s22: clean 75.15 (poles 70.2, steer_final 77.7)  robust 74.52 (poles 66.03)  combined 74.84
+[2026-12-12 08:05:46 round D] train ft_comb1_e9_rob_do5_s24: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --dropout 0.5
+[2026-12-12 08:12:32 round D]    ft_comb1_e9_rob_do5_s24 trained in 6.8 min
+[2026-12-12 08:12:32 round D]    ft_comb1_e9_rob_ls2_s23: clean 74.9 (poles 69.4, steer_final 77.7)  robust 73.92 (poles 65.34)  combined 74.41
+[2026-12-12 08:12:32 round D] train ft_comb1_e9_rob_ls2_s25: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 08:19:10 round D]    ft_comb1_e9_rob_ls2_s25 trained in 6.6 min
+[2026-12-12 08:19:10 round D]    ft_comb1_e9_rob_do5_s24: clean 74.8 (poles 70.8, steer_final 76.7)  robust 73.94 (poles 67.09)  combined 74.37
+[2026-12-12 08:19:10 round D] train ft_comb1_e9_rob_ls2_s26: comb_1, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 08:25:48 round D]    ft_comb1_e9_rob_ls2_s26 trained in 6.6 min
+[2026-12-12 08:25:48 round D]    ft_comb1_e9_rob_ls2_s25: clean 75.1 (poles 69.7, steer_final 77.7)  robust 73.93 (poles 65.81)  combined 74.52
+[2026-12-12 08:25:48 round D] data: train_data/comb_1_all
+[2026-12-12 08:25:53 round D] train ft_comb1_e9_rob_ls2_alldata_s20: comb_1_all, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 08:32:53 round D]    ft_comb1_e9_rob_ls2_alldata_s20 trained in 7.0 min
+[2026-12-12 08:32:53 round D]    ft_comb1_e9_rob_ls2_s26: clean 75.1 (poles 68.7, steer_final 77.7)  robust 74.03 (poles 65.0)  combined 74.56
+[2026-12-12 08:32:54 round D] train ft_comb1_e9_rob_ls2_alldata_s21: comb_1_all, 9 epochs, --init mnv3_all --lr 1e-4 --aug robust --label-smoothing 0.2
+[2026-12-12 08:39:55 round D]    ft_comb1_e9_rob_ls2_alldata_s21 trained in 7.0 min
+[2026-12-12 08:39:55 round D]    ft_comb1_e9_rob_ls2_alldata_s20: clean 81.95 (poles 77.6, steer_final 85.3)  robust 81.03 (poles 75.77)  combined 81.49
+[2026-12-12 08:41:30 round D]    ft_comb1_e9_rob_ls2_alldata_s21: clean 82.35 (poles 77.2, steer_final 86.0)  robust 81.48 (poles 74.36)  combined 81.91
+[2026-12-12 08:41:30 round D] === round D done. models/: ['r3__ft_comb1_e9_rob_ls2_s2.pt', 'r3__ft_comb1_e9_rob_ls2_s0.pt', 'r3__ft_comb1_e9_rob_s2.pt', 'r3__ft_comb1_e9_rob_ls2_alldata_s20.pt', 'r3__ft_comb1_e9_rob_ls2_alldata_s21.pt'] ===

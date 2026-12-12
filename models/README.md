@@ -73,6 +73,20 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## Robust models (`r3__*.pt`): Dec 12 2026, RTX 4070
+
+Fine-tunes of `mnv3_all.pt` on staff + own x1 demos, 9 epochs, with the lighting / contrast / colour / distortion
+augmentation (`train.py --aug robust`). Scored on the held-out own demos clean and under 7 corruptions (last section of `RESULTS.md`).
+For the lighting-change and recoloured-obstacle flights, these are the ones to try.
+
+| file | recipe | combined | clean | robust | poles |
+|---|---|---|---|---|---|
+| `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` | label smoothing 0.2, + the 4 held-out demos | (trained on it) | | | |
+| `r3__ft_comb1_e9_rob_ls2_s2.pt` | label smoothing 0.2 | 75.02 | 75.65 | 74.38 | 70.8 |
+| `r3__ft_comb1_e9_rob_s2.pt` | label smoothing 0.1 | 74.88 | 75.5 | 74.26 | 70.5 |
+| `r3__ft_comb1_e9_rob_ls2_s0.pt` | label smoothing 0.2 | 74.89 | 75.35 | 74.43 | 68.7 |
+| `r3__ft_comb1_e9_rob_ls2_alldata_s20.pt` | as `_s21` | (trained on it) | | | |
+
 ## Flying (from the repo root)
 
 Easiest: the guided run-through (camera check -> dry run -> short test flight -> full course; Enter / s = skip / q = quit at each step). Close camera_test.ipynb first, only one program can use the camera.
@@ -90,6 +104,11 @@ To flight-test the Dec 11 retrained models, swap the `--ckpt` (numbers: last sec
 
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__scratch_comb1_e7_s12.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__ft_comb3_e3_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+
+Dec 12 robust models (lighting / colour / distortion augmentation):
+
+    python ai_outputs/fly_policy.py --ckpt models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+    python ai_outputs/fly_policy.py --ckpt models/r3__ft_comb1_e9_rob_ls2_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
 
 Add `--dry-run` (and drop `--group`) to test without the drone. Run from a Terminal with Input Monitoring +
 Accessibility, or `esc` (motor cut) and `l` (land) don't work. Real-flight results and lessons: `flight_logs/FLIGHTS.md`, `CLAUDE.md`.

@@ -104,3 +104,46 @@ Full table: `training_results/asuszenbook_r2/SUMMARY.md`.
   `asuszenbook_r2__ft_comb3_e3_lr5e-5_s1.pt` (72.95, 67.2, 75.3), `asuszenbook_r2__ft_comb2_e3_s30.pt` (72.8, 67.4, 74.3),
   and two all-data retrains `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20/s21.pt` (also trained on the held-out
   demos, so their 79-80 held-out scores are not fair).
+
+## Robustness rounds (r3, Zenbook, Dec 12 2026 01:12-08:41, 70 runs): lighting / contrast / colour / distortion
+
+Goal: keep the policy working under lighting changes, low contrast, recoloured obstacles, blur/static and lens
+distortion (demo day has a lighting-change and a different-colour flight). Full tables: `training_results/r3/SUMMARY.md`.
+
+- New augmentation (`ai_outputs/robust_aug.py`, `train.py --aug robust`): one GPU transform = barrel distortion, small
+  rotation/shift, keystone, gain, contrast, gamma, saturation, hue rotation, grayscale, white balance, a lighting
+  gradient or band (shadow / spotlight), blur, noise, analog static. The same code renders synthetic demos and the test sets.
+- New test: the held-out own demos (8 19 30 41) under 7 fixed corruptions (dark, bright, lowcontrast, recolor,
+  warm_shadow, blur_static, distort; `ai_outputs/score_robust.py`). robust = mean score over them,
+  combined = (clean + robust) / 2. Eligible = clean poles >= 67.0 and robust poles >= 65.1 (mnv3_all - 5).
+- Synthetic demos (`ai_outputs/make_synthetic.py`: 2 re-rendered copies of every staff + own demo, one random scene
+  per flight, 59k frames) did NOT help: 71.4-73.0 vs 72.5-74.5 with real data + on-the-fly aug. From scratch on them
+  fails poles (59).
+
+| recipe (fine-tune mnv3_all, staff + own x1, lr 1e-4) | runs | combined | clean | robust | poles | robust poles | steer_final |
+|---|---|---|---|---|---|---|---|
+| baseline `mnv3_all.pt` (no fine-tune) | | 47.9 | 46.2 | 49.6 | 70.0 | 70.1 | 31.2 |
+| 6 epochs, default aug (= Mac `ft_comb1_e6`) | 3 | 72.5 | 72.3 | 72.6 | 68.6 | 65.3 | 73.3 |
+| 6 epochs, robust aug | 3 | 74.3 | 74.6 | 73.9 | 69.9 | 66.4 | 76.4 |
+| 9 epochs, robust aug | 7 | 74.5 | 74.8 | 74.1 | 69.5 | 65.7 | 77.2 |
+| 9 epochs, robust aug, label smoothing 0.2 | 15 | 74.5 | 74.9 | 74.1 | 69.2 | 65.5 | 77.5 |
+| 9 epochs, robust aug, dropout 0.5 | 8 | 74.4 | 74.7 | 74.0 | 70.2 | 66.4 | 76.7 |
+| 9 epochs, robust aug x1.5 strength | 5 | 74.1 | 74.1 | 74.0 | 69.3 | 66.8 | 75.7 |
+| 9 epochs, robust + default aug | 3 | 72.5 | 72.6 | 72.4 | 69.0 | 66.2 | 74.2 |
+| own x2, 9 epochs, robust aug | 3 | 74.4 | 74.9 | 73.9 | 66.0 | 62.7 | 78.8 (not eligible) |
+
+- The fine-tune on own demos already fixes most of the corruption gap (mnv3_all 49.6 -> 72.6 robust); the robust
+  aug adds ~+2 clean / +1.5 robust and +3-4 steer_final over the default aug. Hardest corruptions: warm_shadow and
+  distort (~71-73 vs ~75-77 for the others).
+- Past that every recipe (9 / 12 epochs, label smoothing, dropout, cutout, lr 5e-5, stronger aug) is within seed
+  noise (+-0.5) of 74.5. Model soups (weight averages of 4-5 seeds, `ai_outputs/soup.py`) score the member average
+  (`training_results/r3/soup_scores.csv`), so none were kept.
+
+Copied to `models/`:
+
+| file | combined | clean | robust | poles | robust poles |
+|---|---|---|---|---|---|
+| `r3__ft_comb1_e9_rob_ls2_s2.pt` | 75.02 | 75.65 | 74.38 | 70.8 | 65.86 |
+| `r3__ft_comb1_e9_rob_ls2_s0.pt` | 74.89 | 75.35 | 74.43 | 68.7 | 65.19 |
+| `r3__ft_comb1_e9_rob_s2.pt` | 74.88 | 75.5 | 74.26 | 70.5 | 66.17 |
+| `r3__ft_comb1_e9_rob_ls2_alldata_s20.pt`, `_s21.pt` | + the 4 held-out demos (81.5 / 81.9 on them: not fair) | | | | |

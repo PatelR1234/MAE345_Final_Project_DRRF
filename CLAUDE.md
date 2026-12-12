@@ -175,6 +175,15 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
 - **Zenbook round 2 (Dec 11 evening, 53 fine-tunes, `training_results/asuszenbook_r2/SUMMARY.md`)**: own x2 / x1 10 ep /
   x3 lr 5e-5 all land at score ~72, poles ~67, steer_final ~73-74: same tier as the Mac's ft_comb1_e6. Every recipe
   sits on one poles vs steer_final line, so more training recipes won't help: fly to decide. 5 models -> `models/asuszenbook_r2__*.pt`.
+- **Zenbook robustness rounds r3 (Dec 12, 70 runs, `training_results/r3/SUMMARY.md`, `models/RESULTS.md` last section)**:
+  `ai_outputs/robust_aug.py` = one GPU transform (distortion, lighting gradient/band, gain/contrast/gamma, hue/sat,
+  white balance, blur/noise/static) used by `train.py --aug robust` (also `--cutout`), `make_synthetic.py` (re-rendered
+  demos in `synthetic_data/`, git-ignored, rebuild with `--variants 2`) and `score_robust.py` (held-out demos under 7
+  fixed corruptions -> robust / combined score). Queue: `ai_outputs/robust_queue.py --round A|B|C|D --until HH:MM`.
+  `ai_outputs/soup.py` averages checkpoints. Findings: the robust aug gives +2 clean / +1.5 robust over the default
+  aug (best recipe = fine-tune mnv3_all, staff + own x1, 9 epochs, `--aug robust`: combined 74.5 vs 72.5); synthetic
+  demos, soups, label smoothing / dropout / cutout / stronger aug / more epochs = seed noise. 5 models -> `models/r3__*.pt`
+  (fly first: `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`). Not replay-tested on the Dec 10 flights (frames not on the Zenbook).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

@@ -21,3 +21,4 @@ train_data/
 training_results/queue_*.log
 # rendered by ai_outputs/make_synthetic.py (rebuild instead of committing)
 synthetic_data/
+training_results/r3/console_*.log

@@ -121,8 +121,29 @@ def class_weights(dataset, scheme):
 
 
 # ----------------------------------------------------------------- one epoch
+def cutout(x, p=0.5, max_frac=0.2):
+    """Blank 1-2 random rectangles (each <= max_frac of the image area) on a fraction p of the samples:
+    partial occlusion / glare. Positions are uniform, so no left/right bias."""
+    B, C, H, W = x.shape
+    dev = x.device
+    ys = torch.arange(H, device=dev).view(1, H, 1)
+    xs = torch.arange(W, device=dev).view(1, 1, W)
+    for _ in range(2):
+        on = torch.rand(B, device=dev) < p
+        area = torch.rand(B, device=dev) * max_frac * H * W
+        asp = torch.exp(torch.empty(B, device=dev).uniform_(-0.7, 0.7))
+        h = (area * asp).sqrt().clamp(4, H).view(B, 1, 1)
+        w = (area / asp).sqrt().clamp(4, W).view(B, 1, 1)
+        cy = torch.rand(B, device=dev).view(B, 1, 1) * H
+        cx = torch.rand(B, device=dev).view(B, 1, 1) * W
+        m = ((ys - cy).abs() < h / 2) & ((xs - cx).abs() < w / 2) & on.view(B, 1, 1)
+        fill = torch.randn(B, C, 1, 1, device=dev) * 0.5          # flat random colour (normalized space)
+        x = torch.where(m.unsqueeze(1), fill.expand_as(x), x)
+    return x
+
+
 def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None, extra_aug=False,
-              aug='default', aug_strength=1.0):
+              aug='default', aug_strength=1.0, cutout_p=0.0):
     train = optimizer is not None
     model.train(train)
     action_set = torch.tensor(stats['action_set'], dtype=torch.float32)
@@ -139,6 +160,8 @@ def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None
                 img = robust_gpu_aug(strong_photometric_aug(img), aug_strength)
             else:
                 img = strong_photometric_aug(img)
+            if cutout_p > 0:
+                img = cutout(img, cutout_p)
         state = select_state(batch['state'], config)
         state = state.to(device) if state is not None else None
         target_cls = batch['action_class'].to(device)
@@ -234,6 +257,7 @@ def parse_args():
                    help='extra GPU augmentation: default = strong_photometric_aug; robust = robust_aug.py '
                         '(contrast, brightness, gamma, colour, local lighting, blur, static, lens distortion); both')
     p.add_argument('--aug-strength', type=float, default=1.0, help='scales every robust_aug range')
+    p.add_argument('--cutout', type=float, default=0.0, help='fraction of samples with 1-2 blanked rectangles (occlusion)')
     p.add_argument('--no-pretrained', action='store_true', help='random init instead of ImageNet weights')
     p.add_argument('--select', default='balanced_acc', choices=['balanced_acc', 'acc', 'loss'],
                    help='validation metric used to keep the best checkpoint')
@@ -344,7 +368,8 @@ def main():
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         tr, _ = run_epoch(model, train_loader, config, stats, device, optimizer, loss_fn,
-                          extra_aug=not args.no_extra_aug, aug=args.aug, aug_strength=args.aug_strength)
+                          extra_aug=not args.no_extra_aug, aug=args.aug, aug_strength=args.aug_strength,
+                          cutout_p=args.cutout)
         va, conf = run_epoch(model, val_loader, config, stats, device, loss_fn=loss_fn)
         scheduler.step()
         history.append({'epoch': epoch, 'train': tr, 'val': va})
