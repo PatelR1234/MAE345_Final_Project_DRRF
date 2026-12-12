@@ -192,7 +192,8 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   colour mixing), `--consistency W`, `--distill CKPT --distill-weight W`. `robust_queue.py --round E --out r4`.
   Findings: best = robust2 + consistency (total 74.3 vs r3 74.1; unseen pole agreement 66.2 vs 62.3); distilling from
   r3's best holds poles best; distilling from mnv3_all brings back its weak aim at the box. Hard window-stripe shadows
-  are the weakest case for every model (~60). Fly first: `models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`. r4 not yet replayed on the Dec 10 misses (needs the flight frames).
+  are the weakest case for every model (~60). Fly first: `models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`. r4 replayed on the Dec 10 misses (Mac, Dec 12): 92-96% toward the box, `..._alldata_s20` 95.8% (top but `mnv3_own` 96.0%).
+  Flight order: r4 `..._cons_alldata_s20`, r3 `..._rob_ls2_alldata_s21`, `m3mac__ft_comb1_e6_alldata_s21`; fallback mnv3_all (`models/README.md`).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

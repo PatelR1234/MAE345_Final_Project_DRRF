@@ -86,6 +86,25 @@ augmentation produces (last section of `RESULTS.md`). **First choice for the lig
 | `r4__ft_comb1_e9_rob2_kdr3_s18.pt` | v2 aug + distilled from the best r3 model | 74.37 | 75.7 | 72.57 | 70.6 | 66.7 |
 | `r4__ft_comb1_e9_rob2_cons_s10.pt`, `_s19.pt`, `_alldata_s21.pt` | as above (other seeds) | | | | | |
 
+Replay of the Dec 10 real misses (`replay_flights.py`, run Dec 12 on the Mac; same test as the tables above and below,
+all 28 models rerun together: every earlier number reproduced exactly):
+
+| model | toward box | away | per miss (toward %) | goal-run steering |
+|---|---|---|---|---|
+| `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt` | **95.8%** | 0% | 95 100 100 96 88 | 87% |
+| `r4__ft_comb1_e9_rob2_cons_alldata_s21.pt` | 95.2% | 0% | 95 100 100 93 88 | 86% |
+| `r4__ft_comb1_e9_rob2_cons_s13.pt` | 93.1% | 0% | 94 100 100 85 86 | 86% |
+| `r4__ft_comb1_e9_rob2_cons_s10.pt` | 92.9% | 0% | 94 100 100 84 86 | 85% |
+| `r4__ft_comb1_e9_rob2_cons_s19.pt` | 92.9% | 0% | 94 100 100 84 86 | 86% |
+| `r4__ft_comb1_e9_rob2_kdr3_s18.pt` | 92.2% | 0% | 94 100 100 82 85 | 86% |
+
+`r4__ft_comb1_e9_rob2_cons_alldata_s20.pt` is the top replay of all 28 models except `mnv3_own.pt` (96.0%, risky near
+poles), and the most robust: it stays the first to fly. All 28 replays: r3 92-95%, Zenbook r1/r2 86-93%, Mac 87-92%,
+`mnv3_combined` 91.6%, `mnv3_own` 96.0%, `mnv3` 29.0%, `mnv3_all` 9.5%. None steer away.
+
+**Flight order (Dec 12):** 1. `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`, 2. `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`,
+3. `m3mac__ft_comb1_e6_alldata_s21.pt` (no robust aug, other recipe); fallback `mnv3_all.pt`. Watch for overshoot.
+
 ## Robust models (`r3__*.pt`): Dec 12 2026, RTX 4070
 
 Fine-tunes of `mnv3_all.pt` on staff + own x1 demos, 9 epochs, with the lighting / contrast / colour / distortion
