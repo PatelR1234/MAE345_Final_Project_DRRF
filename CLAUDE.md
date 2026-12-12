@@ -185,6 +185,14 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   demos, soups, label smoothing / dropout / cutout / stronger aug / more epochs = seed noise. 5 models -> `models/r3__*.pt`
   (fly first: `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`). Replay of the Dec 10 misses (Dec 12, Windows laptop, table in `models/README.md`): r3 models 92-95% toward the box
   (r3 ls2_alldata_s21 best, 95.4%), Zenbook r1/r2 86-93%, Mac pick 92.2%, mnv3_all 9.5%; none ever steers away.
+- **Zenbook round r4 (Dec 12 afternoon, 24 runs, `training_results/r4/SUMMARY.md`, `models/RESULTS.md` last section)**:
+  `ai_outputs/unseen_corrupt.py` = 6 corruptions no augmentation makes (jpeg, pixelate, flare, stripes, tint, fog;
+  `make_synthetic.py --unseen` -> `train_data/heldout_u_*`); `score_robust.py` now also gives unseen and
+  total = (clean + robust + unseen) / 3. `train.py`: `--aug robust2` (+ motion blur, hard shadows, resolution drop,
+  colour mixing), `--consistency W`, `--distill CKPT --distill-weight W`. `robust_queue.py --round E --out r4`.
+  Findings: best = robust2 + consistency (total 74.3 vs r3 74.1; unseen pole agreement 66.2 vs 62.3); distilling from
+  r3's best holds poles best; distilling from mnv3_all brings back its weak aim at the box. Hard window-stripe shadows
+  are the weakest case for every model (~60). Fly first: `models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`. r4 not yet replayed on the Dec 10 misses (needs the flight frames).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

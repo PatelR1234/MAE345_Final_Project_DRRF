@@ -2,6 +2,7 @@
 
     python ai_outputs/make_synthetic.py --variants 2          # synthetic_data/v1, v2 (+ heldout perturbed sets)
     python ai_outputs/make_synthetic.py --heldout-only        # only train_data/heldout_<perturbation>/
+    python ai_outputs/make_synthetic.py --unseen              # only train_data/heldout_u_<name>/ (unseen_corrupt.py)
 
 Synthetic demos (synthetic_data/v<k>/trial_<k*1000 + n>): every staff demo n (1..38) and every own demo
 (trial 100+n, cleaned like merge_demos.py: no mid-flight hover / backward steps), re-rendered under ONE
@@ -34,6 +35,7 @@ from merge_demos import clean_own, trials_in, DEFAULT_HOLDOUT
 def render_trial(job):
     src_dir, log, meta, dst, params, seed = job
     import robust_aug       # in the worker
+    import unseen_corrupt
     torch.set_num_threads(1)
     (dst / 'images').mkdir(parents=True, exist_ok=True)
     out_log = []
@@ -42,7 +44,11 @@ def render_trial(job):
         if img is None:
             continue
         name = f"images/frame_{j:06d}.jpg"
-        cv2.imwrite(str(dst / name), robust_aug.corrupt_bgr(img, params, seed=seed * 100003 + j),
+        if isinstance(params, str):     # 'unseen:<name>': a corruption from unseen_corrupt.py
+            out = unseen_corrupt.UNSEEN[params.split(':', 1)[1]](img)
+        else:
+            out = robust_aug.corrupt_bgr(img, params, seed=seed * 100003 + j)
+        cv2.imwrite(str(dst / name), out,
                     [cv2.IMWRITE_JPEG_QUALITY, 90])
         out_log.append(dict(e, image_path=name))
     json.dump(out_log, open(dst / 'data_log.json', 'w'))
@@ -60,12 +66,13 @@ def main():
     p.add_argument('--out', default=str(ROOT / 'synthetic_data'))
     p.add_argument('--heldout', default=str(ROOT / 'train_data' / 'heldout'))
     p.add_argument('--heldout-only', action='store_true')
+    p.add_argument('--unseen', action='store_true', help='only the held-out demos under unseen_corrupt.UNSEEN')
     p.add_argument('--workers', type=int, default=12)
     args = p.parse_args()
     import robust_aug
 
     jobs = []
-    if not args.heldout_only:
+    if not (args.heldout_only or args.unseen):
         for k in range(args.first_variant, args.first_variant + args.variants):
             vdir = Path(args.out) / f'v{k}'
             if vdir.exists():
@@ -82,7 +89,12 @@ def main():
                 if log:
                     jobs.append((d, log, json.load(open(d / 'metadata.json')),
                                  vdir / f'trial_{k * 1000 + 100 + n}', robust_aug.sample_scene(rng), k * 1000 + 100 + n))
-    for name, params in robust_aug.PERTURBATIONS.items():
+    if args.unseen:
+        import unseen_corrupt
+        sets = {f'u_{n}': f'unseen:{n}' for n in unseen_corrupt.UNSEEN}
+    else:
+        sets = robust_aug.PERTURBATIONS
+    for name, params in sets.items():
         hdir = Path(args.heldout).parent / f'heldout_{name}'
         if hdir.exists():
             shutil.rmtree(hdir)

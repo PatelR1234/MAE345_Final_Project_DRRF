@@ -11,6 +11,10 @@ eligible recipes (2:1) until --until minus the time kept for --final-all runs (b
 with the held-out demos too). Top 3 eligible runs + the all-data runs -> models/r3__<run>.pt.
 Resumable: a run with training_results/r3/done/<run> is not retrained. All rounds share one
 scores.csv, so later rounds rank against everything trained so far.
+
+Round E (`--out r4`, Dec 12 midday): results in training_results/r4, checkpoints r4__<run>.pt, ranked by
+total = (clean + robust + unseen) / 3, where unseen = 6 corruptions no training augmentation makes
+(unseen_corrupt.py). Reference r3 checkpoints rescored with the unseen sets go in r4/refs.csv (read too).
 """
 import sys
 from pathlib import Path
@@ -27,6 +31,8 @@ from collections import defaultdict
 PY = sys.executable
 BASELINE = ROOT / 'models' / 'mnv3_all.pt'
 OUT = ROOT / 'training_results' / 'r3'
+PREFIX = 'r3'
+RANK = 'combined'
 POLE_TOLERANCE = 3.0
 ROBUST_POLE_TOLERANCE = 5.0   # mean pole agreement under the corruptions vs mnv3_all's (added in round C)
 MERGE = {
@@ -36,6 +42,7 @@ MERGE = {
     'syn2': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1', 'synthetic_data/v2'],
 }
 FT = ['--init', str(BASELINE), '--lr', '1e-4']
+TEACHER_R3 = ROOT / 'models' / 'r3__ft_comb1_e9_rob_ls2_s2.pt'
 SCRATCH = ['--lr', '3e-4']
 ROUNDS = {
     # A: does robust aug / synthetic data cost clean accuracy, and how much robustness does it buy?
@@ -71,6 +78,24 @@ ROUNDS = {
         'ft_comb1_e9_rob_ls2': ('comb_1', 9, FT + ['--aug', 'robust', '--label-smoothing', '0.2']),
         'ft_comb1_e9_rob_lr5': ('comb_1', 9, ['--init', str(BASELINE), '--lr', '5e-5', '--aug', 'robust']),
     },
+    # E (r4): r3 plateaued at combined ~74.5 on one poles vs steer line. New levers, all on D's ls2 recipe
+    # (control = the r3 ft_comb1_e9_rob_ls2 checkpoints, rescored in refs.csv):
+    #   rob2  = robust aug + motion blur / hard shadows / resolution drop / colour mixing (robust_aug.v2_extra)
+    #   kd    = distill mnv3_all on the clean frame while the student sees the augmented one (keep pole skill)
+    #   kdr3  = same with the best r3 model as teacher (its clean answer, taught under corruption)
+    #   cons  = consistency: the model's own clean prediction as the target for the augmented frame
+    'E': {
+        # Dropped after seed 0 (12:30): distilling from mnv3_all (weight 1 or 0.3, robust or robust2, own x1 or x2)
+        # raises pole agreement (up to 72.7 clean, 69.7 unseen) but cuts steer_final to 66-74: ft_comb1_e9_rob_kd1,
+        # ft_comb1_e9_rob2_kd1, ft_comb2_e9_rob2_kd1, ft_comb1_e9_rob2_kd03 (comb2 + 0.3 kept as the middle point).
+        'ft_comb1_e9_rob2_ls2': ('comb_1', 9, FT + ['--aug', 'robust2', '--label-smoothing', '0.2']),
+        'ft_comb1_e9_rob2_cons': ('comb_1', 9, FT + ['--aug', 'robust2', '--label-smoothing', '0.2',
+                                                     '--consistency', '1']),
+        'ft_comb1_e9_rob2_kdr3': ('comb_1', 9, FT + ['--aug', 'robust2', '--label-smoothing', '0.2',
+                                                     '--distill', str(TEACHER_R3), '--distill-weight', '1']),
+        'ft_comb2_e9_rob2_kd03': ('comb_2', 9, FT + ['--aug', 'robust2', '--label-smoothing', '0.2',
+                                                     '--distill', str(BASELINE), '--distill-weight', '0.3']),
+    },
 }
 
 
@@ -99,9 +124,11 @@ class Q:
             return subprocess.call([str(c) for c in cmd], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
 
     def scores(self):
-        if not self.csv.exists():
-            return {}
-        return {r['run']: r for r in csv.DictReader(open(self.csv))}
+        out = {}
+        for f in (OUT / 'refs.csv', self.csv):
+            if f.exists():
+                out.update({r['run']: r for r in csv.DictReader(open(f))})
+        return out
 
     def wait_score(self):
         if self.pending is None:
@@ -115,7 +142,8 @@ class Q:
             self.log(f"   scoring {run} FAILED (logs/score_{run}.log)")
         else:
             self.log(f"   {run}: clean {r['score']} (poles {r['side_poles']}, steer_final {r['steer_final']})  "
-                     f"robust {r['robust']} (poles {r['robust_poles']})  combined {r['combined']}")
+                     f"robust {r['robust']} (poles {r['robust_poles']})  combined {r['combined']}"
+                     + (f"  unseen {r['unseen']} (poles {r['unseen_poles']})  total {r['total']}" if r.get('total') else ''))
 
     def score(self, ckpt, run, wait=False):
         if run in self.scores():
@@ -138,7 +166,7 @@ class Q:
     def train(self, name, seed, limit_min=0.0):
         data, epochs, extra = self.recipes[name]
         run = f'{name}_s{seed}'
-        ckpt = ROOT / 'checkpoints' / f'r3__{run}.pt'
+        ckpt = ROOT / 'checkpoints' / f'{PREFIX}__{run}.pt'
         if (OUT / 'done' / run).exists():
             self.score(ckpt, run)
             return
@@ -146,10 +174,11 @@ class Q:
         if self.left_min() - est < limit_min:
             self.log(f"skip {run}: ~{est:.0f} min would pass the deadline")
             return
-        self.log(f"train {run}: {data}, {epochs} epochs, {' '.join(extra).replace(str(BASELINE), 'mnv3_all')}")
+        self.log(f"train {run}: {data}, {epochs} epochs, "
+                 f"{' '.join(extra).replace(str(BASELINE), 'mnv3_all').replace(str(TEACHER_R3), 'r3_best')}")
         t = time.time()
         cmd = [PY, 'ai_outputs/train.py', '--data', f'train_data/{data}', '--arch', 'mobilenet_v3_small',
-               '--mode', 'classify', '--train-all', '--epochs', epochs, '--seed', seed, '--name', f'r3__{run}',
+               '--mode', 'classify', '--train-all', '--epochs', epochs, '--seed', seed, '--name', f'{PREFIX}__{run}',
                '--device', 'cuda', '--num-workers', self.a.num_workers] + extra
         if self.run(cmd, OUT / 'logs' / f'{run}.log'):
             self.log(f"   {run} FAILED (logs/{run}.log)")
@@ -171,11 +200,13 @@ class Q:
         rows = []
         for rec, rs in by.items():
             m = lambda k: sum(float(x[k]) for x in rs) / len(rs)
+            mu = lambda k: (sum(float(x[k]) for x in rs if x.get(k)) / max(1, sum(1 for x in rs if x.get(k))))
             rows.append(dict(recipe=rec, n=len(rs), combined=m('combined'), score=m('score'), robust=m('robust'),
+                             unseen=mu('unseen'), unseen_poles=mu('unseen_poles'), total=mu('total'),
                              poles=m('side_poles'), robust_poles=m('robust_poles'), steer_final=m('steer_final'),
                              robust_steer=m('robust_steer'),
                              eligible=m('side_poles') >= pole_min and m('robust_poles') >= self.rpole_min))
-        rows.sort(key=lambda r: (r['eligible'], r['combined']), reverse=True)
+        rows.sort(key=lambda r: (r['eligible'], r[RANK]), reverse=True)
         return rows, base, pole_min
 
     def summary(self, copied=()):
@@ -184,7 +215,10 @@ class Q:
         sys.path.insert(0, str(ROOT / 'ai_outputs'))
         from robust_aug import PERTURBATIONS
         NAMES = list(PERTURBATIONS)
-        L = ["# Robustness rounds (r3): Zenbook, Dec 12 2026", "",
+        L = [f"# Robustness rounds ({PREFIX}): Zenbook, Dec 12 2026", "",
+             *([f"Ranked by total = (clean + robust + unseen) / 3; unseen = mean score under 6 corruptions no training "
+                "augmentation produces (jpeg, pixelate, flare, stripes, tint, fog; `ai_outputs/unseen_corrupt.py`). "
+                "r3 reference runs were rescored on them (`refs.csv`).", ""] if RANK == 'total' else []),
              f"Updated {time.strftime('%Y-%m-%d %H:%M')}. Held-out own demos 8 19 30 41, flight path (mask, smooth 0.7). "
              "clean = score on the held-out demos as recorded; robust = mean score under 7 fixed corruptions "
              f"({', '.join(NAMES)}; `ai_outputs/robust_aug.py`); combined = (clean + robust) / 2. Eligible = mean clean "
@@ -192,25 +226,34 @@ class Q:
              f"{self.rpole_min:.1f} (mnv3_all - {ROBUST_POLE_TOLERANCE}).", ""]
         if base:
             L += [f"Baseline `mnv3_all.pt`: clean {base['score']} (poles {base['side_poles']}, steer_final "
-                  f"{base['steer_final']}), robust {base['robust']} (poles {base['robust_poles']}), combined {base['combined']}; "
+                  f"{base['steer_final']}), robust {base['robust']} (poles {base['robust_poles']}), combined {base['combined']}"
+                  + (f", unseen {base['unseen']} (poles {base['unseen_poles']}), total {base['total']}" if base.get('total') else '')
+                  + "; "
                   + ', '.join(f"{n} {base[n]}" for n in NAMES), ""]
         L += ["## Recipes (mean over seeds)", "",
-              "| recipe | runs | combined | clean | robust | poles | robust poles | steer_final | robust steer | eligible |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
-        L += [f"| {r['recipe']} | {r['n']} | {r['combined']:.1f} | {r['score']:.1f} | {r['robust']:.1f} | {r['poles']:.1f} | "
+              "| recipe | runs | " + ("total | unseen | unseen poles | " if RANK == 'total' else '')
+              + "combined | clean | robust | poles | robust poles | steer_final | robust steer | eligible |",
+              "|---|---|" + ("---|---|---|" if RANK == 'total' else '') + "---|---|---|---|---|---|---|---|"]
+        L += [f"| {r['recipe']} | {r['n']} | "
+              + (f"{r['total']:.1f} | {r['unseen']:.1f} | {r['unseen_poles']:.1f} | " if RANK == 'total' else '')
+              + f"{r['combined']:.1f} | {r['score']:.1f} | {r['robust']:.1f} | {r['poles']:.1f} | "
               f"{r['robust_poles']:.1f} | {r['steer_final']:.1f} | {r['robust_steer']:.1f} | "
               f"{'yes' if r['eligible'] else 'no'} |" for r in rows]
-        runs = sorted(((float(r['combined']), k, r) for k, r in sc.items() if k != 'mnv3_all' and 'alldata' not in k),
-                      reverse=True)[:12]
-        L += ["", "## Best runs", "", "| run | combined | clean | robust | poles | robust poles | " + ' | '.join(NAMES) + " |",
+        if RANK == 'total':
+            from unseen_corrupt import UNSEEN
+            NAMES = NAMES + [f'u_{n}' for n in UNSEEN]
+        runs = sorted(((float(r[RANK]), k, r) for k, r in sc.items()
+                       if k != 'mnv3_all' and 'alldata' not in k and r.get(RANK)), reverse=True)[:12]
+        L += ["", "## Best runs", "", f"| run | {RANK} | clean | robust | poles | robust poles | " + ' | '.join(NAMES) + " |",
               "|---|---|---|---|---|---|" + "---|" * len(NAMES)]
-        L += [f"| {k} | {r['combined']} | {r['score']} | {r['robust']} | {r['side_poles']} | {r['robust_poles']} | "
+        L += [f"| {k} | {r[RANK]} | {r['score']} | {r['robust']} | {r['side_poles']} | {r['robust_poles']} | "
               + ' | '.join(r[n] for n in NAMES) + " |" for _, k, r in runs]
         ad = [(k, r) for k, r in sc.items() if 'alldata' in k]
         if ad:
             L += ["", "All-data finals (trained on the held-out demos too, so their clean score is not fair; the "
                   "robust score still says something about the corruptions):", ""]
-            L += [f"- {k}: clean {r['score']}, robust {r['robust']}" for k, r in ad]
+            L += [f"- {k}: clean {r['score']}, robust {r['robust']}"
+                  + (f", unseen {r['unseen']}" if r.get('unseen') else '') for k, r in ad]
         if copied:
             L += ["", "## Copied to models/", ""] + [f"- `models/{c}`" for c in copied]
         (OUT / 'SUMMARY.md').write_text('\n'.join(L) + '\n')
@@ -223,7 +266,7 @@ class Q:
         self.score(BASELINE, 'mnv3_all', wait=True)
         names = list(self.recipes)
         reserve = a.final_all * 8.0
-        for seed in (0, 1, 2):
+        for seed in range(a.seeds):
             for n in names:
                 self.train(n, seed, limit_min=reserve)
         self.wait_score()
@@ -251,7 +294,7 @@ class Q:
             self.dur[best + '_alldata'] = self.dur.get(best, 0)
             for seed in range(20, 20 + a.final_all):
                 self.train(best + '_alldata', seed, limit_min=-10)
-                if (ROOT / 'checkpoints' / f'r3__{best}_alldata_s{seed}.pt').exists():
+                if (ROOT / 'checkpoints' / f'{PREFIX}__{best}_alldata_s{seed}.pt').exists():
                     alldata.append(f'{best}_alldata_s{seed}')
         self.wait_score()
         copied = []
@@ -259,14 +302,16 @@ class Q:
             sc = self.scores()
             rows, _, pole_min = self.ranking()
             ok = {r['recipe'] for r in rows if r['eligible']}
-            top = sorted(((float(r['combined']), k) for k, r in sc.items()
-                          if k.rsplit('_s', 1)[0] in ok and float(r['side_poles']) >= pole_min
+            mine_names = set(self.recipes)
+            top = sorted(((float(r[RANK]), k) for k, r in sc.items()
+                          if k.rsplit('_s', 1)[0] in ok and k.rsplit('_s', 1)[0] in mine_names and r.get(RANK)
+                          and float(r['side_poles']) >= pole_min
                           and float(r['robust_poles']) >= self.rpole_min), reverse=True)[:3]
             for k in [k for _, k in top] + alldata:
-                src = ROOT / 'checkpoints' / f'r3__{k}.pt'
+                src = ROOT / 'checkpoints' / f'{PREFIX}__{k}.pt'
                 if src.exists():
-                    shutil.copy2(src, ROOT / 'models' / f'r3__{k}.pt')
-                    copied.append(f'r3__{k}.pt')
+                    shutil.copy2(src, ROOT / 'models' / f'{PREFIX}__{k}.pt')
+                    copied.append(f'{PREFIX}__{k}.pt')
         self.summary(copied)
         self.log(f"=== round {a.round} done. models/: {copied} ===")
 
@@ -279,7 +324,14 @@ def main():
     p.add_argument('--copy', action='store_true', help='copy the top runs to models/ at the end')
     p.add_argument('--num-workers', type=int, default=12)
     p.add_argument('--skip-build', nargs='*', default=[], help='data folders that are already built')
+    p.add_argument('--seeds', type=int, default=3, help='phase 1 seeds per recipe')
+    p.add_argument('--out', default='r3', help='results folder under training_results/ and checkpoint prefix')
+    p.add_argument('--rank', default=None, choices=['combined', 'total'], help='default: total for r4+, else combined')
     a = p.parse_args()
+    global OUT, PREFIX, RANK
+    OUT, PREFIX = ROOT / 'training_results' / a.out, a.out
+    RANK = a.rank or ('combined' if a.out == 'r3' else 'total')
+    sys.path.insert(0, str(ROOT / 'ai_outputs'))
     now = dt.datetime.now()
     h, m = map(int, a.until.split(':'))
     t = now.replace(hour=h, minute=m, second=0, microsecond=0)

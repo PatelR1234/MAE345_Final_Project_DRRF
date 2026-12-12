@@ -142,8 +142,14 @@ def cutout(x, p=0.5, max_frac=0.2):
     return x
 
 
+def distill_loss(student_out, teacher_out, T):
+    """KL(teacher || student) on temperature-softened class probabilities, scaled by T^2."""
+    return F.kl_div(F.log_softmax(student_out / T, 1), F.softmax(teacher_out / T, 1), reduction='batchmean') * T * T
+
+
 def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None, extra_aug=False,
-              aug='default', aug_strength=1.0, cutout_p=0.0):
+              aug='default', aug_strength=1.0, cutout_p=0.0, teacher=None, distill_w=0.0, distill_t=2.0,
+              consistency_w=0.0):
     train = optimizer is not None
     model.train(train)
     action_set = torch.tensor(stats['action_set'], dtype=torch.float32)
@@ -153,9 +159,12 @@ def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None
 
     for batch in loader:
         img = batch['observation'].to(device, non_blocking=True)
+        clean = img
         if train and extra_aug:
             if aug == 'robust':      # lighting, contrast, colour, local light, blur, static, lens distortion
                 img = robust_gpu_aug(img, aug_strength)
+            elif aug == 'robust2':   # + motion blur, hard shadows, resolution drop, colour mixing
+                img = robust_gpu_aug(img, aug_strength, v2=True)
             elif aug == 'both':
                 img = robust_gpu_aug(strong_photometric_aug(img), aug_strength)
             else:
@@ -170,6 +179,16 @@ def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None
             out = model(img, state)
             if config['mode'] == 'classify':
                 loss = loss_fn(out, target_cls)
+                if train and teacher is not None and distill_w > 0:
+                    # the teacher sees the CLEAN frame, the student the augmented one: keeps the teacher's
+                    # skill (e.g. mnv3_all's pole steering) and teaches the same answer under corruption
+                    with torch.no_grad():
+                        t_out = teacher(clean, state)
+                    loss = loss + distill_w * distill_loss(out, t_out, distill_t)
+                if train and consistency_w > 0:
+                    with torch.no_grad():
+                        c_out = model(clean, state)
+                    loss = loss + consistency_w * distill_loss(out, c_out, 1.0)
             else:
                 loss = F.smooth_l1_loss(out, batch['action'].to(device))
 
@@ -253,10 +272,15 @@ def parse_args():
     p.add_argument('--label-smoothing', type=float, default=0.1)
     p.add_argument('--class-weights', default='sqrt', choices=['none', 'sqrt', 'inv'])
     p.add_argument('--no-extra-aug', action='store_true', help='turn off the lighting/colour augmentation')
-    p.add_argument('--aug', default='default', choices=['default', 'robust', 'both'],
+    p.add_argument('--aug', default='default', choices=['default', 'robust', 'robust2', 'both'],
                    help='extra GPU augmentation: default = strong_photometric_aug; robust = robust_aug.py '
                         '(contrast, brightness, gamma, colour, local lighting, blur, static, lens distortion); both')
     p.add_argument('--aug-strength', type=float, default=1.0, help='scales every robust_aug range')
+    p.add_argument('--distill', default=None, help='teacher checkpoint (same action set), e.g. models/mnv3_all.pt')
+    p.add_argument('--distill-weight', type=float, default=1.0)
+    p.add_argument('--distill-temp', type=float, default=2.0)
+    p.add_argument('--consistency', type=float, default=0.0,
+                   help='weight of KL(model on clean frame, detached || model on augmented frame)')
     p.add_argument('--cutout', type=float, default=0.0, help='fraction of samples with 1-2 blanked rectangles (occlusion)')
     p.add_argument('--no-pretrained', action='store_true', help='random init instead of ImageNet weights')
     p.add_argument('--select', default='balanced_acc', choices=['balanced_acc', 'acc', 'loss'],
@@ -359,6 +383,18 @@ def main():
     loss_fn = nn.CrossEntropyLoss(weight=weights.to(device) if weights is not None else None,
                                   label_smoothing=args.label_smoothing)
 
+    teacher = None
+    if args.distill:
+        tk = torch.load(args.distill, map_location='cpu', weights_only=False)
+        if tk['stats']['action_set'] != stats['action_set']:
+            raise SystemExit(f'--distill {args.distill}: different action set')
+        teacher = build_model(tk['config'], pretrained=False)
+        teacher.load_state_dict(tk['model'])
+        teacher = teacher.to(device).eval()
+        for q in teacher.parameters():
+            q.requires_grad_(False)
+        print(f"Distilling from {args.distill} (weight {args.distill_weight}, T {args.distill_temp})")
+
     out_dir = ROOT / 'checkpoints'
     out_dir.mkdir(exist_ok=True)
     ckpt_path = out_dir / f"{args.name}.pt"
@@ -369,7 +405,8 @@ def main():
         t0 = time.time()
         tr, _ = run_epoch(model, train_loader, config, stats, device, optimizer, loss_fn,
                           extra_aug=not args.no_extra_aug, aug=args.aug, aug_strength=args.aug_strength,
-                          cutout_p=args.cutout)
+                          cutout_p=args.cutout, teacher=teacher, distill_w=args.distill_weight,
+                          distill_t=args.distill_temp, consistency_w=args.consistency)
         va, conf = run_epoch(model, val_loader, config, stats, device, loss_fn=loss_fn)
         scheduler.step()
         history.append({'epoch': epoch, 'train': tr, 'val': va})

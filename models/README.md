@@ -73,6 +73,19 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r4 models (`r4__*.pt`): Dec 12 2026 afternoon, RTX 4070
+
+Same fine-tune as r3 plus the v2 augmentation (motion blur, hard shadows, resolution drop, colour mixing) and a
+consistency loss. They tie r3 on the clean held-out demos and hold pole steering better under corruptions no training
+augmentation produces (last section of `RESULTS.md`). **First choice for the lighting / colour demo flights.**
+
+| file | recipe | total | clean | unseen | poles | unseen poles |
+|---|---|---|---|---|---|---|
+| `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt` | v2 aug + consistency, + the 4 held-out demos | (trained on it) | | | | |
+| `r4__ft_comb1_e9_rob2_cons_s13.pt` | v2 aug + consistency | 75.08 | 76.6 | 72.96 | 70.5 | 66.6 |
+| `r4__ft_comb1_e9_rob2_kdr3_s18.pt` | v2 aug + distilled from the best r3 model | 74.37 | 75.7 | 72.57 | 70.6 | 66.7 |
+| `r4__ft_comb1_e9_rob2_cons_s10.pt`, `_s19.pt`, `_alldata_s21.pt` | as above (other seeds) | | | | | |
+
 ## Robust models (`r3__*.pt`): Dec 12 2026, RTX 4070
 
 Fine-tunes of `mnv3_all.pt` on staff + own x1 demos, 9 epochs, with the lighting / contrast / colour / distortion
@@ -130,7 +143,12 @@ To flight-test the Dec 11 retrained models, swap the `--ckpt` (numbers: last sec
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__scratch_comb1_e7_s12.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__ft_comb3_e3_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
 
-Dec 12 robust models (lighting / colour / distortion augmentation):
+Dec 12 afternoon r4 models (first choice for the lighting / colour flights):
+
+    python ai_outputs/fly_policy.py --ckpt models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+    python ai_outputs/fly_policy.py --ckpt models/r4__ft_comb1_e9_rob2_cons_s13.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+
+Dec 12 morning robust models (lighting / colour / distortion augmentation):
 
     python ai_outputs/fly_policy.py --ckpt models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/r3__ft_comb1_e9_rob_ls2_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record

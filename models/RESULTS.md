@@ -147,3 +147,47 @@ Copied to `models/`:
 | `r3__ft_comb1_e9_rob_ls2_s0.pt` | 74.89 | 75.35 | 74.43 | 68.7 | 65.19 |
 | `r3__ft_comb1_e9_rob_s2.pt` | 74.88 | 75.5 | 74.26 | 70.5 | 66.17 |
 | `r3__ft_comb1_e9_rob_ls2_alldata_s20.pt`, `_s21.pt` | + the 4 held-out demos (81.5 / 81.9 on them: not fair) | | | | |
+
+## Round r4 (Zenbook, Dec 12 2026 11:00-14:44, 24 runs): unseen corruptions, v2 aug, consistency, distillation
+
+Full tables: `training_results/r4/SUMMARY.md`.
+
+- **New, fairer test**: r3's 7 corruptions come from the same code as the training augmentation. `ai_outputs/unseen_corrupt.py`
+  adds 6 that no augmentation makes (heavy JPEG, nearest-neighbour pixelation, lens flare, hard window-stripe shadows,
+  magenta tint, fog). unseen = mean score over them; total = (clean + robust + unseen) / 3 ranks r4. r3 reference
+  runs were rescored on them (`refs.csv`).
+- **v2 aug** (`train.py --aug robust2`, `robust_aug.v2_extra`): robust aug + motion blur, hard-edged shadows,
+  bilinear resolution drop, random colour mixing.
+- **consistency** (`--consistency 1`): extra KL loss pulling the prediction on the augmented frame towards the model's own
+  (detached) prediction on the clean frame.
+- **distillation** (`--distill CKPT --distill-weight w`): a teacher sees the clean frame, the student the augmented one.
+
+| recipe (fine-tune mnv3_all, staff + own x1, 9 epochs, ls 0.2) | runs | total | clean | robust | unseen | poles | unseen poles | steer_final |
+|---|---|---|---|---|---|---|---|---|
+| baseline `mnv3_all.pt` | | 48.3 | 46.2 | 49.6 | 49.1 | 70.0 | 65.9 | 31.2 |
+| r3 old aug, 6 epochs (control) | 3 | 71.8 | 72.3 | 72.6 | 70.6 | 68.6 | 61.9 | 73.3 |
+| r3 best: robust aug (`r3__ft_comb1_e9_rob_ls2`) | 3 | 74.1 | 75.2 | 74.5 | 72.6 | 69.5 | 62.3 | 77.9 |
+| v2 aug | 2 | 73.8 | 74.9 | 74.3 | 72.1 | 69.0 | 64.7 | 77.9 |
+| **v2 aug + consistency** | 9 | **74.3** | 75.2 | 75.0 | 72.7 | 69.6 | 66.2 | 77.7 |
+| v2 aug + distill r3 best (weight 1) | 5 | 73.8 | 74.7 | 74.4 | 72.4 | 70.5 | 67.1 | 76.6 |
+| v2 aug + distill mnv3_all, own x2 (weight 0.3) | 2 | 72.5 | 73.2 | 73.1 | 71.3 | 68.6 | 67.4 | 74.7 |
+| v2 aug + distill mnv3_all (weight 1) | 1 | 67.0 | 69.0 | 67.7 | 64.4 | 72.7 | 69.7 | 66.4 |
+
+- The r3 robust aug is a real gain, not test-set overlap: +2 on the unseen corruptions too (70.6 -> 72.6).
+- Every fine-tune loses pole steering on unseen corruptions (mnv3_all 65.9 -> r3 62.3). v2 + consistency wins it back
+  (66.2) at the same total and steer_final; distilling from the r3 model holds poles best (70.5 clean, 67.1 unseen) for
+  -1 steer_final. Total stays at ~74: the poles vs steer line moved a little, the plateau didn't.
+- Distilling from mnv3_all keeps its pole skill (72.7 clean) but also its weak aim at the box (steer_final 66-75):
+  the same tradeoff as before, so dropped after seed 0.
+- Hardest corruption for every model: hard window-stripe shadows (~60-63 vs 71-77 for the rest; mnv3_all 45).
+  v2's random hard shadows didn't fix it.
+
+Copied to `models/`:
+
+| file | total | clean | robust | unseen | poles | unseen poles | steer_final |
+|---|---|---|---|---|---|---|---|
+| `r4__ft_comb1_e9_rob2_cons_s13.pt` | 75.08 | 76.6 | 75.67 | 72.96 | 70.5 | 66.6 | 79.5 |
+| `r4__ft_comb1_e9_rob2_cons_s10.pt` | 74.71 | 75.65 | 75.5 | 72.98 | 70.2 | 66.4 | 77.4 |
+| `r4__ft_comb1_e9_rob2_cons_s19.pt` | 74.65 | 75.85 | 75.29 | 72.8 | 70.2 | 66.0 | 78.8 |
+| `r4__ft_comb1_e9_rob2_kdr3_s18.pt` (by hand: best poles) | 74.37 | 75.7 | 74.83 | 72.57 | 70.6 | 66.7 | 78.4 |
+| `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`, `_s21.pt` | + the 4 held-out demos (77.4 / 77.3: not fair) | | | | | | |

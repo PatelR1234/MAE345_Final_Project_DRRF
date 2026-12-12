@@ -160,13 +160,65 @@ def apply(x, P, gen=None):
 
 
 # ------------------------------------------------------------------- training
-def robust_gpu_aug(x_norm, strength=1.0):
-    """Training augmentation on a normalized batch (what train.py feeds the model)."""
+def v2_extra(x, strength=1.0):
+    """Round E (`--aug robust2`) additions, on [0,1] RGB [B,3,H,W], each on a random part of the batch:
+    directional motion blur, hard-edged cast shadows (1-2 sharp bars or a half-plane), a bilinear resolution
+    drop, and a random 3x3 colour-mixing matrix. All left/right symmetric in distribution. None of them is
+    one of unseen_corrupt.UNSEEN (JPEG blocks, nearest pixelation, flare, periodic stripes, magenta tint, fog)."""
+    B, C, H, W = x.shape
+    dev = x.device
+    s = strength
+    view = lambda t: t.view(B, 1, 1, 1)
+    # motion blur: average of 7 shifted copies along a random direction, length up to ~6 px
+    on = _on(B, dev, 0.25)
+    if on.any():
+        ang = _u(B, dev, -math.pi, math.pi)
+        L = _u(B, dev, 1.0, 6.0) * s * on
+        ys, xs = torch.meshgrid(torch.linspace(-1, 1, H, device=dev), torch.linspace(-1, 1, W, device=dev), indexing='ij')
+        acc = torch.zeros_like(x)
+        for k in torch.linspace(-0.5, 0.5, 7):
+            dx = (k * L * torch.cos(ang) * 2 / W).view(B, 1, 1)
+            dy = (k * L * torch.sin(ang) * 2 / H).view(B, 1, 1)
+            grid = torch.stack([xs + dx, ys + dy], -1)
+            acc = acc + F.grid_sample(x, grid, mode='bilinear', padding_mode='border', align_corners=True)
+        x = acc / 7
+    # hard shadows: sharp-edged darkening along a random direction (bars or a half-plane)
+    on = _on(B, dev, 0.3)
+    if on.any():
+        ys, xs = torch.meshgrid(torch.linspace(-1, 1, H, device=dev), torch.linspace(-1, 1, W, device=dev), indexing='ij')
+        ang = _u(B, dev, -math.pi, math.pi).view(B, 1, 1)
+        proj = xs * torch.cos(ang) + ys * torch.sin(ang)
+        c, w = _u(B, dev, -0.9, 0.9).view(B, 1, 1), _u(B, dev, 0.08, 0.5).view(B, 1, 1)
+        half = _on(B, dev, 0.3).view(B, 1, 1)
+        m = torch.where(half > 0, (proj > c).float(), ((proj - c).abs() < w).float())
+        c2 = _u(B, dev, -0.9, 0.9).view(B, 1, 1)
+        m = torch.maximum(m, ((proj - c2).abs() < w * 0.6).float() * _on(B, dev, 0.4).view(B, 1, 1) * (1 - half))
+        amt = (_u(B, dev, 0.25, 0.6) * s).clamp(max=0.8).view(B, 1, 1) * on.view(B, 1, 1)
+        x = x * (1 - amt * m).unsqueeze(1)
+    # resolution drop (bilinear down 2-3x and back up): soft, unlike nearest pixelation
+    on = _on(B, dev, 0.2)
+    if on.any():
+        f = 2 + int(torch.randint(0, 2, (1,)))
+        low = F.interpolate(F.interpolate(x, size=(H // f, W // f), mode='bilinear', align_corners=False,
+                                          antialias=True), size=(H, W), mode='bilinear', align_corners=False)
+        x = torch.where(view(on) > 0, low, x)
+    # colour mixing: I + small random matrix (channel cross-talk beyond hue / white balance)
+    on = _on(B, dev, 0.3)
+    if on.any():
+        M = torch.eye(3, device=dev) + torch.randn(B, 3, 3, device=dev) * 0.08 * s * on.view(B, 1, 1)
+        x = torch.einsum('bij,bjhw->bihw', M, x)
+    return x.clamp(0, 1)
+
+
+def robust_gpu_aug(x_norm, strength=1.0, v2=False):
+    """Training augmentation on a normalized batch (what train.py feeds the model). v2 = + v2_extra."""
     dev = x_norm.device
     mean = torch.tensor(IMAGENET_MEAN, device=dev).view(1, 3, 1, 1)
     std = torch.tensor(IMAGENET_STD, device=dev).view(1, 3, 1, 1)
     x = (x_norm * std + mean).clamp(0, 1)
     x = apply(x, sample_params(x.shape[0], dev, strength))
+    if v2:
+        x = v2_extra(x, strength)
     return (x - mean) / std
 
 
