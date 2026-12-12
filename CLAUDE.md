@@ -172,6 +172,9 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   Round 2 = fine-tunes on own x2 / x1 10 ep / x3 lr 5e-5 (the poles vs steer middle) (`--machine asuszenbook_r2`). Zenbook: use `C:\Users\patel\miniconda3\envs\mae345\python.exe`
   (plain `python` has no torch) and `--num-workers 12` (4 workers left the GPU idle; 12 halved run times:
   ~36 s/epoch comb_1, ~65 s/epoch comb_3).
+- **Zenbook round 2 (Dec 11 evening, 53 fine-tunes, `training_results/asuszenbook_r2/SUMMARY.md`)**: own x2 / x1 10 ep /
+  x3 lr 5e-5 all land at score ~72, poles ~67, steer_final ~73-74: same tier as the Mac's ft_comb1_e6. Every recipe
+  sits on one poles vs steer_final line, so more training recipes won't help: fly to decide. 5 models -> `models/asuszenbook_r2__*.pt`.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

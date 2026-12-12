@@ -63,6 +63,16 @@ steering fell to 59-66 (mnv3_all 70), so none passed the queue's tolerance; thes
 
 Same held-out test as the Mac's column (comparable: Mac pick 2 = 73.2). Not replayed on the real misses yet.
 
+Round 2 (`--machine asuszenbook_r2`, 53 fine-tunes of `mnv3_all.pt`, `training_results/asuszenbook_r2/SUMMARY.md`):
+same tier as the Mac picks (no recipe better beyond seed noise), copied by the queue:
+
+| file | recipe | held-out | poles | steer_final |
+|---|---|---|---|---|
+| `asuszenbook_r2__ft_comb1_e10_s1.pt` | fine-tune, staff + own x1, 10 epochs | 73.35 | 67.8 | 74.7 |
+| `asuszenbook_r2__ft_comb3_e3_lr5e-5_s1.pt` | fine-tune, staff + own x3, 3 epochs, lr 5e-5 | 72.95 | 67.2 | 75.3 |
+| `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
+| `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
+
 ## Flying (from the repo root)
 
 Easiest: the guided run-through (camera check -> dry run -> short test flight -> full course; Enter / s = skip / q = quit at each step). Close camera_test.ipynb first, only one program can use the camera.

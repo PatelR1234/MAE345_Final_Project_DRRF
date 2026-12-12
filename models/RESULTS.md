@@ -86,5 +86,21 @@ Copied to `models/` (flight-test both against `mnv3_all.pt`; fall back if they c
 | `asuszenbook__scratch_comb1_e7_s12.pt` | 77.75 | 72.3 | 66.3 | 83.2 | best run overall |
 | `asuszenbook__ft_comb3_e3_s2.pt` | 73.45 | 70.9 | 66.8 | 76.0 | best pole steering of all 44 runs |
 
-Round 2 (`--machine asuszenbook_r2`): fine-tunes of mnv3_all on own x2 (3 / 6 epochs), own x1 for 10 epochs, own x3 at lr 5e-5: the middle of the poles vs steer_final tradeoff (Mac ft_comb1 = 68 / 72, ft_comb3 = 65 / 76);
-results in `training_results/asuszenbook_r2/SUMMARY.md`.
+### Round 2 (`--machine asuszenbook_r2`, Dec 11 15:15-19:15, 53 runs): fine-tunes of mnv3_all only
+
+Aimed at the middle of the poles vs steer_final tradeoff (Mac `ft_comb1_e6` = 68.2 / 72.6, `ft_comb3_e3` = 65 / 76).
+Full table: `training_results/asuszenbook_r2/SUMMARY.md`.
+
+| recipe (mean over seeds) | runs | score | poles | steer_final | poles >= 67 |
+|---|---|---|---|---|---|
+| own x2, 3 epochs | 16 | 71.9 | 67.6 | 72.9 | yes |
+| own x3, 3 epochs, lr 5e-5 | 31 | 71.6 | 67.3 | 72.9 | yes |
+| own x1, 10 epochs | 3 | 72.7 | 66.9 | 74.3 | no (by 0.1) |
+| own x2, 6 epochs | 3 | 72.4 | 65.2 | 74.7 | no |
+
+- No recipe beats the Mac's `ft_comb1_e6` (71.9 / 68.2 / 72.6) beyond seed noise: every fine-tune lies on the same
+  poles vs steer_final line. Training choices pick a point on it; they don't move it. Flights should decide.
+- Copied to `models/` by the queue: `asuszenbook_r2__ft_comb1_e10_s1.pt` (73.35, poles 67.8, steer_final 74.7),
+  `asuszenbook_r2__ft_comb3_e3_lr5e-5_s1.pt` (72.95, 67.2, 75.3), `asuszenbook_r2__ft_comb2_e3_s30.pt` (72.8, 67.4, 74.3),
+  and two all-data retrains `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20/s21.pt` (also trained on the held-out
+  demos, so their 79-80 held-out scores are not fair).

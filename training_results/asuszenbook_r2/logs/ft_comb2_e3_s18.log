@@ -1,0 +1,26 @@
+Device: cuda
+--train-all: training on all 112 trials; val trials [2, 4, 19, 20, 25, 30, 103, 110, 112, 113, 114, 118, 120, 121, 133, 140, 203, 204, 209, 217, 232, 240] are in training, so val numbers are NOT held out
+--init C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\models\mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 112 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 34103 samples (2220 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 22 trials [2, 4, 103, 110, 112, 113, 114, 118, 120, 121, 133, 140, 19, 20, 203, 204, 209, 217, 232, 240, 25, 30], 6509 samples (435 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 2083
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 2668
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 3160
+                     fwd         (0.2, 0.0, 0.0, 0.0): 22470
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 3664
+epoch   1/3  train loss 1.6225 acc 0.726 | val loss 1.5562 acc 0.799 bal 0.700  (104s)  *saved
+epoch   2/3  train loss 1.5392 acc 0.762 | val loss 1.5017 acc 0.820 bal 0.718  (36s)  *saved
+epoch   3/3  train loss 1.5115 acc 0.773 | val loss 1.4899 acc 0.820 bal 0.736  (41s)  *saved
+
+Best val balanced_acc = 0.7357 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\asuszenbook_r2__ft_comb2_e3_s18.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  407): right 79%, fwd 11%, fwd+right 6%
+                     hover (n=   30): hover 67%, fwd 27%, right 7%
+                      left (n=  602): left 82%, fwd 9%, fwd+left 6%
+                 fwd+right (n=  389): fwd+right 56%, fwd 38%, right 6%
+                       fwd (n= 4310): fwd 87%, fwd+left 5%, left 5%
+                  fwd+left (n=  771): fwd+left 71%, fwd 21%, left 7%

@@ -1,0 +1,2 @@
+C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\train_data\comb_1: 38 staff trials + 37 own trials x1 (own demos: dropped 2447 mid-flight idle + 31 backward steps)
+held out (not in training): own [8, 19, 30, 41] -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\train_data\heldout trials [108, 119, 130, 141]

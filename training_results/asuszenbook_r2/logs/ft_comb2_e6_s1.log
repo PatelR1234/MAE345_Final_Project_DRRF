@@ -1,0 +1,29 @@
+Device: cuda
+--train-all: training on all 112 trials; val trials [5, 6, 10, 11, 15, 17, 21, 34, 102, 107, 117, 136, 142, 143, 205, 212, 215, 216, 218, 223, 231, 237] are in training, so val numbers are NOT held out
+--init C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\models\mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 112 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 15, 16, 17, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], 34103 samples (2220 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 22 trials [5, 6, 10, 102, 107, 11, 117, 136, 142, 143, 15, 17, 205, 21, 212, 215, 216, 218, 223, 231, 237, 34], 6567 samples (432 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 2083
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 2668
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 3160
+                     fwd         (0.2, 0.0, 0.0, 0.0): 22470
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 3664
+epoch   1/6  train loss 1.6229 acc 0.724 | val loss 1.5453 acc 0.805 bal 0.692  (98s)  *saved
+epoch   2/6  train loss 1.5373 acc 0.761 | val loss 1.4888 acc 0.829 bal 0.748  (33s)  *saved
+epoch   3/6  train loss 1.4943 acc 0.785 | val loss 1.4482 acc 0.835 bal 0.796  (38s)  *saved
+epoch   4/6  train loss 1.4746 acc 0.793 | val loss 1.4306 acc 0.847 bal 0.799  (43s)  *saved
+epoch   5/6  train loss 1.4587 acc 0.799 | val loss 1.4214 acc 0.844 bal 0.813  (49s)  *saved
+epoch   6/6  train loss 1.4521 acc 0.800 | val loss 1.4176 acc 0.849 bal 0.812  (55s)  *saved
+
+Best val balanced_acc = 0.8117 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\asuszenbook_r2__ft_comb2_e6_s1.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  499): right 82%, fwd 10%, fwd+right 8%
+                     hover (n=   15): hover 73%, left 13%, fwd 7%
+                      left (n=  544): left 86%, fwd 8%, fwd+left 4%
+                 fwd+right (n=  533): fwd+right 74%, fwd 20%, right 6%
+                       fwd (n= 4310): fwd 86%, fwd+left 5%, fwd+right 3%
+                  fwd+left (n=  666): fwd+left 85%, fwd 12%, left 2%
