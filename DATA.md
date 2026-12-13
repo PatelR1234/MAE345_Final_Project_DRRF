@@ -10,7 +10,7 @@ summary table) **is** in git under `flight_logs/`.
   `29a267d832c4129e86be882d646718e5e027e6e3260ae6c0c3f2bf942c061032`
 - It holds exactly the files that `.gitignore` keeps out of these folders, with paths relative to the repo
   root (unzip there and everything lands in place next to the logs already in git):
-  - `flight_logs/run_*/images/frame_XXXXXX.jpg`: what each of the 14 policy flights saw (top 110 rows cropped,
+  - `flight_logs/run_20261210_*/images/frame_XXXXXX.jpg`: what each of the 14 Dec 10 policy flights saw (top 110 rows cropped,
     20 Hz), matching `image_path` in that run's `data_log.json`. `flight_logs/FLIGHTS.md` says what happened.
   - `imitation_data/trial_02..43/images/` (no 22): frames of our own keyboard demos (crop 110, ~18 Hz), plus each
     trial's `trajectory.mp4`, `trajectory.gif`, `image_samples.png`. Logs/metadata/plots are in git.
@@ -33,6 +33,18 @@ Needed for: training on our demos (`imitation_data/`), replaying a flight or dem
 For Claude: with the Google Drive connector, search Drive for `MAE345_data` (or open the link above)
 and download it with `download_file_content` if the connector allows a file this size; otherwise ask the
 user to download it into the repo root. Don't commit the zip or the unzipped frames (`.gitignore`).
+
+## Flight zip: Dec 12 2026 flight-test frames
+
+- **Google Drive:** `MAE345_flights_2026-12-12.zip` — LINK_PENDING
+- Size 563,344,000 bytes (563 MB), 7,085 frames (18 flights, 7,103 entries with folders). Stored uncompressed (JPEGs).
+  SHA-256 `9e9a8def46f04be99a270b8ff7b4425fdb04f235dc46d1f066cda5fbda3276d2`
+- Holds `flight_logs/run_20261212_*/images/frame_XXXXXX.jpg` for the 18 flights of Dec 12 (r4 x9, r3 x9; results and
+  notes in `flight_logs/FLIGHTS.md`, logs in git). r3 was the flight-tested pick (`models/README.md`). Useful to replay
+  the r3 / r4 flights (`ai_outputs/replay_flights.py`) or to see the failure cases (dithering in front of the box,
+  long sideways slides) before recording more demos.
+- Restore from the repo root: `shasum -a 256 MAE345_flights_2026-12-12.zip`, then `unzip -n MAE345_flights_2026-12-12.zip`.
+- For Claude: search Drive for `MAE345_flights`.
 
 ## Training-only zip: our demos (Dec 10 2026)
 
