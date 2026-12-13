@@ -1,10 +1,10 @@
 # Overnight training plan: asuszenbook (ASUS Zenbook, i9 + RTX 4070, Windows, `cuda`)
 
 For a person or a Claude session on **the Zenbook**. The Mac has its own plan, `TRAINING_PLAN_m3mac.md`; both
-feed the same flight test. Written Dec 10 2026. **Round r8 (Dec 13 2026, below) is the current job.** The Dec 10
+feed the same flight test. Written Dec 10 2026. **Round r9 (Dec 13 2026, below) is the current job.** The Dec 10
 plan after it is history.
 
-## Round r8 (Dec 13 2026): build on r3 with expert demos of the cases it fails
+## Round r9 (Dec 13 2026): build on r3 with expert demos of the cases it fails
 
 ### Why
 On Dec 13 the r3 pick (`models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`) flew about 30 flights on ~16 layouts. It is
@@ -49,43 +49,45 @@ new demos can:
 
 | run | start | data | lr / epochs | what it tests |
 |---|---|---|---|---|
-| `r8a_ftr3_exp3_e4` | **the r3 pick** (`--init models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`) | staff + own ×1 + expert ×3 | 5e-5 / 4 | keep r3's flying, add the new cases (main bet) |
-| `r8b_ftr3_exp5_e4` | the r3 pick | staff + own ×1 + expert ×5 | 5e-5 / 4 | more weight on the new cases |
-| `r8c_ftall_exp3_e9` | `models/mnv3_all.pt` (r3's own recipe, lr 1e-4) | staff + own ×1 + expert ×3 | 1e-4 / 9 | r3's recipe re-run with the new data |
+| `r9a_ftr3_exp3_e4` | **the r3 pick** (`--init models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`) | staff + own ×1 + expert ×3 | 5e-5 / 4 | keep r3's flying, add the new cases (main bet) |
+| `r9b_ftr3_exp5_e4` | the r3 pick | staff + own ×1 + expert ×5 | 5e-5 / 4 | more weight on the new cases |
+| `r9c_ftall_exp3_e9` | `models/mnv3_all.pt` (r3's own recipe, lr 1e-4) | staff + own ×1 + expert ×3 | 1e-4 / 9 | r3's recipe re-run with the new data |
 
 - 2 seeds each (0, 1) as held-out runs (own 8 19 30 41 + expert 52 65 left out).
 - Then the all-data version of the best recipe (seeds 20, 21; `--holdout` and `--expert-holdout` with no numbers).
 - **Not** the other team's data, robust2 or consistency: r5-r7 found none of them helped in flight.
+- Round r8 (the Zenbook's, `training_results/r8/`, third group's demos from another room) is separate and not flown;
+  r9 leaves that data out, so any change in flight comes from the expert demos alone.
 
 ```
 set PY=C:\Users\patel\miniconda3\envs\mae345\python.exe
 %PY% ai_outputs\merge_demos.py --out train_data\exp3 --expert-from 44 --expert-repeat 3 --exclude 56 --expert-holdout 52 65
 %PY% ai_outputs\merge_demos.py --out train_data\exp5 --expert-from 44 --expert-repeat 5 --exclude 56 --expert-holdout 52 65
 set FT=--arch mobilenet_v3_small --mode classify --train-all --device cuda --num-workers 12 --aug robust --label-smoothing 0.2 --no-hover-weight
-%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp3 --seed 0 --name r8__ftr3_exp3_e4_s0
-%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp5 --seed 0 --name r8__ftr3_exp5_e4_s0
-%PY% -u ai_outputs\train.py %FT% --init models\mnv3_all.pt --lr 1e-4 --epochs 9 --data train_data\exp3 --seed 0 --name r8__ftall_exp3_e9_s0
+%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp3 --seed 0 --name r9__ftr3_exp3_e4_s0
+%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp5 --seed 0 --name r9__ftr3_exp5_e4_s0
+%PY% -u ai_outputs\train.py %FT% --init models\mnv3_all.pt --lr 1e-4 --epochs 9 --data train_data\exp3 --seed 0 --name r9__ftall_exp3_e9_s0
 ```
-Repeat with `--seed 1`, writing logs to `training_results\r8\logs\`. For the all-data folder:
+Repeat with `--seed 1`, writing logs to `training_results\r9\logs\`. For the all-data folder:
 `merge_demos.py --out train_data\exp3_all --expert-from 44 --expert-repeat 3 --exclude 56 --holdout --expert-holdout`.
 
 ### Score (rank by these, flights decide)
 ```
-%PY% -W ignore ai_outputs\evaluate_policies.py checkpoints\r8__*.pt models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt models\r3__ft_comb1_e9_rob_ls2_s0.pt ^
-  --sets train_data\heldout train_data\heldout_other train_data\heldout_expert --out training_results\r8\benchmark
+%PY% -W ignore ai_outputs\evaluate_policies.py checkpoints\r9__*.pt models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt models\r3__ft_comb1_e9_rob_ls2_s0.pt ^
+  --sets train_data\heldout train_data\heldout_other train_data\heldout_expert --out training_results\r9\benchmark
 ```
-- `heldout_expert` (trials 152, 165): **net correct turns must beat r3's clearly.** That's the point of r8.
+- `heldout_expert` (trials 152, 165): **net correct turns must beat r3's clearly.** That's the point of r9.
 - `heldout_other` wrong-way must not rise above r3's (r6's finding: that set matched the flights). Same for
   `heldout`: no more than ~2 points below r3. A model that learns the new cases but loses what r3 does well is a
   step back.
 - Check the hover share in the report (r3 ~5%). It should stay low with `--no-hover-weight`.
 
 ### Hand-off
-- Copy the best held-out run and the 2 all-data runs to `models/r8__*.pt`.
-- Write `training_results/r8/SUMMARY.md` with the table, commit, push.
+- Copy the best held-out run and the 2 all-data runs to `models/r9__*.pt`.
+- Write `training_results/r9/SUMMARY.md` with the table, commit, push.
 - The Mac flies them against r3 on the layouts r3 failed: tight 2-gap H4, the left and right sloping walls.
   Then 3-4 of the layouts it passed, to check nothing got worse.
-- Fly command: `python ai_outputs/fly_policy.py --ckpt models/r8__<run>.pt --group 3 --camera 0 --smooth 0.7
+- Fly command: `python ai_outputs/fly_policy.py --ckpt models/r9__<run>.pt --group 3 --camera 0 --smooth 0.7
   --land-distance 3.15 --max-time 35 --record`.
 
 ## What this machine tests
