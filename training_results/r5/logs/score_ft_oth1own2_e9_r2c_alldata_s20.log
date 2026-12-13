@@ -1,0 +1,48 @@
+C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\ai_outputs\fly_policy.py:110: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ckpt = torch.load(ckpt_path, map_location='cpu')
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+Loaded C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r5__ft_oth1own2_e9_r2c_alldata_s20.pt: mobilenet_v3_small classify, epoch 9, val {'loss': 2.166547024240362, 'acc': 0.39010543390105434, 'balanced_acc': 0.606972873210907}
+  crop 110, image (144, 256), state keys none
+  allowed actions: [(0.0, -0.2, 0.0, 0.0), (0.0, 0.2, 0.0, 0.0), (0.2, -0.2, 0.0, 0.0), (0.2, 0.0, 0.0, 0.0), (0.2, 0.2, 0.0, 0.0)]
+ft_oth1own2_e9_r2c_alldata_s20           clean  84.2 (poles 81.5, steer_final 86.6)  robust  83.9 (poles 79.3)  combined  84.1  unseen  80.3 (poles 78.0)  total  82.8  other  84.6 (poles 70.5, steer_final 91.8)  total4  83.2  [dark 84 bright 84 lowcontrast 84 recolor 83 warm_shadow 84 blur_static 84 distort 83 u_jpeg 84 u_pixelate 85 u_flare 84 u_stripes 59 u_tint 85 u_fog 84]  (263s)

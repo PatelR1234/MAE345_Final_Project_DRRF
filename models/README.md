@@ -91,11 +91,26 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r5 models (`r5__*.pt`): Dec 13 2026 overnight, RTX 4070
+
+r4 recipe plus the other team's 58 usable demos (`all_traj.zip`; more pole layouts and colours). Slightly better than r4
+on our held-out demos under corruptions (pole agreement under unseen corruptions 68 vs 66), same clean score; last section
+of `RESULTS.md`. **Not flown yet**: fine-tuned from r4, which flew worse than r3 on Dec 12 (3 / 7 goals vs 7 / 8),
+so the flight-tested r3 pick stays first; try r5 after it.
+
+| file | recipe | total | clean | unseen | poles | unseen poles |
+|---|---|---|---|---|---|---|
+| `r5__ftr4_othown2_e4_r2c_alldata_s20.pt` | from r4 s13, + other team x1 + own x2, 4 ep, + all held-out demos | (trained on it) | | | | |
+| `r5__ftr4_othown2_e4_r2c_s17.pt` | same, without the held-out demos | 75.75 | 76.15 | 74.39 | 71.2 | 68.4 |
+| `r5__ftr4_othown2_e4_r2c_s20.pt` | same (best poles) | 75.81 | 76.95 | 74.2 | 72.1 | 69.1 |
+| `r5__ft_oth1own2_e9_r2c_s1.pt` | from mnv3_all, staff + other x1 + own x2, 9 ep (best steer_final) | 75.73 | 76.45 | 74.01 | 67.8 | 66.6 |
+| `_s26`, `_alldata_s21`, `ft_oth1own2_e9_r2c_s11`, `_s14`, `_alldata_s20`, `_alldata_s21` | other seeds | | | | | |
+
 ## r4 models (`r4__*.pt`): Dec 12 2026 afternoon, RTX 4070
 
 Same fine-tune as r3 plus the v2 augmentation (motion blur, hard shadows, resolution drop, colour mixing) and a
 consistency loss. They tie r3 on the clean held-out demos and hold pole steering better under corruptions no training
-augmentation produces (last section of `RESULTS.md`). **First choice for the lighting / colour demo flights.**
+augmentation produces (r4 section of `RESULTS.md`). Flew 3 / 7 goals on Dec 12 (r3: 7 / 8).
 
 | file | recipe | total | clean | unseen | poles | unseen poles |
 |---|---|---|---|---|---|---|
@@ -180,7 +195,12 @@ To flight-test the Dec 11 retrained models, swap the `--ckpt` (numbers: last sec
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__scratch_comb1_e7_s12.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__ft_comb3_e3_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
 
-Dec 12 afternoon r4 models (first choice for the lighting / colour flights):
+Dec 13 r5 models (+ the other team's demos; offline only, not flown yet):
+
+    python ai_outputs/fly_policy.py --ckpt models/r5__ftr4_othown2_e4_r2c_alldata_s20.pt --group 3 --camera 0 --smooth 0.7 --land-distance 3.0 --max-time 25 --record
+    python ai_outputs/fly_policy.py --ckpt models/r5__ftr4_othown2_e4_r2c_s17.pt --group 3 --camera 0 --smooth 0.7 --land-distance 3.0 --max-time 25 --record
+
+Dec 12 afternoon r4 models (flew 3 / 7 on Dec 12):
 
     python ai_outputs/fly_policy.py --ckpt models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/r4__ft_comb1_e9_rob2_cons_s13.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record

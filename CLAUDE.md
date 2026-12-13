@@ -202,6 +202,16 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   Hardware lessons: estimator won't settle if flow squal ~0 / zrange 0 on the ground (drone on tape, grass pressing
   the deck, just moved): reseat on turf, wait 5 s. pynput now works under Claude Code: any 'l' typed on the Mac lands the
   drone (don't type during flights). Spare batteries read only 3.74-3.77 V when "new": charge fully (>= 4.1 V).
+- **Zenbook round r5 (Dec 12-13 overnight, 64 runs, `training_results/r5/SUMMARY.md`, `models/RESULTS.md` last section)**:
+  another team's demos (`all_traj.zip`, extracted to `other_team_data/`: git-ignored, don't push; 60 trials, same format,
+  room and goal box, other pole layouts/colours; 26 and 33 bad estimates, excluded). `ai_outputs/inspect_demos.py` =
+  read-only per-trial check. `merge_demos.py --other DIR` (trials 7000+, `--other-repeat`, held out 5 15 24 40 50 57 ->
+  `train_data/heldout_other`), `score_robust.py` adds `other` and total4, `robust_queue.py --round F|G --out r5`.
+  Findings: their data gives a small gain on our held-out demos under corruptions (total 75.1 vs r4 74.8, unseen pole
+  agreement 68 vs 66); best = fine-tune the r4 model 4 epochs at lr 5e-5 on staff + other x1 + own x2. It lowers pole
+  agreement on their own held-out trials (63 -> 57), but that metric is noisy route choice. Offline only: r5 is
+  fine-tuned from r4, which flew worse than r3 on Dec 12, so r3 stays the pick; flight-test
+  `models/r5__ftr4_othown2_e4_r2c_alldata_s20.pt` (same command as r3) before trusting it. Not replayed on the misses.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

@@ -4,6 +4,12 @@
     python ai_outputs/merge_demos.py --out train_data/own_1 --staff none        # own demos only
     python ai_outputs/merge_demos.py --out train_data/comb_3_all --own-repeat 3 --holdout   # finals: no held-out
     python ai_outputs/merge_demos.py --out train_data/syn1 --synthetic synthetic_data/v1  # + synthetic demos
+    python ai_outputs/merge_demos.py --out train_data/oth_1 --other other_team_data         # + another team's demos
+
+Another team's demos (--other, Dec 12 2026: all_traj.zip -> other_team_data/, same room and goal box, other pole
+layouts / colours): trial N becomes 7000+N (copies 8000+N, ... with --other-repeat), cleaned like ours.
+--other-holdout trials (default OTHER_HOLDOUT) go to --other-heldout-out (train_data/heldout_other/) for scoring;
+--other-exclude (default 26 33: position estimate failed, static at the end / estimate froze) are skipped.
 
 train.py reads one --data folder and takes trial numbers from folder names, so:
   * staff trials keep their numbers 1..38 (from --staff, default il_dataset/), logs unchanged;
@@ -31,6 +37,8 @@ import os
 import shutil
 
 DEFAULT_HOLDOUT = [8, 19, 30, 41]
+OTHER_HOLDOUT = [5, 15, 24, 40, 50, 57]     # both sessions, centred and off-centre starts, several layouts
+OTHER_EXCLUDE = [26, 33]
 
 
 def image_ref(target, trial_dir):
@@ -91,6 +99,12 @@ def main():
     p.add_argument('--exclude', type=int, nargs='*', default=[], help='own trial numbers to skip entirely')
     p.add_argument('--synthetic', nargs='*', default=[],
                    help='synthetic_data/v<k> folders (make_synthetic.py) to add as they are (trial k*1000+n)')
+    p.add_argument('--other', default=None, help="another team's demo folder (e.g. other_team_data)")
+    p.add_argument('--other-repeat', type=int, default=1)
+    p.add_argument('--other-holdout', type=int, nargs='*', default=OTHER_HOLDOUT,
+                   help='give the flag alone to hold none out')
+    p.add_argument('--other-exclude', type=int, nargs='*', default=OTHER_EXCLUDE)
+    p.add_argument('--other-heldout-out', default=str(ROOT / 'train_data' / 'heldout_other'))
     args = p.parse_args()
 
     out = resolve(args.out)
@@ -135,6 +149,31 @@ def main():
         for r in range(1, args.own_repeat + 1):
             write_trial(d, out / f'trial_{100 * r + n}', log, meta)
         n_own += 1
+
+    n_oth, oth_held, oth_idle, oth_back = 0, [], 0, 0
+    if args.other:
+        oheld = resolve(args.other_heldout_out)
+        for n, d in trials_in(resolve(args.other)):
+            if n in args.other_exclude or not (d / 'data_log.json').exists() or not (d / 'metadata.json').exists():
+                continue
+            log, n_idle, n_back = clean_own(json.load(open(d / 'data_log.json')))
+            if not log:
+                continue
+            meta = json.load(open(d / 'metadata.json'))
+            oth_idle += n_idle
+            oth_back += n_back
+            if n in args.other_holdout:
+                dst = oheld / f'trial_{7000 + n}'
+                if dst.exists():
+                    shutil.rmtree(dst)
+                write_trial(d, dst, log, meta)
+                oth_held.append(7000 + n)
+                continue
+            for r in range(args.other_repeat):
+                write_trial(d, out / f'trial_{7000 + 1000 * r + n}', log, meta)
+            n_oth += 1
+        print(f"+ {n_oth} other-team trials x{args.other_repeat} from {args.other} (dropped {oth_idle} mid-flight "
+              f"idle + {oth_back} backward steps; excluded {args.other_exclude}); held out -> {oheld} {oth_held}")
 
     n_syn = 0
     for sdir in args.synthetic:

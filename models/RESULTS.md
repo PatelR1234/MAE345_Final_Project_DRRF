@@ -191,3 +191,48 @@ Copied to `models/`:
 | `r4__ft_comb1_e9_rob2_cons_s19.pt` | 74.65 | 75.85 | 75.29 | 72.8 | 70.2 | 66.0 | 78.8 |
 | `r4__ft_comb1_e9_rob2_kdr3_s18.pt` (by hand: best poles) | 74.37 | 75.7 | 74.83 | 72.57 | 70.6 | 66.7 | 78.4 |
 | `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`, `_s21.pt` | + the 4 held-out demos (77.4 / 77.3: not fair) | | | | | | |
+
+## Round r5 (Zenbook, Dec 12 21:39 - Dec 13 08:00 2026, 64 runs): the other team's demos (`all_traj.zip`)
+
+Data: 60 trials from another team (`other_team_data/`, git-ignored, not pushed), same course format (crop 110, ~16.8 Hz,
+0.2 m/s keys: forward / left / right / diagonals only), two sessions (trials 1-30 Dec 10, 31-60 Dec 12), same room and
+goal box as ours, many pole layouts and colours (pink, yellow, purple, red, orange, light blue). Checked with
+`ai_outputs/inspect_demos.py` (report in `eval_videos/other_team/`): no missing images, no duplicates of our or the
+staff demos, commanded vy matches measured vy (r 0.93-0.99), camera not mirrored. Excluded: 26 (position estimate went
+negative), 33 (estimate froze). Held out for scoring: 5 15 24 40 50 57 (`train_data/heldout_other`) -> `other`,
+total4 = (clean + robust + unseen + other) / 4.
+
+| recipe (v2 aug + consistency, ls 0.2) | runs | total4 | total | other | other poles | poles | robust poles | unseen poles | steer_final |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline `mnv3_all.pt` | | 50.9 | 48.3 | 58.8 | 64.8 | 70.0 | 70.1 | 65.9 | 31.2 |
+| r3 best (`r3__ft_comb1_e9_rob_ls2_s2`, no other-team data) | 1 | 75.7 | 74.2 | 80.3 | 66.1 | 70.8 | 65.9 | 62.1 | 77.7 |
+| r4 best (`r4__ft_comb1_e9_rob2_cons`, no other-team data) | 3 | 76.0 | 74.8 | 79.6 | 62.9 | 70.3 | 67.0 | 66.3 | 78.6 |
+| from r4 s13, + other x1 + own x2, 4 ep, lr 5e-5 (`ftr4_othown2_e4_r2c`) | 25 | 75.5 | **75.1** | 76.9 | 57.0 | 70.7 | 68.7 | 68.1 | 77.6 |
+| same, 6 ep | 13 | 75.4 | 75.0 | 76.5 | 56.5 | 69.8 | 68.3 | 68.2 | 78.0 |
+| from mnv3_all, staff + other x1 + own x2, 9 ep (`ft_oth1own2_e9_r2c`) | 8 | 75.4 | 75.1 | 76.1 | 54.8 | 68.2 | 66.9 | 66.8 | 79.4 |
+| from r4 s13, + other x1 + own x1, 4-6 ep (3 variants) | 9 | 74.8-75.1 | 75.0-75.4 | 73.8-74.3 | 55-56 | 70.8-71.3 | 68.8-69.1 | 68.2-68.5 | 77.2-77.6 |
+| from mnv3_all, + other x1 + own x1, 6-9 ep | 4 | 73.0-74.1 | 73.3-74.6 | 72.0-72.8 | 53-54 | 68.5-69.2 | 67.7-68.4 | 67.0-67.4 | 74.2-77.4 |
+
+- On our own course and under corruptions the other team's data helps a little: total 75.1 vs 74.8, and pole agreement
+  under corruptions 68.7 / 68.1 vs 67.0 / 66.3 (more pole colours and layouts). Starting from the r4 model (lower LR,
+  4 epochs) keeps pole steering best; own demos x2 keeps the aim at the box.
+- On the other team's held-out trials, training on their data LOWERS the score (other poles 63-66 -> 55-57). The
+  per-trial breakdown is very noisy (trial 15: 76 -> 36, trial 40: 47 -> 27, trials 24 and 57 improve): pole
+  side-agreement there mostly measures which way around an ambiguous layout their pilot went, so treat `other` as weak
+  evidence. The box-aiming part of it (other steer_final ~85) is fine for every fine-tune.
+- Still the same plateau (total ~75): differences between recipes are about seed noise. Fly to decide: these are
+  fine-tuned from r4, and on Dec 12 r4 flew worse than r3 (3 / 7 goals vs 7 / 8) despite similar offline scores.
+
+Copied to `models/`:
+
+| file | total4 | total | clean | robust | unseen | poles | unseen poles | steer_final |
+|---|---|---|---|---|---|---|---|---|
+| `r5__ftr4_othown2_e4_r2c_s17.pt` | 76.49 | 75.75 | 76.15 | 76.71 | 74.39 | 71.2 | 68.4 | 78.8 |
+| `r5__ftr4_othown2_e4_r2c_s26.pt` | 76.06 | 75.47 | 75.8 | 76.22 | 74.38 | 71.4 | 67.7 | 78.1 |
+| `r5__ftr4_othown2_e4_r2c_s20.pt` | 76.0 | 75.81 | 76.95 | 76.27 | 74.2 | 72.1 | 69.1 | 79.5 |
+| `r5__ft_oth1own2_e9_r2c_s1.pt` | 75.77 | 75.73 | 76.45 | 76.73 | 74.01 | 67.8 | 66.6 | 80.8 |
+| `r5__ft_oth1own2_e9_r2c_s14.pt`, `_s11.pt` | 75.4 | 75.0 | 75.9 | 75.6 | 73.4 | 68.1 | 66.0 | 79.8 |
+| `r5__ftr4_othown2_e4_r2c_alldata_s20.pt`, `_s21.pt` | + the held-out own and other-team demos (79.3 / 79.5: not fair) | | | | | | | |
+| `r5__ft_oth1own2_e9_r2c_alldata_s20.pt`, `_s21.pt` | same (83.3 / 83.1: not fair) | | | | | | | |
+
+Raw: `training_results/r5/` (SUMMARY.md, scores.csv, refs.csv, queue.log).

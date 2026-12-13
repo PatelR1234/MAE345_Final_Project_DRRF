@@ -1,0 +1,136 @@
+[2026-12-13 01:35:25 round G] === start, deadline 08:05, recipes ['ftr4_oth1_e4_r2c', 'ftr4_othown2_e4_r2c', 'ftr4_othown2_e6_r2c', 'ftr4_oth1_e6_r2c', 'ftr4_oth1_e4_lr1e4_r2c'] ===
+[2026-12-13 01:35:25 round G] train ftr4_othown2_e4_r2c_s0: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 01:41:40 round G]    ftr4_othown2_e4_r2c_s0 trained in 6.3 min
+[2026-12-13 01:41:40 round G] train ftr4_othown2_e6_r2c_s0: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 01:51:23 round G]    ftr4_othown2_e6_r2c_s0 trained in 9.7 min
+[2026-12-13 01:51:23 round G]    ftr4_othown2_e4_r2c_s0: clean 74.85 (poles 70.5, steer_final 77.1)  robust 76.06 (poles 68.5)  combined 75.45  unseen 73.51 (poles 68.08)  total 74.81  other 77.6 (poles 57.7, steer_final 85.6)  total4 75.5
+[2026-12-13 01:51:23 round G] train ftr4_oth1_e6_r2c_s0: oth_1, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 01:59:34 round G]    ftr4_oth1_e6_r2c_s0 trained in 8.2 min
+[2026-12-13 01:59:34 round G]    ftr4_othown2_e6_r2c_s0: clean 74.8 (poles 69.6, steer_final 77.1)  robust 75.82 (poles 68.21)  combined 75.31  unseen 73.33 (poles 68.12)  total 74.65  other 76.9 (poles 57.1, steer_final 84.8)  total4 75.21
+[2026-12-13 01:59:34 round G] train ftr4_oth1_e4_lr1e4_r2c_s0: oth_1, 4 epochs, --init r4_best --lr 1e-4 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:05:36 round G]    ftr4_oth1_e4_lr1e4_r2c_s0 trained in 6.0 min
+[2026-12-13 02:05:36 round G]    ftr4_oth1_e6_r2c_s0: clean 74.45 (poles 70.9, steer_final 76.4)  robust 76.86 (poles 68.43)  combined 75.66  unseen 74.43 (poles 67.83)  total 75.25  other 74.65 (poles 55.2, steer_final 82.1)  total4 75.1
+[2026-12-13 02:05:36 round G] train ftr4_othown2_e4_r2c_s1: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:13:17 round G]    ftr4_othown2_e4_r2c_s1 trained in 7.7 min
+[2026-12-13 02:13:17 round G]    ftr4_oth1_e4_lr1e4_r2c_s0: clean 74.55 (poles 70.5, steer_final 76.7)  robust 77.1 (poles 68.41)  combined 75.82  unseen 74.35 (poles 67.53)  total 75.33  other 73.95 (poles 54.7, steer_final 81.0)  total4 74.99
+[2026-12-13 02:13:17 round G] train ftr4_othown2_e6_r2c_s1: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:24:09 round G]    ftr4_othown2_e6_r2c_s1 trained in 10.9 min
+[2026-12-13 02:24:09 round G]    ftr4_othown2_e4_r2c_s1: clean 76.3 (poles 71.5, steer_final 78.8)  robust 76.19 (poles 68.59)  combined 76.25  unseen 74.23 (poles 68.43)  total 75.57  other 76.5 (poles 56.4, steer_final 84.5)  total4 75.81
+[2026-12-13 02:24:09 round G] train ftr4_oth1_e6_r2c_s1: oth_1, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:33:20 round G]    ftr4_oth1_e6_r2c_s1 trained in 9.2 min
+[2026-12-13 02:33:20 round G]    ftr4_othown2_e6_r2c_s1: clean 75.75 (poles 70.5, steer_final 78.4)  robust 76.26 (poles 68.56)  combined 76.0  unseen 73.94 (poles 68.48)  total 75.32  other 75.65 (poles 56.4, steer_final 82.9)  total4 75.4
+[2026-12-13 02:33:20 round G] train ftr4_oth1_e4_lr1e4_r2c_s1: oth_1, 4 epochs, --init r4_best --lr 1e-4 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:39:42 round G]    ftr4_oth1_e4_lr1e4_r2c_s1 trained in 6.4 min
+[2026-12-13 02:39:42 round G]    ftr4_oth1_e6_r2c_s1: clean 76.05 (poles 71.8, steer_final 78.8)  robust 76.58 (poles 69.49)  combined 76.31  unseen 74.04 (poles 69.02)  total 75.56  other 73.95 (poles 55.6, steer_final 80.7)  total4 75.16
+[2026-12-13 02:42:43 round G]    ftr4_oth1_e4_lr1e4_r2c_s1: clean 75.4 (poles 71.2, steer_final 77.7)  robust 76.67 (poles 69.7)  combined 76.03  unseen 74.23 (poles 69.57)  total 75.43  other 73.6 (poles 55.3, steer_final 80.2)  total4 74.97
+[2026-12-13 02:42:45 round G] phase 2: ftr4_othown2_e4_r2c (and ftr4_othown2_e6_r2c)
+[2026-12-13 02:42:45 round G] train ftr4_othown2_e4_r2c_s10: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:49:55 round G]    ftr4_othown2_e4_r2c_s10 trained in 7.2 min
+[2026-12-13 02:49:55 round G] train ftr4_othown2_e4_r2c_s11: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 02:57:41 round G]    ftr4_othown2_e4_r2c_s11 trained in 7.8 min
+[2026-12-13 02:57:41 round G]    ftr4_othown2_e4_r2c_s10: clean 74.25 (poles 71.1, steer_final 75.7)  robust 76.05 (poles 69.27)  combined 75.15  unseen 73.65 (poles 68.47)  total 74.65  other 76.4 (poles 56.4, steer_final 84.5)  total4 75.09
+[2026-12-13 02:57:41 round G] train ftr4_othown2_e6_r2c_s12: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:08:32 round G]    ftr4_othown2_e6_r2c_s12 trained in 10.9 min
+[2026-12-13 03:08:32 round G]    ftr4_othown2_e4_r2c_s11: clean 75.35 (poles 70.3, steer_final 77.7)  robust 76.31 (poles 68.96)  combined 75.83  unseen 73.56 (poles 67.55)  total 75.07  other 78.15 (poles 57.6, steer_final 86.7)  total4 75.84
+[2026-12-13 03:08:32 round G] train ftr4_othown2_e4_r2c_s13: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:16:17 round G]    ftr4_othown2_e4_r2c_s13 trained in 7.8 min
+[2026-12-13 03:16:17 round G]    ftr4_othown2_e6_r2c_s12: clean 75.25 (poles 70.0, steer_final 77.7)  robust 75.68 (poles 68.16)  combined 75.47  unseen 73.4 (poles 67.87)  total 74.78  other 76.35 (poles 56.4, steer_final 84.2)  total4 75.17
+[2026-12-13 03:16:17 round G] train ftr4_othown2_e4_r2c_s14: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:23:58 round G]    ftr4_othown2_e4_r2c_s14 trained in 7.7 min
+[2026-12-13 03:23:58 round G]    ftr4_othown2_e4_r2c_s13: clean 75.35 (poles 70.6, steer_final 77.7)  robust 75.98 (poles 68.63)  combined 75.66  unseen 73.98 (poles 67.62)  total 75.1  other 76.15 (poles 54.7, steer_final 84.8)  total4 75.37
+[2026-12-13 03:23:58 round G] train ftr4_othown2_e6_r2c_s15: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:34:51 round G]    ftr4_othown2_e6_r2c_s15 trained in 10.9 min
+[2026-12-13 03:34:51 round G]    ftr4_othown2_e4_r2c_s14: clean 74.95 (poles 70.6, steer_final 77.4)  robust 75.84 (poles 68.2)  combined 75.4  unseen 73.56 (poles 67.5)  total 74.78  other 76.75 (poles 56.3, steer_final 85.1)  total4 75.28
+[2026-12-13 03:34:51 round G] train ftr4_othown2_e4_r2c_s16: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:42:46 round G]    ftr4_othown2_e4_r2c_s16 trained in 7.9 min
+[2026-12-13 03:42:46 round G]    ftr4_othown2_e6_r2c_s15: clean 74.85 (poles 69.6, steer_final 77.1)  robust 75.5 (poles 68.2)  combined 75.17  unseen 73.39 (poles 68.15)  total 74.58  other 76.3 (poles 56.9, steer_final 83.7)  total4 75.01
+[2026-12-13 03:42:46 round G] train ftr4_othown2_e4_r2c_s17: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 03:50:36 round G]    ftr4_othown2_e4_r2c_s17 trained in 7.8 min
+[2026-12-13 03:50:36 round G]    ftr4_othown2_e4_r2c_s16: clean 74.3 (poles 70.3, steer_final 76.0)  robust 75.71 (poles 68.77)  combined 75.0  unseen 73.47 (poles 68.13)  total 74.49  other 76.75 (poles 57.8, steer_final 84.2)  total4 75.06
+[2026-12-13 03:50:36 round G] train ftr4_othown2_e6_r2c_s18: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:01:10 round G]    ftr4_othown2_e6_r2c_s18 trained in 10.6 min
+[2026-12-13 04:01:10 round G]    ftr4_othown2_e4_r2c_s17: clean 76.15 (poles 71.2, steer_final 78.8)  robust 76.71 (poles 68.94)  combined 76.43  unseen 74.39 (poles 68.38)  total 75.75  other 78.7 (poles 59.0, steer_final 87.0)  total4 76.49
+[2026-12-13 04:01:10 round G] train ftr4_othown2_e4_r2c_s19: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:08:54 round G]    ftr4_othown2_e4_r2c_s19 trained in 7.7 min
+[2026-12-13 04:08:54 round G]    ftr4_othown2_e6_r2c_s18: clean 75.7 (poles 70.0, steer_final 78.4)  robust 76.66 (poles 68.64)  combined 76.18  unseen 74.13 (poles 68.27)  total 75.5  other 76.8 (poles 56.0, steer_final 85.1)  total4 75.82
+[2026-12-13 04:08:54 round G] train ftr4_othown2_e4_r2c_s20: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:16:44 round G]    ftr4_othown2_e4_r2c_s20 trained in 7.8 min
+[2026-12-13 04:16:44 round G]    ftr4_othown2_e4_r2c_s19: clean 74.95 (poles 71.8, steer_final 76.4)  robust 76.01 (poles 69.29)  combined 75.48  unseen 73.44 (poles 68.85)  total 74.8  other 77.35 (poles 57.7, steer_final 85.1)  total4 75.44
+[2026-12-13 04:16:44 round G] train ftr4_othown2_e6_r2c_s21: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:27:18 round G]    ftr4_othown2_e6_r2c_s21 trained in 10.6 min
+[2026-12-13 04:27:18 round G]    ftr4_othown2_e4_r2c_s20: clean 76.95 (poles 72.1, steer_final 79.5)  robust 76.27 (poles 69.93)  combined 76.61  unseen 74.2 (poles 69.08)  total 75.81  other 76.6 (poles 57.5, steer_final 84.0)  total4 76.0
+[2026-12-13 04:27:18 round G] train ftr4_othown2_e4_r2c_s22: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:34:34 round G]    ftr4_othown2_e4_r2c_s22 trained in 7.3 min
+[2026-12-13 04:34:34 round G]    ftr4_othown2_e6_r2c_s21: clean 76.5 (poles 70.2, steer_final 79.5)  robust 76.15 (poles 68.41)  combined 76.33  unseen 73.76 (poles 68.0)  total 75.47  other 77.25 (poles 56.3, steer_final 85.9)  total4 75.92
+[2026-12-13 04:34:34 round G] train ftr4_othown2_e4_r2c_s23: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:42:23 round G]    ftr4_othown2_e4_r2c_s23 trained in 7.8 min
+[2026-12-13 04:42:23 round G]    ftr4_othown2_e4_r2c_s22: clean 75.35 (poles 70.9, steer_final 77.7)  robust 76.19 (poles 68.36)  combined 75.77  unseen 74.03 (poles 67.63)  total 75.19  other 76.15 (poles 55.9, steer_final 84.2)  total4 75.43
+[2026-12-13 04:42:23 round G] train ftr4_othown2_e6_r2c_s24: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 04:53:42 round G]    ftr4_othown2_e6_r2c_s24 trained in 11.3 min
+[2026-12-13 04:53:43 round G]    ftr4_othown2_e4_r2c_s23: clean 75.6 (poles 69.4, steer_final 78.8)  robust 76.25 (poles 67.56)  combined 75.92  unseen 74.39 (poles 67.23)  total 75.41  other 76.9 (poles 56.3, steer_final 85.3)  total4 75.78
+[2026-12-13 04:53:43 round G] train ftr4_othown2_e4_r2c_s25: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:01:30 round G]    ftr4_othown2_e4_r2c_s25 trained in 7.8 min
+[2026-12-13 05:01:30 round G]    ftr4_othown2_e6_r2c_s24: clean 75.45 (poles 69.7, steer_final 78.1)  robust 76.11 (poles 68.49)  combined 75.78  unseen 74.31 (poles 68.97)  total 75.29  other 76.75 (poles 56.3, steer_final 85.1)  total4 75.66
+[2026-12-13 05:01:30 round G] train ftr4_othown2_e4_r2c_s26: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:09:20 round G]    ftr4_othown2_e4_r2c_s26 trained in 7.8 min
+[2026-12-13 05:09:20 round G]    ftr4_othown2_e4_r2c_s25: clean 74.95 (poles 70.2, steer_final 77.4)  robust 75.86 (poles 68.53)  combined 75.41  unseen 73.36 (poles 68.13)  total 74.72  other 76.75 (poles 56.6, steer_final 84.8)  total4 75.23
+[2026-12-13 05:09:20 round G] train ftr4_othown2_e6_r2c_s27: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:20:39 round G]    ftr4_othown2_e6_r2c_s27 trained in 11.3 min
+[2026-12-13 05:20:39 round G]    ftr4_othown2_e4_r2c_s26: clean 75.8 (poles 71.4, steer_final 78.1)  robust 76.22 (poles 68.56)  combined 76.01  unseen 74.38 (poles 67.73)  total 75.47  other 77.85 (poles 56.8, steer_final 86.7)  total4 76.06
+[2026-12-13 05:20:39 round G] train ftr4_othown2_e4_r2c_s28: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:28:25 round G]    ftr4_othown2_e4_r2c_s28 trained in 7.8 min
+[2026-12-13 05:28:25 round G]    ftr4_othown2_e6_r2c_s27: clean 75.7 (poles 69.9, steer_final 78.8)  robust 75.9 (poles 68.3)  combined 75.8  unseen 73.97 (poles 67.88)  total 75.19  other 76.8 (poles 55.6, steer_final 85.3)  total4 75.59
+[2026-12-13 05:28:25 round G] train ftr4_othown2_e4_r2c_s29: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:36:08 round G]    ftr4_othown2_e4_r2c_s29 trained in 7.7 min
+[2026-12-13 05:36:08 round G]    ftr4_othown2_e4_r2c_s28: clean 75.85 (poles 71.1, steer_final 78.1)  robust 76.4 (poles 68.99)  combined 76.12  unseen 74.15 (poles 67.93)  total 75.47  other 76.85 (poles 57.2, steer_final 84.8)  total4 75.81
+[2026-12-13 05:36:08 round G] train ftr4_othown2_e6_r2c_s30: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:46:48 round G]    ftr4_othown2_e6_r2c_s30 trained in 10.7 min
+[2026-12-13 05:46:48 round G]    ftr4_othown2_e4_r2c_s29: clean 76.15 (poles 69.1, steer_final 79.8)  robust 76.04 (poles 67.63)  combined 76.09  unseen 73.37 (poles 67.15)  total 75.19  other 77.1 (poles 57.5, steer_final 85.1)  total4 75.66
+[2026-12-13 05:46:48 round G] train ftr4_othown2_e4_r2c_s31: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 05:54:33 round G]    ftr4_othown2_e4_r2c_s31 trained in 7.7 min
+[2026-12-13 05:54:33 round G]    ftr4_othown2_e6_r2c_s30: clean 75.05 (poles 69.7, steer_final 77.4)  robust 76.08 (poles 68.37)  combined 75.56  unseen 73.5 (poles 68.27)  total 74.88  other 75.4 (poles 56.5, steer_final 82.6)  total4 75.01
+[2026-12-13 05:54:33 round G] train ftr4_othown2_e4_r2c_s32: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:02:17 round G]    ftr4_othown2_e4_r2c_s32 trained in 7.7 min
+[2026-12-13 06:02:17 round G]    ftr4_othown2_e4_r2c_s31: clean 74.4 (poles 69.3, steer_final 76.7)  robust 75.55 (poles 68.36)  combined 74.97  unseen 73.08 (poles 67.72)  total 74.34  other 76.15 (poles 57.3, steer_final 83.4)  total4 74.79
+[2026-12-13 06:02:17 round G] train ftr4_othown2_e6_r2c_s33: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:13:33 round G]    ftr4_othown2_e6_r2c_s33 trained in 11.3 min
+[2026-12-13 06:13:33 round G]    ftr4_othown2_e4_r2c_s32: clean 74.25 (poles 69.3, steer_final 76.4)  robust 75.54 (poles 68.19)  combined 74.9  unseen 73.08 (poles 66.95)  total 74.29  other 76.6 (poles 57.1, steer_final 84.5)  total4 74.87
+[2026-12-13 06:13:33 round G] train ftr4_othown2_e4_r2c_s34: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:21:18 round G]    ftr4_othown2_e4_r2c_s34 trained in 7.8 min
+[2026-12-13 06:21:18 round G]    ftr4_othown2_e6_r2c_s33: clean 75.2 (poles 70.3, steer_final 77.4)  robust 75.51 (poles 68.31)  combined 75.36  unseen 73.68 (poles 68.07)  total 74.8  other 76.75 (poles 56.7, steer_final 84.8)  total4 75.28
+[2026-12-13 06:21:18 round G] train ftr4_othown2_e4_r2c_s35: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:29:06 round G]    ftr4_othown2_e4_r2c_s35 trained in 7.8 min
+[2026-12-13 06:29:06 round G]    ftr4_othown2_e4_r2c_s34: clean 75.75 (poles 70.9, steer_final 78.4)  robust 76.15 (poles 68.27)  combined 75.95  unseen 74.29 (poles 67.87)  total 75.4  other 76.95 (poles 58.5, steer_final 84.2)  total4 75.78
+[2026-12-13 06:29:06 round G] train ftr4_othown2_e6_r2c_s36: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:39:57 round G]    ftr4_othown2_e6_r2c_s36 trained in 10.9 min
+[2026-12-13 06:39:57 round G]    ftr4_othown2_e4_r2c_s35: clean 75.3 (poles 69.7, steer_final 78.1)  robust 75.78 (poles 67.6)  combined 75.54  unseen 73.57 (poles 67.82)  total 74.88  other 77.2 (poles 57.1, steer_final 85.3)  total4 75.46
+[2026-12-13 06:39:57 round G] train ftr4_othown2_e4_r2c_s37: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:47:45 round G]    ftr4_othown2_e4_r2c_s37 trained in 7.8 min
+[2026-12-13 06:47:45 round G]    ftr4_othown2_e6_r2c_s36: clean 75.2 (poles 69.3, steer_final 77.7)  robust 75.78 (poles 67.9)  combined 75.49  unseen 73.64 (poles 68.18)  total 74.87  other 76.75 (poles 57.9, steer_final 84.0)  total4 75.34
+[2026-12-13 06:47:45 round G] train ftr4_othown2_e4_r2c_s38: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 06:55:33 round G]    ftr4_othown2_e4_r2c_s38 trained in 7.8 min
+[2026-12-13 06:55:33 round G]    ftr4_othown2_e4_r2c_s37: clean 75.3 (poles 70.6, steer_final 77.7)  robust 75.64 (poles 68.19)  combined 75.47  unseen 74.55 (poles 68.55)  total 75.16  other 76.4 (poles 56.3, steer_final 84.5)  total4 75.47
+[2026-12-13 06:55:33 round G] train ftr4_othown2_e6_r2c_s39: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:06:08 round G]    ftr4_othown2_e6_r2c_s39 trained in 10.6 min
+[2026-12-13 07:06:08 round G]    ftr4_othown2_e4_r2c_s38: clean 75.3 (poles 72.0, steer_final 77.1)  robust 76.28 (poles 69.66)  combined 75.79  unseen 73.95 (poles 68.9)  total 75.18  other 76.95 (poles 56.8, steer_final 85.1)  total4 75.62
+[2026-12-13 07:06:08 round G] train ftr4_othown2_e4_r2c_s40: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:13:57 round G]    ftr4_othown2_e4_r2c_s40 trained in 7.8 min
+[2026-12-13 07:13:57 round G]    ftr4_othown2_e6_r2c_s39: clean 75.45 (poles 69.0, steer_final 78.4)  robust 76.05 (poles 67.3)  combined 75.75  unseen 73.9 (poles 67.57)  total 75.13  other 77.4 (poles 56.9, steer_final 85.9)  total4 75.7
+[2026-12-13 07:13:57 round G] train ftr4_othown2_e4_r2c_s41: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:21:43 round G]    ftr4_othown2_e4_r2c_s41 trained in 7.8 min
+[2026-12-13 07:21:43 round G]    ftr4_othown2_e4_r2c_s40: clean 75.95 (poles 71.2, steer_final 78.4)  robust 76.13 (poles 68.51)  combined 76.04  unseen 73.92 (poles 68.15)  total 75.33  other 77.9 (poles 57.3, steer_final 86.4)  total4 75.97
+[2026-12-13 07:21:43 round G] train ftr4_othown2_e6_r2c_s42: oth_own2, 6 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:32:22 round G]    ftr4_othown2_e6_r2c_s42 trained in 10.6 min
+[2026-12-13 07:32:22 round G]    ftr4_othown2_e4_r2c_s41: clean 75.15 (poles 72.0, steer_final 76.7)  robust 76.47 (poles 70.4)  combined 75.81  unseen 73.73 (poles 69.23)  total 75.12  other 76.1 (poles 56.4, steer_final 84.0)  total4 75.36
+[2026-12-13 07:32:22 round G] train ftr4_othown2_e4_r2c_s43: oth_own2, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:40:06 round G]    ftr4_othown2_e4_r2c_s43 trained in 7.7 min
+[2026-12-13 07:40:06 round G]    ftr4_othown2_e6_r2c_s42: clean 74.95 (poles 69.7, steer_final 77.4)  robust 76.12 (poles 68.47)  combined 75.53  unseen 73.72 (poles 68.18)  total 74.93  other 76.05 (poles 56.0, steer_final 84.0)  total4 75.21
+[2026-12-13 07:40:06 round G] data: train_data/oth_own2_all
+[2026-12-13 07:40:14 round G] train ftr4_othown2_e4_r2c_alldata_s20: oth_own2_all, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:48:34 round G]    ftr4_othown2_e4_r2c_alldata_s20 trained in 8.3 min
+[2026-12-13 07:48:34 round G]    ftr4_othown2_e4_r2c_s43: clean 75.0 (poles 71.4, steer_final 76.7)  robust 76.24 (poles 69.2)  combined 75.62  unseen 74.22 (poles 68.52)  total 75.15  other 76.35 (poles 57.7, steer_final 83.7)  total4 75.45
+[2026-12-13 07:48:34 round G] train ftr4_othown2_e4_r2c_alldata_s21: oth_own2_all, 4 epochs, --init r4_best --lr 5e-5 --aug robust2 --label-smoothing 0.2 --consistency 1
+[2026-12-13 07:56:51 round G]    ftr4_othown2_e4_r2c_alldata_s21 trained in 8.3 min
+[2026-12-13 07:56:51 round G]    ftr4_othown2_e4_r2c_alldata_s20: clean 80.2 (poles 76.0, steer_final 83.2)  robust 80.11 (poles 73.87)  combined 80.16  unseen 76.69 (poles 72.77)  total 79.0  other 80.35 (poles 62.3, steer_final 88.3)  total4 79.34
+[2026-12-13 07:59:54 round G]    ftr4_othown2_e4_r2c_alldata_s21: clean 81.1 (poles 76.9, steer_final 84.2)  robust 80.01 (poles 74.16)  combined 80.56  unseen 76.62 (poles 73.17)  total 79.24  other 80.35 (poles 62.1, steer_final 88.3)  total4 79.52
+[2026-12-13 07:59:54 round G] === round G done. models/: ['r5__ftr4_othown2_e4_r2c_s17.pt', 'r5__ftr4_othown2_e4_r2c_s26.pt', 'r5__ftr4_othown2_e4_r2c_s20.pt', 'r5__ftr4_othown2_e4_r2c_alldata_s20.pt', 'r5__ftr4_othown2_e4_r2c_alldata_s21.pt'] ===

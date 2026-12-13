@@ -40,9 +40,13 @@ MERGE = {
     'comb_2': ['--own-repeat', '2'],
     'syn1': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1'],
     'syn2': ['--own-repeat', '1', '--synthetic', 'synthetic_data/v1', 'synthetic_data/v2'],
+    'oth_1': ['--own-repeat', '1', '--other', 'other_team_data'],
+    'oth_own2': ['--own-repeat', '2', '--other', 'other_team_data'],
 }
 FT = ['--init', str(BASELINE), '--lr', '1e-4']
 TEACHER_R3 = ROOT / 'models' / 'r3__ft_comb1_e9_rob_ls2_s2.pt'
+R4_BEST = ROOT / 'models' / 'r4__ft_comb1_e9_rob2_cons_s13.pt'
+R2C = ['--aug', 'robust2', '--label-smoothing', '0.2', '--consistency', '1']
 SCRATCH = ['--lr', '3e-4']
 ROUNDS = {
     # A: does robust aug / synthetic data cost clean accuracy, and how much robustness does it buy?
@@ -96,6 +100,26 @@ ROUNDS = {
         'ft_comb2_e9_rob2_kd03': ('comb_2', 9, FT + ['--aug', 'robust2', '--label-smoothing', '0.2',
                                                      '--distill', str(BASELINE), '--distill-weight', '0.3']),
     },
+    # F (r5, Dec 12 night): + another team's 52 demos (same room and goal box, new pole layouts / colours;
+    # merge_demos.py --other). r4's best recipe (robust2 + consistency) on the bigger data; control = the r4
+    # models rescored (refs.csv). Ranked by total4 = (clean + robust + unseen + other) / 4.
+    'F': {
+        'ft_oth1_e9_r2c': ('oth_1', 9, FT + R2C),
+        'ft_oth1own2_e9_r2c': ('oth_own2', 9, FT + R2C),
+        'ft_oth1_e6_r2c': ('oth_1', 6, FT + R2C),
+        'ftr4_oth1_e4_r2c': ('oth_1', 4, ['--init', str(R4_BEST), '--lr', '5e-5'] + R2C),
+    },
+    # G (r5 folder, Dec 13 night): F found two leaders. Own x2 from mnv3_all = best total4 / steer_final;
+    # continuing r4's best on the bigger data (ftr4) = best pole agreement ever (~71.5 clean, ~68.5 unseen).
+    # Combine them (ftr4 on own x2) and tune ftr4's length / LR. ftr4_oth1_e4_r2c is carried over (its seeds
+    # are done) so it can still win phase 2 and get the all-data finals.
+    'G': {
+        'ftr4_oth1_e4_r2c': ('oth_1', 4, ['--init', str(R4_BEST), '--lr', '5e-5'] + R2C),
+        'ftr4_othown2_e4_r2c': ('oth_own2', 4, ['--init', str(R4_BEST), '--lr', '5e-5'] + R2C),
+        'ftr4_othown2_e6_r2c': ('oth_own2', 6, ['--init', str(R4_BEST), '--lr', '5e-5'] + R2C),
+        'ftr4_oth1_e6_r2c': ('oth_1', 6, ['--init', str(R4_BEST), '--lr', '5e-5'] + R2C),
+        'ftr4_oth1_e4_lr1e4_r2c': ('oth_1', 4, ['--init', str(R4_BEST), '--lr', '1e-4'] + R2C),
+    },
 }
 
 
@@ -143,7 +167,9 @@ class Q:
         else:
             self.log(f"   {run}: clean {r['score']} (poles {r['side_poles']}, steer_final {r['steer_final']})  "
                      f"robust {r['robust']} (poles {r['robust_poles']})  combined {r['combined']}"
-                     + (f"  unseen {r['unseen']} (poles {r['unseen_poles']})  total {r['total']}" if r.get('total') else ''))
+                     + (f"  unseen {r['unseen']} (poles {r['unseen_poles']})  total {r['total']}" if r.get('total') else '')
+                + (f"  other {r['other']} (poles {r['other_poles']}, steer_final {r['other_steer']})  total4 {r['total4']}"
+                   if r.get('total4') else ''))
 
     def score(self, ckpt, run, wait=False):
         if run in self.scores():
@@ -175,7 +201,7 @@ class Q:
             self.log(f"skip {run}: ~{est:.0f} min would pass the deadline")
             return
         self.log(f"train {run}: {data}, {epochs} epochs, "
-                 f"{' '.join(extra).replace(str(BASELINE), 'mnv3_all').replace(str(TEACHER_R3), 'r3_best')}")
+                 f"{' '.join(extra).replace(str(BASELINE), 'mnv3_all').replace(str(TEACHER_R3), 'r3_best').replace(str(R4_BEST), 'r4_best')}")
         t = time.time()
         cmd = [PY, 'ai_outputs/train.py', '--data', f'train_data/{data}', '--arch', 'mobilenet_v3_small',
                '--mode', 'classify', '--train-all', '--epochs', epochs, '--seed', seed, '--name', f'{PREFIX}__{run}',
@@ -203,6 +229,8 @@ class Q:
             mu = lambda k: (sum(float(x[k]) for x in rs if x.get(k)) / max(1, sum(1 for x in rs if x.get(k))))
             rows.append(dict(recipe=rec, n=len(rs), combined=m('combined'), score=m('score'), robust=m('robust'),
                              unseen=mu('unseen'), unseen_poles=mu('unseen_poles'), total=mu('total'),
+                             other=mu('other'), other_poles=mu('other_poles'), other_steer=mu('other_steer'),
+                             total4=mu('total4'),
                              poles=m('side_poles'), robust_poles=m('robust_poles'), steer_final=m('steer_final'),
                              robust_steer=m('robust_steer'),
                              eligible=m('side_poles') >= pole_min and m('robust_poles') >= self.rpole_min))
@@ -218,7 +246,10 @@ class Q:
         L = [f"# Robustness rounds ({PREFIX}): Zenbook, Dec 12 2026", "",
              *([f"Ranked by total = (clean + robust + unseen) / 3; unseen = mean score under 6 corruptions no training "
                 "augmentation produces (jpeg, pixelate, flare, stripes, tint, fog; `ai_outputs/unseen_corrupt.py`). "
-                "r3 reference runs were rescored on them (`refs.csv`).", ""] if RANK == 'total' else []),
+                "r3 reference runs were rescored on them (`refs.csv`).", ""] if RANK in ('total', 'total4') else []),
+             *([f"total4 = (clean + robust + unseen + other) / 4; other = score on 6 held-out demos of another team "
+                "(train_data/heldout_other: trials 5 15 24 40 50 57; same room and goal box, other pole layouts and "
+                "colours). Earlier models rescored in `refs.csv`.", ""] if RANK == 'total4' else []),
              f"Updated {time.strftime('%Y-%m-%d %H:%M')}. Held-out own demos 8 19 30 41, flight path (mask, smooth 0.7). "
              "clean = score on the held-out demos as recorded; robust = mean score under 7 fixed corruptions "
              f"({', '.join(NAMES)}; `ai_outputs/robust_aug.py`); combined = (clean + robust) / 2. Eligible = mean clean "
@@ -231,15 +262,19 @@ class Q:
                   + "; "
                   + ', '.join(f"{n} {base[n]}" for n in NAMES), ""]
         L += ["## Recipes (mean over seeds)", "",
-              "| recipe | runs | " + ("total | unseen | unseen poles | " if RANK == 'total' else '')
+              "| recipe | runs | " + ("total4 | other | other poles | other steer_final | " if RANK == 'total4' else '')
+              + ("total | unseen | unseen poles | " if RANK in ('total', 'total4') else '')
               + "combined | clean | robust | poles | robust poles | steer_final | robust steer | eligible |",
-              "|---|---|" + ("---|---|---|" if RANK == 'total' else '') + "---|---|---|---|---|---|---|---|"]
+              "|---|---|" + ("---|---|---|---|" if RANK == 'total4' else '')
+              + ("---|---|---|" if RANK in ('total', 'total4') else '') + "---|---|---|---|---|---|---|---|"]
         L += [f"| {r['recipe']} | {r['n']} | "
-              + (f"{r['total']:.1f} | {r['unseen']:.1f} | {r['unseen_poles']:.1f} | " if RANK == 'total' else '')
+              + (f"{r['total4']:.1f} | {r['other']:.1f} | {r['other_poles']:.1f} | {r['other_steer']:.1f} | "
+                 if RANK == 'total4' else '')
+              + (f"{r['total']:.1f} | {r['unseen']:.1f} | {r['unseen_poles']:.1f} | " if RANK in ('total', 'total4') else '')
               + f"{r['combined']:.1f} | {r['score']:.1f} | {r['robust']:.1f} | {r['poles']:.1f} | "
               f"{r['robust_poles']:.1f} | {r['steer_final']:.1f} | {r['robust_steer']:.1f} | "
               f"{'yes' if r['eligible'] else 'no'} |" for r in rows]
-        if RANK == 'total':
+        if RANK in ('total', 'total4'):
             from unseen_corrupt import UNSEEN
             NAMES = NAMES + [f'u_{n}' for n in UNSEEN]
         runs = sorted(((float(r[RANK]), k, r) for k, r in sc.items()
@@ -265,7 +300,7 @@ class Q:
         self.build(need - set(a.skip_build))
         self.score(BASELINE, 'mnv3_all', wait=True)
         names = list(self.recipes)
-        reserve = a.final_all * 8.0
+        reserve = a.final_all * a.final_min
         for seed in range(a.seeds):
             for n in names:
                 self.train(n, seed, limit_min=reserve)
@@ -288,7 +323,7 @@ class Q:
         if a.final_all:
             data, epochs, extra = self.recipes[best]
             d_all = data + '_all'
-            MERGE[d_all] = MERGE[data] + ['--holdout']
+            MERGE[d_all] = MERGE[data] + ['--holdout'] + (['--other-holdout'] if '--other' in MERGE[data] else [])
             self.build([d_all])
             self.recipes[best + '_alldata'] = (d_all, epochs, extra)
             self.dur[best + '_alldata'] = self.dur.get(best, 0)
@@ -326,11 +361,13 @@ def main():
     p.add_argument('--skip-build', nargs='*', default=[], help='data folders that are already built')
     p.add_argument('--seeds', type=int, default=3, help='phase 1 seeds per recipe')
     p.add_argument('--out', default='r3', help='results folder under training_results/ and checkpoint prefix')
-    p.add_argument('--rank', default=None, choices=['combined', 'total'], help='default: total for r4+, else combined')
+    p.add_argument('--rank', default=None, choices=['combined', 'total', 'total4'],
+                   help='default: combined for r3, total for r4, total4 for r5+')
+    p.add_argument('--final-min', type=float, default=8.0, help='minutes kept per --final-all run')
     a = p.parse_args()
     global OUT, PREFIX, RANK
     OUT, PREFIX = ROOT / 'training_results' / a.out, a.out
-    RANK = a.rank or ('combined' if a.out == 'r3' else 'total')
+    RANK = a.rank or {'r3': 'combined', 'r4': 'total'}.get(a.out, 'total4')
     sys.path.insert(0, str(ROOT / 'ai_outputs'))
     now = dt.datetime.now()
     h, m = map(int, a.until.split(':'))
