@@ -193,7 +193,15 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   Findings: best = robust2 + consistency (total 74.3 vs r3 74.1; unseen pole agreement 66.2 vs 62.3); distilling from
   r3's best holds poles best; distilling from mnv3_all brings back its weak aim at the box. Hard window-stripe shadows
   are the weakest case for every model (~60). Fly first: `models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt`. r4 replayed on the Dec 10 misses (Mac, Dec 12): 92-96% toward the box, `..._alldata_s20` 95.8% (top but `mnv3_own` 96.0%).
-  Flight order: r4 `..._cons_alldata_s20`, r3 `..._rob_ls2_alldata_s21`, `m3mac__ft_comb1_e6_alldata_s21`; fallback mnv3_all (`models/README.md`).
+  Flight order (before flying): r4, r3, m3mac pick 1; fallback mnv3_all.
+- **Real flights Dec 12 (Mac, group 3, camera 0): `models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` is THE flight-tested pick**:
+  7 goals / 8 flights on 6 different 5-pole layouts, 0 pole hits (1 miss: slid left into the side wall). r4: 3 / 7, 2 hits,
+  stalls at a pole on the box's front edge. Command: `--smooth 0.7 --land-distance 3.0 --max-time 25 --record`.
+  Weak spots: dithers left/right in front of the box (twice ran to 25 s at 2.7-2.9 m, still in the box); can slide far
+  sideways from some starts. `fly_policy.py --commit S` (block the other side for S s after a sideways move) tried once: no help, off by default.
+  Hardware lessons: estimator won't settle if flow squal ~0 / zrange 0 on the ground (drone on tape, grass pressing
+  the deck, just moved): reseat on turf, wait 5 s. pynput now works under Claude Code: any 'l' typed on the Mac lands the
+  drone (don't type during flights). Spare batteries read only 3.74-3.77 V when "new": charge fully (>= 4.1 V).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

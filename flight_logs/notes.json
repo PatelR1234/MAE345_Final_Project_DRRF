@@ -72,5 +72,95 @@
     "result": "miss (right of box)",
     "miss": "landed right of the box",
     "note": "Classify, land 2.7 m. New start spot (same as run 14). Big right move 4.3-6.4 s around the pole cluster, then straight along the right net, box out of view to the left; never steered back (y -0.92 m)."
+  },
+  "run_20261212_204216": {
+    "result": "miss (short + right)",
+    "miss": "2 ft short, 2 ft right of the box",
+    "note": "r4 pick 1, usual start spot, no pole hits; slid right 0.8 m at the start before going forward; steered left only at 2.55 m; battery 3.50 -> 3.47 V"
+  },
+  "run_20261212_205301": {
+    "result": "GOAL (landed in box, clipped pole)",
+    "miss": "in the box; clipped the pole at the box's top-right corner on the way in",
+    "note": "r4 pick 1, land 2.9, usual spot, fresh battery 4.12 V; slid right 0.9 m at start again, then steered left 0.9 m onto the box from x=2.3 m"
+  },
+  "run_20261212_205909": {
+    "result": "miss (stuck, no forward progress)",
+    "miss": "new layout: oscillated near the start (~0.45 m in), no pole contact, landed at 25 s limit",
+    "note": "r4 pick 1, layout 2, land 2.9, battery 3.94 V"
+  },
+  "run_20261212_211437": {
+    "result": "miss (short, hit 2 poles)",
+    "miss": "2 ft short; touched 2 poles, poor navigation",
+    "note": "r3 pick 2, layout 2 (~10 poles), land 2.9; slid right 1.2 m at x=2.0 then stuck to 25 s; hits came while moving sideways"
+  },
+  "run_20261212_211723": {
+    "result": "near miss (0.5 ft short)",
+    "miss": "about 0.5 ft short of the box; no pole hits, dodged cleanly",
+    "note": "r4 pick 1, 5-pole layout, land 2.9; 16.5 s, mostly forward"
+  },
+  "run_20261212_211907": {
+    "result": "GOAL (perfect, middle of box)",
+    "miss": "landed in the middle of the box, no pole contact",
+    "note": "r4 pick 1, 5-pole layout A, land 3.0"
+  },
+  "run_20261212_212413": {
+    "result": "GOAL (in box, 0.5 ft short of center)",
+    "miss": "in the box, about 0.5 ft short of center; cleared all poles",
+    "note": "r4 pick 1, 5-pole layout B, land 3.0; nearly straight path"
+  },
+  "run_20261212_212623": {
+    "result": "near miss (1 ft short)",
+    "miss": "about 1 ft short of the box; good navigation, no pole hits",
+    "note": "r4 pick 1, layout B, LIGHTING CHANGE, land 3.0; brief video-static hold at 4.6 s; battery 3.80 V"
+  },
+  "run_20261212_212932": {
+    "result": "miss (1 ft short, hit pole)",
+    "miss": "1 ft short; hit the pole at the centre of the box's front edge",
+    "note": "r4 pick 1, layout C, full lighting, land 3.0, battery 3.74 V; left/right oscillation at 0.76 m"
+  },
+  "run_20261212_213429": {
+    "result": "miss (1 ft short + 0.5 ft left, hit pole)",
+    "miss": "hit a pole front-right on a sideways move right; oscillated around the pole at the centre of the box front; 1 ft short, 0.5 ft left",
+    "note": "r4 pick 1, layout C, land 3.0, --commit 1.0 (first try): slowed the left/right oscillation but did not stop it; stuck at x=2.18 m for 7 s"
+  },
+  "run_20261212_214106": {
+    "result": "GOAL (dead centre)",
+    "miss": "landed dead centre; close to some poles, no hits; some oscillation",
+    "note": "r3 pick 2, layout C, land 3.0; slow hesitant start (0.7 m in 10 s); r4 missed this layout twice"
+  },
+  "run_20261212_214327": {
+    "result": "GOAL (in box)",
+    "miss": "in the box, no pole hits, navigated well",
+    "note": "r3 pick 2, layout D, land 3.0; no oscillation"
+  },
+  "run_20261212_214513": {
+    "result": "GOAL (in box)",
+    "miss": "in the box, no pole hits",
+    "note": "r3 pick 2, layout E, land 3.0; no oscillation; battery 3.82 V"
+  },
+  "run_20261212_214830": {
+    "result": "GOAL (in box)",
+    "miss": "in the box, no pole hits",
+    "note": "r3 pick 2, layout F, land 3.0; battery 3.77 V"
+  },
+  "run_20261212_215038": {
+    "result": "GOAL (perfect)",
+    "miss": "landed perfectly, cleared everything",
+    "note": "r3 pick 2, layout G, land 3.0; battery 3.74 V"
+  },
+  "run_20261212_215715": {
+    "result": "miss (went left into the wall)",
+    "miss": "kept moving sideways left looking for a gap, ran into the side wall; only 0.3 m forward",
+    "note": "r3, layout G?, land 3.0, battery 4.11 V; 394/467 steps left, low confidence"
+  },
+  "run_20261212_220201": {
+    "result": "GOAL (in box, time limit)",
+    "miss": "in the box, no pole hits; dithered at 2.9 m until the 25 s limit landed it",
+    "note": "r3, land 3.0, battery 3.98 V; brief static at 9.1 s"
+  },
+  "run_20261212_220528": {
+    "result": "GOAL (in box, time limit)",
+    "miss": "did everything: in the box, no hits; dithered at 2.7 m in front of the box until the 25 s limit",
+    "note": "r3, land 3.0, battery 3.86 V"
   }
 }

@@ -106,7 +106,7 @@ class LatestFrameCamera:
 class PolicyRunner:
     """Checkpoint -> function from (raw frame, state dict) to a velocity command."""
 
-    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=()):
+    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0):
         ckpt = torch.load(ckpt_path, map_location='cpu')
         self.config, self.stats = ckpt['config'], ckpt['stats']
         self.model = build_model(self.config).to(device)
@@ -117,6 +117,10 @@ class PolicyRunner:
         self.image_size = tuple(self.stats['image_size'])
         self.action_set = torch.tensor(self.stats['action_set'], dtype=torch.float32)
         self.smooth = smooth   # EMA weight on the previous output (0 = no smoothing)
+        # commit: for this many steps after a sideways move (left/right or a diagonal), the opposite
+        # side is masked, so the drone finishes going round a pole instead of flip-flopping (0 = off)
+        self.commit = commit
+        self.side, self.side_age = 0, 0
         self.ema = None
 
         # Actions the policy may pick. By default only the ones you flew the course
@@ -151,10 +155,19 @@ class PolicyRunner:
         if self.config['mode'] == 'classify':
             probs = out.softmax(0)
             self.ema = probs if self.ema is None else self.smooth * self.ema + (1 - self.smooth) * probs
-            p = self.ema.masked_fill(~self.allowed, -1.0)
+            ok = self.allowed
+            if self.commit and self.side and self.side_age < self.commit:
+                ok = ok & ~(self.action_set[:, 1] * self.side < 0)   # block the other side for now
+            p = self.ema.masked_fill(~ok, -1.0)
             i = int(p.argmax())
             action = self.action_set[i].clone()
             conf = float(self.ema[i])
+            vy = float(action[1])
+            new = 0 if abs(vy) < 1e-6 else (1 if vy > 0 else -1)
+            if new and new != self.side:       # a new side: start the commitment timer
+                self.side, self.side_age = new, 0
+            else:                              # same side or straight: the timer runs on
+                self.side_age += 1
         else:
             act = denormalize_actions(out[None], self.stats, self.config)[0]
             self.ema = act if self.ema is None else self.smooth * self.ema + (1 - self.smooth) * act
@@ -386,6 +399,9 @@ def parse_args():
     p.add_argument('--smooth', type=float, default=0.3,
                    help='EMA weight on the previous output, damps flicker between actions (0 = off)')
     p.add_argument('--allow', default='', help='comma list to unmask: vertical,yaw,backward,hover')
+    p.add_argument('--commit', type=float, default=0.0,
+                   help='seconds after a sideways move during which the opposite side is blocked '
+                        '(stops left/right flip-flopping in front of a pole; 0 = off, try 1.0)')
     p.add_argument('--max-frame-age', type=float, default=0.5, help='hold position if the newest frame is older (s)')
     p.add_argument('--device', default='cpu')
     p.add_argument('--record', action='store_true', help='save the flight to flight_logs/ (same format as a demo)')
@@ -397,7 +413,8 @@ def main():
     args = parse_args()
     torch.set_num_threads(max(1, torch.get_num_threads()))
     allow = {a.strip() for a in args.allow.split(',') if a.strip()}
-    policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow)
+    policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow,
+                          commit=int(round(args.commit * args.rate)))
 
     if args.land_distance is None:
         try:
@@ -414,7 +431,7 @@ def main():
     recorder = FlightRecorder(policy.crop_top) if args.record else None
     if recorder:
         recorder.info.update(ckpt=str(args.ckpt), mode=policy.config['mode'], smooth=args.smooth,
-                             land_distance=args.land_distance, max_time=args.max_time,
+                             land_distance=args.land_distance, max_time=args.max_time, commit=args.commit,
                              allow=sorted(allow), group=args.group, camera=args.camera,
                              dry_run=args.dry_run, stop_reason=None)
 

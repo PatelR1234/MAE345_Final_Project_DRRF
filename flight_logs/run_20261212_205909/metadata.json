@@ -1,0 +1,45 @@
+{
+  "session_name": "run_20261212_205909",
+  "total_timesteps": 470,
+  "duration": 41.3910698890686,
+  "collection_rate_hz": 20.0,
+  "crop_top": 110,
+  "image_shape": [
+    370,
+    640,
+    3
+  ],
+  "state_variables": [
+    "x",
+    "y",
+    "z",
+    "vx",
+    "vy",
+    "vz",
+    "roll",
+    "pitch",
+    "yaw"
+  ],
+  "action_format": [
+    "vx",
+    "vy",
+    "vz",
+    "yaw_rate"
+  ],
+  "data_format": "policy flight log",
+  "flight": {
+    "ckpt": "models/r4__ft_comb1_e9_rob2_cons_alldata_s20.pt",
+    "mode": "classify",
+    "smooth": 0.7,
+    "land_distance": 2.9,
+    "max_time": 25.0,
+    "allow": [],
+    "group": 3,
+    "camera": 0,
+    "dry_run": false,
+    "stop_reason": "time limit (25 s)",
+    "vbat_preflight": 3.943,
+    "link_lost": false,
+    "estop": false
+  }
+}

@@ -13,6 +13,24 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
 
+## ✅ Flight-tested pick (Dec 12 2026): `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`
+
+**Fly this one.** Real-drone evaluation on Dec 12 (this Mac, radio group 3, camera 0), all flights in `flight_logs/FLIGHTS.md`:
+
+    python ai_outputs/fly_policy.py --ckpt models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --group 3 --camera 0 --smooth 0.7 --land-distance 3.0 --max-time 25 --record
+
+| model | 5-pole layouts (6 different) | pole hits | other |
+|---|---|---|---|
+| **r3** `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` | **7 goals / 8 flights** (2 dead centre / perfect) | **0** | 1 miss: drifted left looking for a gap into the side wall. 10-pole layout: 1 miss (short, 2 hits) |
+| r4 `r4__ft_comb1_e9_rob2_cons_alldata_s20.pt` | 3 goals / 7 (+2 within 0.5-1 ft) | 2 | flies straighter and faster, but stalls / hits at a pole on the box's front edge; lands 0.5-1 ft short at 3.0 m. Original course: 1 goal / 2 |
+| `mnv3_all.pt` (Dec 10, staff demos only) | - | - | never aims for the box (2 goals / ~10 on the Dec 10 course) |
+
+r3 won on the layout r4 failed twice (pole at the centre of the box's front edge). Known weak spots: in front of the box
+it can dither left/right (2 flights ran to the 25 s limit at 2.7-2.9 m, still in the box), and from some starts it
+slides sideways a long way looking for a gap. `--land-distance 3.0` lands it centred on this course (2.7 was for Dec 10).
+`--commit 1.0` (block the opposite side for 1 s after a sideways move) was tried once with r4: slowed the dithering,
+didn't stop it; off by default. Fallbacks: r4, then `mnv3_all.pt`.
+
 ## Mac models (`m3mac__*.pt`): trained Dec 10-11 2026 on the M3 Pro MacBook (`mps`)
 
 Overnight queue on this Mac (`ai_outputs/TRAINING_PLAN_m3mac.md`, `ai_outputs/training_queue.py --machine m3mac`).
