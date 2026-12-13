@@ -206,13 +206,38 @@ Alternate the r11 pick with r8 and r3 on the same layouts, battery >= 3.9 V, Mac
    replaced by blue), on layouts r3 / r8 already passed. Then a lighting change mid-session.
 3. 3-4 ordinary layouts, to check nothing got worse.
 
-### Flight-code fixes (Mac side, no retraining; proposals, not built yet)
-Both r3 and r8 still oscillate over the box. Two small `fly_policy.py` options would help any model:
-- **Land when stalled near the box:** past ~2.8 m with no forward progress for ~3 s, land where it is. That
-  would have saved 16 s and landed centred on run_20261213_180351.
-- **Left/right hysteresis:** keep the current side unless the other side wins by a margin. Mirror augmentation
-  makes symmetric scenes a 50/50 label, so this is a flight-side fix for ties. The old `--commit` rule blocked
-  the other side outright and was tried once.
+### Task for the Zenbook: build two `fly_policy.py` options (no retraining; OFF by default)
+Both r3 and r8 still oscillate left/right over the box at 3.0-3.1 m (up to 16 s, sometimes landing 1 ft off
+centre), and some flights flip-flop in front of two equal gaps (mirror augmentation makes symmetric scenes a 50/50
+label by construction). These two options would help any model. Build them, with defaults that leave flying exactly
+as it is today; the Mac flight-tests them.
+
+1. **`--stall-land X`** (metres, default off; suggested value 2.8): when forward travel `x >= X` and x has grown
+   by less than `--stall-dx` (default 0.05 m) over the last `--stall-time` seconds (default 3), stop the policy and
+   land where it is. Stop reason `"stalled near the box at x.xx m"` in the metadata, like the other stop reasons.
+   Put it in the main loop next to the `--land-distance` / `--max-time` checks (~line 344). Use the same
+   travelled-distance variable as `--land-distance`, not raw `x`, so an offset or tilted start behaves the same.
+2. **`--hysteresis M`** (default 0 = off; try 0.1-0.15): in `PolicyRunner`, after the EMA and mask, if the drone is
+   currently moving to one side (the last command had vy != 0) and the argmax picks an action on the *other* side,
+   keep the best action on the current side (or straight forward, whichever has the higher probability) unless
+   the other side's probability beats it by more than M. Forward and same-side choices are never blocked, so
+   it can't trap the drone the way the old `--commit` rule could (that rule blocked the other side outright for S s).
+   Leave `--commit` in place.
+- Save both values in the run metadata (`settings`), and in `flight_summary.py`'s table if there's a settings
+  column.
+- **Test offline before pushing** (the Zenbook can't fly):
+  - **stall:** replay the logged positions of the Dec 13 flights that hovered at the box (`data_log.json` is in git:
+    `run_20261213_180351` 16 s at 3.03-3.12 m, `run_20261213_175713`, `run_20261213_170451`, `run_20261213_161949`).
+    Report when `--stall-land 2.8` would have landed each one, and where (x, y). It must **not** trigger on
+    clean flights such as `run_20261213_175340` and `run_20261213_173341`.
+  - **hysteresis:** run `PolicyRunner` on held-out demo frames (`train_data\heldout`, `heldout_expert`), and via
+    `hil_dry_run.py --source` if flight frames are there, with M = 0 / 0.1 / 0.15. Report left<->right flips per
+    100 steps, and agreement with the pilot (turn_same / wrong_way). Hysteresis should cut flips sharply and keep
+    same-way turns within ~1-2 points. If agreement drops more, lower M.
+- Mac flight test: the same model with and without each option, alternating, on a layout that made it hover at the
+  box, and on the tight 2-gap layout.
+  Fly command with both: `... --land-distance 3.15 --max-time 50 --stall-land 2.8 --hysteresis 0.1 --record`.
+- Update `ai_outputs/README.md` and `CLAUDE.md` (the `fly_policy.py` bullet), commit, push.
 
 ## What this machine tests
 Both laptops train **classification, `mobilenet_v3_small`, crop 110** (the setup of `models/mnv3_all.pt`, the model

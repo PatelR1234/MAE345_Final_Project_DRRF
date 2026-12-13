@@ -240,6 +240,8 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   layouts r3 failed; r3 and r8 are the two to fly (`--land-distance 3.15 --max-time 50`, table in `models/README.md`). r8 is
   weaker offline on re-coloured / red-blue-swapped frames: `--aug robust` dropped the RGB permutation; `--aug both` restores it.
   Round r11 (after r10) = r8 + expert demos + `--aug both`, gated on colour / low-light / expert-case scores.
+  Zenbook task (same plan): add `fly_policy.py --stall-land X` (land when stalled near the box) and `--hysteresis M`
+  (left/right tie-break), both off by default, tested offline on the Dec 13 logs; the Mac flight-tests them.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
