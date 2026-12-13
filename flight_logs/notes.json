@@ -162,5 +162,175 @@
     "result": "GOAL (in box, time limit)",
     "miss": "did everything: in the box, no hits; dithered at 2.7 m in front of the box until the 25 s limit",
     "note": "r3, land 3.0, battery 3.86 V"
+  },
+  "run_20261213_142658": {
+    "result": "GOAL (centre)",
+    "miss": "centre of the box, no pole hits",
+    "note": "Dec 13 warm-up, r3 (baseline), layout H1, land 3.0, battery 4.02 V"
+  },
+  "run_20261213_143033": {
+    "result": "near miss (0.5 ft short)",
+    "miss": "0.5 ft short of the box; no hits, but very close to a pole while moving sideways",
+    "note": "r6 alldata_s20 (A/B vs r3), layout H1, land 3.0, battery 3.90 V"
+  },
+  "run_20261213_143320": {
+    "result": "near miss (0.5 ft short)",
+    "miss": "0.5 ft short of the box, no hits, flew great",
+    "note": "r3 (A/B vs r6), layout H1, land 3.0, battery 3.83 V"
+  },
+  "run_20261213_143617": {
+    "result": "GOAL (in box)",
+    "miss": "good in the landing zone; close call on a sideways move, no hits",
+    "note": "r6 alldata_s20 (A/B vs r3), layout H2, land 3.0, battery 4.13 V"
+  },
+  "run_20261213_143828": {
+    "result": "near miss (0.5 ft short)",
+    "miss": "about 0.5 ft short; good on the poles, one close sideways manoeuvre, no hits",
+    "note": "r3 (A/B vs r6), layout H2, land 3.0, battery 4.05 V"
+  },
+  "run_20261213_144149": {
+    "result": "miss (stuck, time limit)",
+    "miss": "hovered going back and forth in front of a pole at ~1.2 m, eventually went left, ran out of time at 1.55 m",
+    "note": "r6 alldata_s20 (A/B vs r3), layout H3, land 3.0, battery 3.94 V; 18 L/R flips"
+  },
+  "run_20261213_144519": {
+    "result": "GOAL (in box)",
+    "miss": "in the box, no hits",
+    "note": "r3 (A/B vs r6), layout H3 (r6 got stuck here), land 3.0, battery 3.85 V"
+  },
+  "run_20261213_144810": {
+    "result": "miss (stuck, time limit)",
+    "miss": "stuck at 1.0-1.1 m, left/right tie (173 vs 175), never got past the pole",
+    "note": "r6 alldata_s20 (A/B vs r3), layout H3 again, land 3.0, battery 3.80 V; 20 L/R flips; consistent with the previous r6 flight here"
+  },
+  "run_20261213_145132": {
+    "result": "GOAL (in box)",
+    "miss": "in the box, no hits",
+    "note": "r3 twin (alldata_s20), layout H3 screening, land 3.0, battery 3.74 V; same route as r3"
+  },
+  "run_20261213_145427": {
+    "result": "GOAL (0.5 ft short, 0.5 ft left of centre)",
+    "miss": "looked great; about 0.5 ft short and 0.5 ft left of the box centre, no hits",
+    "note": "r5 ft_oth1own2 alldata_s20, layout H3 screening (passed), land 3.0, battery 3.70 V"
+  },
+  "run_20261213_145906": {
+    "result": "GOAL (in box, hit pole)",
+    "miss": "landed in the box well; hit a pole front-left of the course while moving sideways",
+    "note": "r5 ft_oth1own2 alldata_s20, layout H4, land 3.0, battery 4.02 V"
+  },
+  "run_20261213_150327": {
+    "result": "miss (stuck, oscillation)",
+    "miss": "stuck oscillating left/right at ~0.6 m (under 40% of the course), no hits",
+    "note": "r5 ft_oth1own2 alldata_s20, layout H4, land 3.0, battery 3.92 V; 22 L/R flips, L/R tie"
+  },
+  "run_20261213_150711": {
+    "result": "miss (stuck, oscillation, hit pole)",
+    "miss": "hit a pole and oscillated, only ~40% of the course",
+    "note": "r3, layout H4 (r5 also stuck here), land 3.0, battery 3.84 V; 8 L/R flips"
+  },
+  "run_20261213_151051": {
+    "result": "miss (stuck, oscillation, hit pole)",
+    "miss": "hit a pole and oscillated, ~40% of the course",
+    "note": "mnv3_combined, layout H4 (very hard: r3, r5 also stuck), land 3.0, battery 3.77 V; 22 L/R flips"
+  },
+  "run_20261213_151609": {
+    "result": "miss (stuck, oscillation)",
+    "miss": "failed again: stuck oscillating at ~1.1 m",
+    "note": "r3, layout H4 slightly adjusted, land 3.0, battery 4.16 V; 13 L/R flips, confident both ways"
+  },
+  "run_20261213_151846": {
+    "result": "GOAL (in box)",
+    "miss": "made it through the gap, no hits, landed in the box",
+    "note": "r3, layout H4 with poles spread further apart, land 3.0, battery 4.06 V; 3 L/R flips, ~24.5 s"
+  },
+  "run_20261213_154634": {
+    "result": "near miss (0.5 ft short)",
+    "miss": "beautiful: left-right slalom in low light, no hits, about 0.5 ft short of the box",
+    "note": "r3, slalom layout, LOW LIGHT, land 3.0, max-time 30, battery 3.82 V; 0 L/R flips"
+  },
+  "run_20261213_155035": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits; slow start, 28 s",
+    "note": "r3, new layout H5, land 3.15, max-time 30, battery 3.73 V; 4 L/R flips; would have timed out at 25 s"
+  },
+  "run_20261213_155429": {
+    "result": "near miss (0.25 ft short)",
+    "miss": "great navigation through a left-right-centre obstacle pattern, no hits, about 0.25 ft short",
+    "note": "r3, layout H5 (L-R-C pattern), land 3.15, max-time 30, battery 3.66 V (LOW); 0 L/R flips"
+  },
+  "run_20261213_160332": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits; triangle of poles close to the start, good landing",
+    "note": "r3, layout H6 (close-up triangle), land 3.15, max-time 30, battery 4.01 V; 0 L/R flips"
+  },
+  "run_20261213_160751": {
+    "result": "GOAL (in box)",
+    "miss": "perfect: 4 poles clustered tight in the centre in front of the goal box; went wide right, then slid back to centre over the box; no hits",
+    "note": "r3, layout H7 (tight 4-pole cluster at box centre), land 3.15, max-time 30, battery 3.85 V; 0 L/R flips"
+  },
+  "run_20261213_161423": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits, from an offset AND tilted (yawed) start",
+    "note": "r3, layout H8, OFFSET + TILTED START, land 3.15, max-time 30, battery 3.74 V; 0 L/R flips"
+  },
+  "run_20261213_161949": {
+    "result": "GOAL (in box)",
+    "miss": "beautiful, LOW LIGHT, landed in the box, no hits; ~10 s dithering just before the end (3.06-3.09 m)",
+    "note": "r3, layout H9, LOW LIGHT, land 3.15, max-time 30, battery 4.14 V; 10 L/R flips near the box"
+  },
+  "run_20261213_162350": {
+    "result": "GOAL (in box)",
+    "miss": "great run, no poles, landed in the box a little right of centre",
+    "note": "r3, layout H10 (diagonal slalom), land 3.15, max-time 35, battery 3.97 V; 1 L/R flip, 17.5 s"
+  },
+  "run_20261213_162717": {
+    "result": "GOAL (in box, bumped pole)",
+    "miss": "very strong run through a triangle configuration; bumped the back side of the back-right pole on the way back to centre",
+    "note": "r3, layout H11 (triangle), land 3.15, max-time 35, battery 3.84 V; 0 L/R flips"
+  },
+  "run_20261213_163103": {
+    "result": "GOAL (in box)",
+    "miss": "through the V slot, went right around the poles with one close call, no hits, landed perfect",
+    "note": "r3, layout H12 (V slot), land 3.15, max-time 35, battery 3.76 V; 0 L/R flips, 16.5 s"
+  },
+  "run_20261213_163852": {
+    "result": "time limit at 2.65 m",
+    "miss": "user: great on a left-sloping diagonal wall of poles; then dithered L/R at 2.5-2.65 m for 20 s (43 flips) until the 35 s limit",
+    "note": "r3, layout H13 (left-sloping diagonal wall), land 3.15, max-time 35, battery 4.12 V; x estimate jumped 0.64 m in 1.6 s at 6.4-8 s (flow glitch?)"
+  },
+  "run_20261213_164213": {
+    "result": "landed fine (time limit at 2.89 m), hit pole",
+    "miss": "started great, hit a pole on a sideways move along a right-sloping wall; bumped through; landing fine; dithered at 2.9 m until 35 s",
+    "note": "r3, layout H14 (right-sloping diagonal wall), land 3.15, max-time 35, battery 4.01 V; 19 L/R flips"
+  },
+  "run_20261213_164457": {
+    "result": "miss (stuck, hit pole)",
+    "miss": "ran into the second pole of a right-sloping diagonal wall while going sideways and stopped there (~0.85 m)",
+    "note": "r3, layout H14 (right-sloping diagonal wall), land 3.15, max-time 35, battery 3.89 V; 18 L/R flips"
+  },
+  "run_20261213_164929": {
+    "result": "miss (stuck, oscillation, hit pole)",
+    "miss": "trash: hit an obstacle and oscillated back and forth at ~1.05 m (L/R tie 261/265)",
+    "note": "r7 ft_othown2_e9_s0, layout H14 (right-sloping diagonal wall), land 3.15, max-time 35, battery 3.80 V; 29 L/R flips"
+  },
+  "run_20261213_165233": {
+    "result": "miss (stuck, oscillation)",
+    "miss": "stuck oscillating at ~1.0-1.07 m on the right-sloping wall until the 35 s limit",
+    "note": "r6 alldata_s20, layout H14 (right-sloping diagonal wall), land 3.15, max-time 35, battery 3.74 V; 25 L/R flips"
+  },
+  "run_20261213_165913": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits",
+    "note": "r3, new layout H15, land 3.15, max-time 35, battery 4.03 V; 2 L/R flips, 18 s"
+  },
+  "run_20261213_170451": {
+    "result": "GOAL (in box, hit pole)",
+    "miss": "hit a pole during a sideways move (user: it has to fly closer to the pole in front when going sideways); landing good; hovered 3.03-3.11 m for ~9 s before stopping",
+    "note": "r3, layout H16, land 3.15, max-time 35, battery 3.84 V; 7 L/R flips, 33 s"
+  },
+  "run_20261213_170913": {
+    "result": "near miss (0.25 ft short, 0.25 ft left)",
+    "miss": "about 0.25 ft short and 0.25 ft left of the box",
+    "note": "r3, layout H16, land 3.15, max-time 35, battery 3.73 V; 7 L/R flips, wide left route"
   }
 }

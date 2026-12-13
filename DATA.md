@@ -55,6 +55,19 @@ user to download it into the repo root. Don't commit the zip or the unzipped fra
   demos (trial_02..43 except 22). Same files as in the big zip; use this one when only training. Unzip at the
   repo root (`unzip -n`). Trials are numbered 02..43 and overlap the staff numbers: renumber when merging.
 
+## Training zip: expert demos (Dec 13 2026)
+
+- **Google Drive:** `MAE345_expert_demos_2026-12-13.zip` — LINK_PENDING
+- Size 1,553,867,511 bytes (1.55 GB), 12,571 files. Stored uncompressed (JPEGs). SHA-256
+  `b77a5b0d70d1a0d733d91952a861817f3da8666c798401851d52294af4cdf40c`
+- Holds the full folders `imitation_data/trial_44..71` (28 demos: images, logs, metadata, plots, videos). They were
+  flown on the cases the r3 pick fails: two narrow gaps, sloping pole walls, hovering in front of the box, sideways
+  pole hits. Trial 56 has no state (x = y = z = 0): exclude it from training. Used by round r8
+  (`ai_outputs/TRAINING_PLAN_asuszenbook.md`).
+- Restore from the repo root: `shasum -a 256 MAE345_expert_demos_2026-12-13.zip` (Windows:
+  `certutil -hashfile MAE345_expert_demos_2026-12-13.zip SHA256`), then `unzip -n MAE345_expert_demos_2026-12-13.zip`.
+- For Claude: search Drive for `MAE345_expert_demos`.
+
 ## Merged training set (`il_merged/`, Dec 10 2026)
 
 - `il_merged.zip` — not uploaded yet. Size 2,205,308,942 bytes (2.21 GB). SHA-256

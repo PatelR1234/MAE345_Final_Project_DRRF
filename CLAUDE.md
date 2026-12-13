@@ -230,6 +230,12 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   other-team wrong-way over >= 4 seeds, not by our held-out score. Flight-test next to the r3 pick:
   `models/r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` (not flown yet). Dec 10 replay (frames now on the Zenbook): every r3-r6
   model 91-96% toward the box, r4 included: that replay can't rank flight quality.
+- **Real flights Dec 13 (Mac): r3 stays the pick; new settings `--land-distance 3.15 --max-time 35`** (3.0 landed
+  0.5 ft short every time). A/B: r6 stuck twice where r3 passed; r5, r7, `mnv3_combined` no better. Every model fails
+  the same 4 cases: two equal narrow gaps, sloping pole walls, dithering in front of the box (2.6-3.1 m), sideways moves
+  into poles it can't see. Expert demos for these: own trials 44-71 (56 has no state, exclude), zip in `DATA.md`.
+  `merge_demos.py --expert-from 44 --expert-repeat R --expert-holdout ...`. Next: round r8 (fine-tune the r3 pick on
+  them, `--no-hover-weight`), `ai_outputs/TRAINING_PLAN_asuszenbook.md`. Takeoff below 3.7 V is unsafe: swap batteries.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

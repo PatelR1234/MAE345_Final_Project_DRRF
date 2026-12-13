@@ -5,6 +5,11 @@
     python ai_outputs/merge_demos.py --out train_data/comb_3_all --own-repeat 3 --holdout   # finals: no held-out
     python ai_outputs/merge_demos.py --out train_data/syn1 --synthetic synthetic_data/v1  # + synthetic demos
     python ai_outputs/merge_demos.py --out train_data/oth_1 --other other_team_data         # + another team's demos
+    python ai_outputs/merge_demos.py --out train_data/exp3 --expert-from 44 --expert-repeat 3 --exclude 56  # r8
+
+Expert demos (--expert-from N, Dec 13 2026: own trials 44-71, flown on the cases r3 fails: two narrow gaps,
+sloping walls, near-box hovering, sideways hits): own trials >= N get max(--own-repeat, --expert-repeat) copies.
+--expert-holdout trials are left out and written to --expert-heldout-out (train_data/heldout_expert/) to score.
 
 Another team's demos (--other, Dec 12 2026: all_traj.zip -> other_team_data/, same room and goal box, other pole
 layouts / colours): trial N becomes 7000+N (copies 8000+N, ... with --other-repeat), cleaned like ours.
@@ -97,6 +102,12 @@ def main():
                    help='own trial numbers kept out of training; give the flag alone to hold none out')
     p.add_argument('--heldout-out', default=str(ROOT / 'train_data' / 'heldout'))
     p.add_argument('--exclude', type=int, nargs='*', default=[], help='own trial numbers to skip entirely')
+    p.add_argument('--expert-from', type=int, default=None,
+                   help='own trials >= this are expert demos (44 for the Dec 13 set)')
+    p.add_argument('--expert-repeat', type=int, default=1, help='copies of each expert demo (oversampling)')
+    p.add_argument('--expert-holdout', type=int, nargs='*', default=[],
+                   help='expert trials left out of training, written to --expert-heldout-out')
+    p.add_argument('--expert-heldout-out', default=str(ROOT / 'train_data' / 'heldout_expert'))
     p.add_argument('--synthetic', nargs='*', default=[],
                    help='synthetic_data/v<k> folders (make_synthetic.py) to add as they are (trial k*1000+n)')
     p.add_argument('--other', default=None, help="another team's demo folder (e.g. other_team_data)")
@@ -127,6 +138,7 @@ def main():
             sys.exit(f"No staff trials in {staff}. Download il_dataset (README link) or pass --staff none.")
 
     n_own, held_written, dropped_idle, dropped_back = 0, [], 0, 0
+    n_expert, expert_held = 0, []
     for n, d in trials_in(resolve(args.own)):
         if n in args.exclude:
             continue
@@ -139,6 +151,15 @@ def main():
             continue
         dropped_idle += n_idle
         dropped_back += n_back
+        is_expert = args.expert_from is not None and n >= args.expert_from
+        if is_expert and n in args.expert_holdout:
+            eheld = resolve(args.expert_heldout_out)
+            dst = eheld / f'trial_{100 + n}'
+            if dst.exists():
+                shutil.rmtree(dst)
+            write_trial(d, dst, log, meta)
+            expert_held.append(100 + n)
+            continue
         if n in args.holdout:
             dst = held / f'trial_{100 + n}'
             if dst.exists():
@@ -146,9 +167,11 @@ def main():
             write_trial(d, dst, log, meta)
             held_written.append(100 + n)
             continue
-        for r in range(1, args.own_repeat + 1):
+        reps = max(args.own_repeat, args.expert_repeat) if is_expert else args.own_repeat
+        for r in range(1, reps + 1):
             write_trial(d, out / f'trial_{100 * r + n}', log, meta)
         n_own += 1
+        n_expert += is_expert
 
     n_oth, oth_held, oth_idle, oth_back = 0, [], 0, 0
     if args.other:
@@ -185,6 +208,9 @@ def main():
         print(f"+ {n_syn} synthetic trials from {args.synthetic}")
     print(f"{out}: {n_staff} staff trials + {n_own} own trials x{args.own_repeat} "
           f"(own demos: dropped {dropped_idle} mid-flight idle + {dropped_back} backward steps)")
+    if args.expert_from is not None:
+        print(f"  of which {n_expert} expert trials (>= {args.expert_from}) x{max(args.own_repeat, args.expert_repeat)}; "
+              f"expert held out -> {args.expert_heldout_out} {expert_held}")
     if args.holdout:
         print(f"held out (not in training): own {args.holdout} -> {held} trials {held_written}")
         missing = [h for h in args.holdout if 100 + h not in held_written]
