@@ -23,3 +23,5 @@ training_results/queue_*.log
 synthetic_data/
 training_results/r3/console_*.log
 other_team_data/
+
+third_team_data/

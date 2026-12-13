@@ -10,6 +10,8 @@ Test sets (--sets, default both when present):
   train_data/heldout        own demos 8 19 30 41 (merge_demos.py)
   train_data/heldout_other  6 other-team trials: out of distribution for any model not trained with --other.
                             r6 found this set, not our own, agrees with the Dec 12 flights (r3 > r4).
+  train_data/heldout_third(_all)  a third group's demos in ANOTHER ROOM (yellow-green wall, "END" box; trials
+                            69-85 of raw_drone_recordings_trials_69-91.zip; _all = all 17, plain = the 6 not in thr_* data)
   --val-split DIR           the validation trials create_dataloaders(DIR) holds out (split_trials, 0.2, seed 0)
 A checkpoint whose training data contained a set's trials is marked SEEN (from its saved args: `*_all`
 folders include the held-out demos, `oth*_all` also the other team's). Its numbers there are not a test.
@@ -258,6 +260,10 @@ def seen_flag(args_saved, set_name, set_dir):
     if set_name == 'heldout_other':
         if 'oth' in data:
             return 'SEEN' if data.endswith('_all') else 'in-dist'
+        return ''
+    if set_name.startswith('heldout_third'):   # third group (raw_drone_recordings_trials_69-91.zip): another room
+        if 'thr' in data:
+            return 'SEEN' if data.endswith('_all') or set_name == 'heldout_third_all' else 'in-dist'
         return ''
     if set_name.startswith('val:'):
         same = Path(str(args_saved.get('data', ''))).name == Path(set_dir).name

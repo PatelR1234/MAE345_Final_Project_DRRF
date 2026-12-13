@@ -1,0 +1,7 @@
+14:50:41 start r3_e15_rob06_alldata_s20
+15:01:17 done r3_e15_rob06_alldata_s20 (0)
+15:01:17 start r3_e15_rob06_alldata_s21
+r3_e15_rob06_alldata_s20             oth opp  5.3 steer_poles 56.9 rate 39.6 | own   nan (poles  nan nll nan flip  nan)  other  79.2 (poles 69.1 steer 82.9 nll 1.33 flip 1.07)  gap   nan  (20s)
+15:12:04 done r3_e15_rob06_alldata_s21 (0)
+r3_e15_rob06_alldata_s21             oth opp  8.1 steer_poles 53.5 rate 38.5 | own   nan (poles  nan nll nan flip  nan)  other  76.8 (poles 68.2 steer 79.3 nll 1.34 flip 1.12)  gap   nan  (15s)
+15:12:23 batch5 finished
