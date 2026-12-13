@@ -5,7 +5,7 @@
     python ai_outputs/merge_demos.py --out train_data/comb_3_all --own-repeat 3 --holdout   # finals: no held-out
     python ai_outputs/merge_demos.py --out train_data/syn1 --synthetic synthetic_data/v1  # + synthetic demos
     python ai_outputs/merge_demos.py --out train_data/oth_1 --other other_team_data         # + another team's demos
-    python ai_outputs/merge_demos.py --out train_data/exp3 --expert-from 44 --expert-repeat 3 --exclude 56  # r9
+    python ai_outputs/merge_demos.py --out train_data/exp3 --expert-from 44 --expert-repeat 3 --exclude 56  # r10
 
 Expert demos (--expert-from N, Dec 13 2026: own trials 44-71, flown on the cases r3 fails: two narrow gaps,
 sloping walls, near-box hovering, sideways hits): own trials >= N get max(--own-repeat, --expert-repeat) copies.

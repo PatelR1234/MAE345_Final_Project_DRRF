@@ -234,7 +234,7 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   0.5 ft short every time). A/B: r6 stuck twice where r3 passed; r5, r7, `mnv3_combined` no better. Every model fails
   the same 4 cases: two equal narrow gaps, sloping pole walls, dithering in front of the box (2.6-3.1 m), sideways moves
   into poles it can't see. Expert demos for these: own trials 44-71 (56 has no state, exclude), zip in `DATA.md`.
-  `merge_demos.py --expert-from 44 --expert-repeat R --expert-holdout ...`. Next: round r9 (fine-tune the r3 pick on
+  `merge_demos.py --expert-from 44 --expert-repeat R --expert-holdout ...`. Next: round r10 (fine-tune the r3 pick on
   them, `--no-hover-weight`), `ai_outputs/TRAINING_PLAN_asuszenbook.md`. Takeoff below 3.7 V is unsafe: swap batteries.
 
 ## Status / next steps
