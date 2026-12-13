@@ -1,7 +1,7 @@
 # Overnight training plan: asuszenbook (ASUS Zenbook, i9 + RTX 4070, Windows, `cuda`)
 
 For a person or a Claude session on **the Zenbook**. The Mac has its own plan, `TRAINING_PLAN_m3mac.md`; both
-feed the same flight test. Written Dec 10 2026. **Round r10 (Dec 13 2026, below) is the current job.** The Dec 10
+feed the same flight test. Written Dec 10 2026. **Round r10 (Dec 13 2026, below) is the current job; round r11 runs right after it.** The Dec 10
 plan after it is history.
 
 ## Round r10 (Dec 13 2026): build on r3 with expert demos of the cases it fails
@@ -147,6 +147,72 @@ Rank recipes by their **mean over the 4 seeds**, not the best seed. Look at all 
   in flight, not in training: a small hysteresis in `fly_policy.py` (keep the current side unless the other side
   wins by a margin). That's a Mac-side change; the earlier `--commit` rule blocked the other side outright and was
   tried only once.
+
+## Round r11 (Dec 13 2026, after r10): the most robust policy: r8 + r3's strengths + expert demos + colour / low light
+
+### Where we are (flights, `models/README.md`)
+- **r8** (`r8__ft_comb1thr_e9_rob_ls2_s1`: r3's recipe + the third room's 11 trials) flew 8 / 10 into the box. It
+  passed 2 layouts r3 failed (the right-sloping wall, a start that needed an early commit).
+- **r3** flew 10 / 15 into the box at 3.15 m, plus 2 at 0.25 ft short. It fails on sloping walls.
+- **Shared weaknesses:** oscillation over the box at 3.0-3.1 m, and hits on pure sideways moves. The expert
+  demos (44-71) cover both, plus the tight gaps and walls.
+- **Demo day needs low light and different-coloured (red / blue) poles.**
+  - Low light: every model is level or better offline (`dark` within ±2 of clean), and r3 flew 2 low-light
+    layouts cleanly.
+  - **Colour is r8's weak spot**: on our held-out demos it loses 4-5 points of net correct turns under `hue` and
+    `chswap` (58.8 -> 55.1 / 53.7), r3 only 1-3 (59.0 -> 58.1 / 56.9).
+
+| model (held-out runs, own held-out, flight settings) | clean | dark | bright | hue | chswap |
+|---|---|---|---|---|---|
+| r8 ft_comb1thr s1 | 58.8 | 60.6 | 57.3 | 55.1 | 53.7 |
+| r3 ft_comb1_e9 s0 | 59.0 | 59.6 | 59.0 | 58.1 | 56.9 |
+| r6 ft_comb1_e15 s0 | 60.0 | 59.8 | 60.6 | 59.6 | 59.2 |
+
+`chswap` = red <-> blue swap, exactly the "red poles become blue poles" case. Every run since r3 used
+`--aug robust`, whose only colour change is a hue rotation on 35% of samples. The RGB channel permutation
+(which includes red <-> blue) and grayscale of the default aug (`strong_photometric_aug`) were switched off.
+`--aug both` brings them back on top of the robust aug.
+
+### Recipes (all classify mnv3, crop 110, `--label-smoothing 0.2 --no-hover-weight`, 4 seeds each, held-out runs)
+Data `exp2_thr` = staff + own ×1 + expert ×2 (exclude 56, hold out 52 65) + the third room's 11 training trials.
+Build it the way r8 built `comb1_thr`, adding `--expert-from 44 --expert-repeat 2 --exclude 56 --expert-holdout 52 65`.
+**No other-team data**: with it, every round got the hover bug and flew worse.
+
+| run | start | aug | lr / epochs | what it tests |
+|---|---|---|---|---|
+| `r11a_ftr8_exp2thr_both_e4` | **the r8 pick** | `both` | 5e-5 / 4 | **main bet**: keep r8, add expert cases + red/blue robustness |
+| `r11b_ftr8_exp2thr_rob_e4` | the r8 pick | `robust` | 5e-5 / 4 | same without the colour aug: isolates what `both` adds |
+| `r11c_ftr3_exp2thr_both_e4` | the r3 pick | `both` | 5e-5 / 4 | r3 as the base instead (r3 holds colour better) |
+| `r11d_ftall_exp2thr_both_e12` | `models/mnv3_all.pt` | `both` | 1e-4 / 12 | one clean model on all the data: r3/r8's recipe, between r3's 9 and r6's 15 epochs |
+
+If r10's benchmark shows expert ×3 clearly beats ×2, use ×3 here.
+
+### Score: robustness gates (`evaluate_policies.py`, all conditions, mean over the 4 seeds)
+Sets: `heldout`, `heldout_other`, `heldout_third`, `heldout_expert`. Compare with the held-out r3 runs
+(`r3__..._s0`, `_s2`), `r8__ft_comb1thr_e9_rob_ls2_s0/_s1` and the best r10 runs. A recipe passes only if:
+1. **Expert cases:** `heldout_expert` net correct turns clearly above r3's 40.9.
+2. **Colour:** on `heldout` and `heldout_other`, `hue` and `chswap` are no more than 2 points below clean. That's
+   the red / blue gate: r8 fails it today (−4 / −5), r6 passes.
+3. **Low light:** `dark` no more than 2 points below clean on every set.
+4. **No step back:** `heldout`, `heldout_other` and `heldout_third` clean net within ~2 points of the best of r3 / r8;
+   hover predictions ~0; no COLLAPSE flag.
+Then the all-data versions (seeds 20, 21) of the 1-2 recipes that pass. Copy to `models/r11__*.pt`, write
+`training_results/r11/SUMMARY.md`, commit, push.
+
+### Flight test on the Mac (decides)
+Alternate the r11 pick with r8 and r3 on the same layouts, battery >= 3.9 V, Mac plugged in:
+1. The layouts r3 failed: tight 2-gap, both sloping walls.
+2. **Demo-day conditions:** 2 flights in low light, 2 with **red and blue poles** swapped in (or red poles
+   replaced by blue), on layouts r3 / r8 already passed. Then a lighting change mid-session.
+3. 3-4 ordinary layouts, to check nothing got worse.
+
+### Flight-code fixes (Mac side, no retraining; proposals, not built yet)
+Both r3 and r8 still oscillate over the box. Two small `fly_policy.py` options would help any model:
+- **Land when stalled near the box:** past ~2.8 m with no forward progress for ~3 s, land where it is. That
+  would have saved 16 s and landed centred on run_20261213_180351.
+- **Left/right hysteresis:** keep the current side unless the other side wins by a margin. Mirror augmentation
+  makes symmetric scenes a 50/50 label, so this is a flight-side fix for ties. The old `--commit` rule blocked
+  the other side outright and was tried once.
 
 ## What this machine tests
 Both laptops train **classification, `mobilenet_v3_small`, crop 110** (the setup of `models/mnv3_all.pt`, the model

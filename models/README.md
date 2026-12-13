@@ -13,6 +13,33 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
 
+## Flight results Dec 13 2026: r3 and r8 are the two to fly
+
+Settings for both: `--smooth 0.7 --land-distance 3.15 --max-time 50 --record`. 3.0 landed 0.5 ft short every
+time, and 35 s ran out twice on flights that finished.
+
+    python ai_outputs/fly_policy.py --ckpt models/r8__ft_comb1thr_e9_rob_ls2_s1.pt --group 3 --camera 0 --smooth 0.7 --land-distance 3.15 --max-time 50 --record
+
+| model | flights | in the box | failures |
+|---|---|---|---|
+| **r3** `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` (at 3.15 m) | 15 | 10 (2 bumped a pole) + 2 at 0.25 ft short | 3 on sloping pole walls: stuck at 0.85 m / 2.65 m / 2.9 m (2 with a hit) |
+| **r8** `r8__ft_comb1thr_e9_rob_ls2_s1.pt` (first flights) | 10 | 8 (1 hit on a sideways move, 1 at 1 ft left) | 1 stuck near the start on a 3.72 V battery (same layout passed at 4.13 V); 1 landed 5 ft right |
+| r6 `r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` | 5 | 1 + 1 at 0.5 ft short | stuck twice on a layout r3 passed, stuck on the right wall |
+| r5 `r5__ft_oth1own2_e9_r2c_alldata_s20.pt` | 3 | 2 (1 hit) | stuck on the tight 2-gap layout |
+| r7 `r7__ft_othown2_e9_rob_ls2_s0.pt` | 1 | 0 | stuck on the right wall (left/right tie, hit) |
+| `mnv3_combined.pt` | 1 | 0 | stuck on the tight 2-gap layout |
+| r3 twin `..._alldata_s20` | 1 | 1 | - |
+
+- **r8 passed 2 layouts r3 failed**: the right-sloping pole wall (r3, r6, r7 all stuck there) and a start layout
+  where it committed to one side at once. It also flies with fewer pure sideways moves and fewer left/right flips.
+- **Both still share 2 weaknesses:** a left/right oscillation over the box at 3.0-3.1 m (up to 16 s, may then land
+  1 ft off centre), and pole hits on pure sideways moves (the camera can't see beside the drone).
+- **Low light:** r3 flew 2 low-light layouts cleanly. r8 not yet tested in low light or with re-coloured poles.
+  Offline, r8 loses 4-5 points on re-coloured / red-blue-swapped frames (r3: 1-3). That's the risk to check before
+  demo day (`training_results/r8/benchmark`).
+- Next training: round r10 (expert demos 44-71 on r3) is running. Round r11 (r8 + expert demos + colour aug)
+  follows: `ai_outputs/TRAINING_PLAN_asuszenbook.md`.
+
 ## ✅ Flight-tested pick (Dec 12 2026): `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`
 
 **Fly this one.** Real-drone evaluation on Dec 12 (this Mac, radio group 3, camera 0), all flights in `flight_logs/FLIGHTS.md`:

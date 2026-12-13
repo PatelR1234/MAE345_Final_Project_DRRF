@@ -236,6 +236,10 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   into poles it can't see. Expert demos for these: own trials 44-71 (56 has no state, exclude), zip in `DATA.md`.
   `merge_demos.py --expert-from 44 --expert-repeat R --expert-holdout ...`. Next: round r10 (fine-tune the r3 pick on
   them, `--no-hover-weight`), `ai_outputs/TRAINING_PLAN_asuszenbook.md`. Takeoff below 3.7 V is unsafe: swap batteries.
+- **Dec 13 evening: r8 (`models/r8__ft_comb1thr_e9_rob_ls2_s1.pt`, + third room's demos) flew 8 / 10 into the box and passed 2
+  layouts r3 failed; r3 and r8 are the two to fly (`--land-distance 3.15 --max-time 50`, table in `models/README.md`). r8 is
+  weaker offline on re-coloured / red-blue-swapped frames: `--aug robust` dropped the RGB permutation; `--aug both` restores it.
+  Round r11 (after r10) = r8 + expert demos + `--aug both`, gated on colour / low-light / expert-case scores.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
