@@ -1,0 +1,7 @@
+ckpt,set,condition,seen,mode,frames,loss,acc,turn_rec,turn_same,wrong_way,fwd_pred,fwd_gt,jitter,jitter_pilot,turn_rec_flt,turn_same_flt,wrong_way_flt,jitter_flt,mae_vx,mae_vy,mae_vz,mae_yaw,static_hold,lat_ms,lat_p95_ms
+r7__ft_oth1_e15_rob_ls2_s0,heldout_third_all,clean,,classify,4607,1.4808,42.7827,50.1818,45.5152,4.6667,36.6399,64.1849,0.3425,0.1022,63.9394,54.7879,9.1515,0.0706,0.0631,0.0766,0.0,0.0,0.0651,,
+r7__ft_oth1_e15_rob_ls2_s1,heldout_third_all,clean,,classify,4607,1.4769,41.6757,49.4545,46.1212,3.3333,34.7081,64.1849,0.3392,0.1022,62.7879,55.0303,7.7576,0.0728,0.0656,0.0763,0.0,0.0,0.0651,,
+r7__ft_oth1_e9_rob_ls2_s0,heldout_third_all,clean,,classify,4607,1.4624,39.657,50.3636,46.8485,3.5152,31.7343,64.1849,0.3296,0.1022,64.303,56.1212,8.1818,0.0725,0.0704,0.0764,0.0,0.0,0.0651,,
+r7__ft_oth1_e9_rob_ls2_s1,heldout_third_all,clean,,classify,4607,1.4875,38.7671,51.8788,47.5152,4.3636,29.8459,64.1849,0.3549,0.1022,64.9091,56.0,8.9091,0.0797,0.0716,0.0787,0.0,0.0,0.0651,,
+r7__ft_othown2_e9_rob_ls2_s0,heldout_third_all,clean,,classify,4607,1.5258,26.069,45.1515,42.6667,2.4848,16.0842,64.1849,0.3076,0.1022,66.1212,57.0303,9.0909,0.0885,0.1083,0.075,0.0,0.0,0.0651,,
+r7__ft_othown2_e9_rob_ls2_s1,heldout_third_all,clean,,classify,4607,1.5165,28.3916,46.303,43.8788,2.4242,18.4936,64.1849,0.3168,0.1022,65.4545,56.7273,8.7273,0.0861,0.1027,0.0744,0.0,0.0,0.0651,,

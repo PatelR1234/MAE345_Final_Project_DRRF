@@ -91,6 +91,14 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r7 model (`r7__*.pt`): Dec 13 2026, RTX 4070: best of r7, NOT recommended over r3 / r6
+
+`r7__ft_othown2_e9_rob_ls2_s0.pt`: the r3 recipe on staff + own x2 + the other team's 52 trials (held-out run).
+Best r7 recipe on both seeds (net same-minus-wrong turns: own held-out 63.4, other team 63.0), but it predicts
+hover on ~36% of frames (a class-weight + label-smoothing bug, fixed by `train.py --no-hover-weight`), has lower
+raw accuracy and is worse under perturbations, and the other team's data raised wrong-way on their own held-out
+trials (6.5% vs 3.5-5.8% for r3 / r6). Details: `training_results/r7/SUMMARY.md`. Fly order unchanged.
+
 ## r6 models (`r6__*.pt`): Dec 13 2026, RTX 4070
 
 The flight-tested r3 recipe trained 15 epochs instead of 9. On another team's demos (never trained on: the closest
