@@ -332,5 +332,55 @@
     "result": "near miss (0.25 ft short, 0.25 ft left)",
     "miss": "about 0.25 ft short and 0.25 ft left of the box",
     "note": "r3, layout H16, land 3.15, max-time 35, battery 3.73 V; 7 L/R flips, wide left route"
+  },
+  "run_20261213_173009": {
+    "result": "GOAL (in box, hit pole)",
+    "miss": "landed right in the box; one pole hit on a sideways move to the left, continued and did well",
+    "note": "r8 ft_comb1thr_e9_s1 (first flight), land 3.15, max-time 35, battery 4.02 V; 1 L/R flip"
+  },
+  "run_20261213_173341": {
+    "result": "GOAL (in box)",
+    "miss": "great, no hits, successful landing",
+    "note": "r8 ft_comb1thr_e9_s1, new layout, land 3.15, max-time 35, battery 3.90 V; 0 flips, no pure sideways moves, 16.5 s"
+  },
+  "run_20261213_173715": {
+    "result": "GOAL (in box)",
+    "miss": "awesome: passed the right-sloping diagonal wall that r3 failed on (r3, r6, r7 all stuck there); wide right route",
+    "note": "r8 ft_comb1thr_e9_s1, layout H14-like right-sloping wall, land 3.15, max-time 35, battery 3.83 V; 0 flips; inference 19.7 ms mean (max 120)"
+  },
+  "run_20261213_174039": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 35, battery 3.76 V; 0 flips, long left sidestep at start"
+  },
+  "run_20261213_174423": {
+    "result": "miss (stuck near start, time limit)",
+    "miss": "stuck at 0.2 m for ~21 s oscillating, then slid far right, reached 1.14 m at 35 s",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 35, battery 3.72 V (low); 31 L/R flips; Mac on battery 22%"
+  },
+  "run_20261213_174907": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits; beat a layout r3 couldn't do; committed right immediately",
+    "note": "r8 ft_comb1thr_e9_s1, same layout as the stuck run_20261213_174423, land 3.15, max-time 50, battery 4.13 V; 0 flips"
+  },
+  "run_20261213_175340": {
+    "result": "GOAL (in box)",
+    "miss": "epic: no hits, great motion, great landing",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 50, battery 4.01 V; 2 flips"
+  },
+  "run_20261213_175713": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits; hesitated ~16 s near the start (0.4-0.57 m) before committing left; 37 s",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 50, battery 3.90 V; 19 L/R flips; would have timed out at 35 s"
+  },
+  "run_20261213_180048": {
+    "result": "miss (5 ft right)",
+    "miss": "landed about 5 ft right of the box; went wide right round the poles and flew straight on the far right, only started correcting at the box line",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 50, battery 3.81 V; 3 flips; Mac on battery 15% (184 ms spike)"
+  },
+  "run_20261213_180351": {
+    "result": "GOAL (1 ft left of centre)",
+    "miss": "navigated well; strong oscillation over the box (~16 s, 3.03-3.12 m) before landing 1 ft left of centre",
+    "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 50, battery 3.75 V; 28 L/R flips; Mac on battery 14%"
   }
 }
