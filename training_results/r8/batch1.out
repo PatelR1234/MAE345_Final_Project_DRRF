@@ -1,0 +1,10 @@
+16:32:56 start ft_comb1thr_e9_rob_ls2_s0
+16:40:04 done ft_comb1thr_e9_rob_ls2_s0 (0)
+16:40:04 start ft_oth1thr_e9_rob_ls2_s0
+16:50:26 done ft_oth1thr_e9_rob_ls2_s0 (0)
+16:50:26 start ft_comb1thr_e9_rob_ls2_s1
+16:57:31 done ft_comb1thr_e9_rob_ls2_s1 (0)
+16:57:31 start ft_oth1thr_e9_rob_ls2_s1
+17:08:10 done ft_oth1thr_e9_rob_ls2_s1 (0)
+17:08:10 training finished; benchmarking
+17:12:38 r8 batch1 finished

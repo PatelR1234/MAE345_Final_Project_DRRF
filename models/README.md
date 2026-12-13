@@ -91,6 +91,13 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r8 model (`r8__*.pt`): Dec 13 2026, RTX 4070: best of r8, not flown yet
+
+`r8__ft_comb1thr_e9_rob_ls2_s1.pt`: the r3 recipe on staff + own + 11 demos a third group recorded in ANOTHER ROOM
+(held-out run). +12-15 net turns on that room's unseen trials (62.4 vs ~47 for r3), level with r3 in our room (other
+team 61.5 vs 62.2, own 58.8 vs 59.0); slightly weaker on re-coloured frames. Details: `training_results/r8/SUMMARY.md`.
+Fly order unchanged until the r9 / all-data results.
+
 ## r7 model (`r7__*.pt`): Dec 13 2026, RTX 4070: best of r7, NOT recommended over r3 / r6
 
 `r7__ft_othown2_e9_rob_ls2_s0.pt`: the r3 recipe on staff + own x2 + the other team's 52 trials (held-out run).
