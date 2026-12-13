@@ -67,6 +67,12 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   (demo-format folder in `flight_logs/`, settings + stop reason in its metadata.json, battery `vbat` per step).
   Safety checks: estimator wait times out at 30 s; arming confirmed via `supervisor.info`; aborts if height <0.3 m
   after takeoff; stops when telemetry stops for 1 s (radio link lost).
+- `ai_outputs/evaluate_policies.py` (Dec 13): benchmark any number of checkpoints on `train_data/heldout` + `heldout_other`
+  (+ `--val-split DIR`): loss/acc, per-class P/R + confusion, turn recall / same-way / wrong-way, action mix, jitter, flight-mode
+  (mask + EMA 0.7) versions, 6 perturbations (dark, bright, hue, chswap, static, analog scanline), CPU latency; SEEN flag for
+  `*_all` training data. Ranks by net correct turns (same - wrong), since wrong-way alone rewards never turning.
+- `ai_outputs/hil_dry_run.py` (Dec 13): hand-held receiver test with fly_policy's camera / PolicyRunner / static hold, annotated
+  live preview, `eval_videos/hil/<time>/` (preview.mp4, steps.csv, summary.json); `--source` replays saved frames.
 - `ai_outputs/flight_summary.py`: builds `flight_logs/FLIGHTS.md` + `flights.csv` from every `flight_logs/run_*` and
   `flight_logs/notes.json` (what was seen: result, miss). `--last --result ... --miss ... --note ...` annotates a run.
 - `ai_outputs/run_through.py`: guided steps for a flight session (camera live view with crop line -> `fly_policy.py --dry-run`

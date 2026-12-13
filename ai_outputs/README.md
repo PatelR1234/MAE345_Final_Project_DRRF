@@ -8,6 +8,8 @@ Written with Claude. They import `dataloader.py` from the repo root, and default
 | `train.py` | Trains on `il_dataset/`, saves `checkpoints/<name>.pt` (weights + data stats + config) |
 | `evaluate.py` | Replays validation demos through the policy offline: accuracy + overlay videos |
 | `fly_policy.py` | Flies the policy (or `--dry-run`: camera + model only, no drone) |
+| `evaluate_policies.py` | Demo-day benchmark of many checkpoints on the same held-out frames (own + other team's, `--val-split DIR` = the dataloader's val trials): loss, accuracy, per-class P/R + confusion, turn recall / same-way / wrong-way (straight-flight collapse), predicted vs pilot action mix, jitter, the same after the flight mask + EMA, under lighting / recolour / static / analog scanline perturbations, CPU latency. Marks checkpoints that trained on a set as SEEN. -> `training_results/benchmark/<time>/` |
+| `hil_dry_run.py` | Hand-held check with the receiver (motors never armed): live annotated preview (command, probabilities, latency, the network's input, HOLD on static), saves `preview.mp4` + `steps.csv` + `summary.json` to `eval_videos/hil/`. `--source DIR\|video` replays recorded frames without hardware |
 | `flight_summary.py` | One table of every recorded flight (`flight_logs/FLIGHTS.md`, `flights.csv`) + your notes |
 | `run_through.py` | Guided camera check -> dry run -> test flight -> full-course flights |
 | `merge_demos.py` | Builds `train_data/<name>`: staff + own demos (own trial N -> 100+N, repeats 200+N...), mid-flight idle / backward dropped, own 8 19 30 41 held out to `train_data/heldout` |
@@ -21,6 +23,8 @@ Written with Claude. They import `dataloader.py` from the repo root, and default
 python dataloader.py                                   # data check (once)
 python ai_outputs/train.py --name r18                             # ResNet-18 classifier, 20 epochs
 python ai_outputs/evaluate.py --ckpt checkpoints/r18.pt --video   # eval_videos/trial_XX.mp4: green = pilot, red = policy
+python ai_outputs/evaluate_policies.py models/r3__*.pt models/r6__*.pt            # benchmark table, clean + perturbed
+python ai_outputs/hil_dry_run.py --checkpoint models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --camera 0 --duration 60   # walk it through the course, live preview
 python ai_outputs/fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --dry-run     # hold the drone, walk it through the course
 python ai_outputs/fly_policy.py --ckpt checkpoints/r18.pt --camera 1 --group 7 --record
 python analyze_il_data.py flight_logs/run_...          # video + plots of the policy's flight
