@@ -264,6 +264,7 @@ the opposite way.
   68.8 at 9, 69.3 at 12, 68.8 at 15 of a 15-epoch schedule); 20 epochs plateaus (wrong-way 5.3%, pole agreement 68.7) while our held-out pole agreement
   keeps falling (64.2), so 15 is the stopping point. Cost: lower pole agreement under our synthetic corruptions
   (robust poles 63.8 vs 65.5), the metric that preferred r4.
+- 15 epochs with weaker augmentation (`--aug-strength 0.6`, 3 seeds, batch 4): wrong-way out of team 4.5% (3.5 / 3.7 / 6.2) vs 7.0%, pole agreement 69.8 vs 68.0, but other-team steer_final 81.5 vs 84.8 (weaker aim at the box) and robust / unseen 73.5 / 71.3 vs 73.9 / 72.2. Promising next recipe (all-data version + more seeds); no model copied.
 - SWA (averaging the last epochs' weights) and weight decay 0.05: no gain beyond seed noise.
 - Replay of the Dec 10 misses (`replay_flights.py`, Dec 10 frames from `MAE345_flight_data_2026-12-10.zip`; `training_results/r6/replay_dec10.txt`): toward the box r3 pick 95.4%, r4 pick 95.6%, r6 alldata_s20 94.7% / s21 95.4% / s0 94.5%, r5 91.0-91.4%, never away. It can't separate r3 from r4 either (r4 flew worse), so it only rules out models that stop aiming at the box.
 - Copied: `r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` (wrong-way 5.8%, pole agreement 67.6), `_alldata_s21.pt` (8.3%,

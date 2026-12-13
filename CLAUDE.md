@@ -219,7 +219,8 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   plus `--ensemble`. `train.py --save-every` saves every epoch. Findings (Codevilla 2018/2019 motivated): our held-out
   set can't tell r3 from r4, the other team's can, and it matches the Dec 12 flights (wrong-way r3 8.7% vs r4 13.2%
   over 6 seeds each; flown r3 9.5%, r4 13.4%). Stronger aug and the consistency loss hurt out of team; 15 epochs
-  instead of 9 helps (7.0%, pole agreement 68.0 vs 66.0, 4 seeds); SWA and weight decay = noise. Rank new recipes by
+  instead of 9 helps (7.0%, pole agreement 68.0 vs 66.0, 4 seeds); SWA and weight decay = noise. 15 epochs at `--aug-strength 0.6`: wrong-way 4.5% (3 seeds) but weaker
+  box aim: next recipe to try (no all-data model yet). Rank new recipes by
   other-team wrong-way over >= 4 seeds, not by our held-out score. Flight-test next to the r3 pick:
   `models/r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` (not flown yet). Dec 10 replay (frames now on the Zenbook): every r3-r6
   model 91-96% toward the box, r4 included: that replay can't rank flight quality.

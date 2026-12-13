@@ -48,6 +48,7 @@ held-out demos (r4 even a little higher under corruptions).
    keeps falling (64.2), so 15 epochs is the stopping point.
    Cost: lower pole agreement under our synthetic corruptions (robust poles ~63.8 vs 65.5, unseen ~59.7 vs 62.1 for r3 s2);
    finding 1 says that metric rewarded the model that flew worse, so this is a trade to check in flight.
+   15 epochs with weaker augmentation (`--aug-strength 0.6`, 3 seeds, batch 4): wrong-way out of team 4.5% (3.5 / 3.7 / 6.2) vs 7.0%, pole agreement 69.8 vs 68.0, but other-team steer_final 81.5 vs 84.8 (weaker aim at the box) and robust / unseen 73.5 / 71.3 vs 73.9 / 72.2. Promising next recipe (all-data version + more seeds); no model copied.
 4. **SWA / weight averaging: no gain** beyond seed noise (swa5-9 and swa8-15 vs the last epoch, 8 runs).
    Weight decay 0.05 (1 seed): 67.1 other poles, within noise of the default.
 5. Seed noise is large (other-team wrong-way 5.6-10% within one recipe): compare recipes over >= 4 seeds.
