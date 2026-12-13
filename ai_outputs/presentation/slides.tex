@@ -1,0 +1,209 @@
+% MAE345 final project: demo-day slides (4-5 slides on the technical approach, README section 8).
+% Build: python ai_outputs/presentation/make_figures.py, then from ai_outputs/presentation:
+%   pdflatex slides.tex   (or: tectonic slides.tex)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}\insertframenumber\,/\,\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\definecolor{ink}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{1A9850}
+\definecolor{warn}{HTML}{D73027}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{itemize items}{\small$\bullet$}
+\addtobeamertemplate{itemize/enumerate body begin}{}{\setlength{\itemsep}{1pt}}
+\newcommand{\good}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\bad}[1]{\textcolor{warn}{\textbf{#1}}}
+
+\title{Flying a Crazyflie Through Poles From Its Camera Alone}
+\subtitle{Behavior cloning with a MobileNetV3 classifier}
+\author{Team DRRF}
+\institute{MAE 345 Final Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \centering\small
+  Final model: \good{through the course on 28 / 33 test flights}, 20+ layouts, low light included (21 also in the box)
+\end{frame}
+
+% ---------------------------------------------------------------- 1. Model
+\begin{frame}{Model: a small CNN that keeps \emph{where} the pole is}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=ink, rounded corners=3pt, fill=ink!6, align=center, font=\scriptsize,
+                  minimum height=1.15cm, text width=1.8cm},
+      key/.style={box, fill=accent!15, draw=accent},
+      arr/.style={-{Stealth[length=2mm]}, thick, ink}, node distance=0.32cm]
+    \node[box] (cam) {FPV frame\\640$\times$480};
+    \node[box, right=of cam] (pre) {crop top 110 rows\\resize 144$\times$256\\ImageNet norm};
+    \node[box, right=of pre] (bb) {MobileNetV3-Small\\ImageNet\\pretrained};
+    \node[key, right=of bb] (pool) {1$\times$1 conv +\\\textbf{3$\times$4 spatial\\grid pool}};
+    \node[box, right=of pool] (head) {MLP\\6-way softmax};
+    \node[box, right=of head] (out) {mask + EMA 0.7\\argmax $\rightarrow$\\0.2 m/s command};
+    \foreach \a/\b in {cam/pre, pre/bb, bb/pool, pool/head, head/out} \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}
+
+  \vspace{0.45cm}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}\small
+        \item Actions: forward, left, right, forward-left, forward-right (hover is masked out in flight)
+        \item \textbf{Classification}, not regression: in flight, regression steered weakly (max $|v_y|$ 0.15 m/s)
+              and missed the box by 0.6 m
+        \item Spatial grid pool, not global average pool: global pooling throws away \emph{where} the obstacle is
+              (39\% vs 89\% val on a synthetic test)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}\small
+        \item 1.17 M parameters, 4.8 MB
+        \item \textbf{13.7 ms / frame} on a laptop CPU (p95 18.8 ms), well under the 50 ms budget at 20 Hz
+        \item Same preprocessing function in training and in flight
+        \item Image only: no position state, so it can't memorize pole layouts
+        \item ResNet-18 was slower (27--50 ms) and 4 pts worse
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. Data
+\begin{frame}{Data: 41 of our own demos on our course}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        source & demos & steps \\
+        \midrule
+        Staff (several pilots) & 38 & 13{,}733 \\
+        \textbf{Our demos on our course} & \textbf{41} & 15{,}103 \\
+        \textcolor{gray}{Failure-case demos (next)} & \textcolor{gray}{27} & \textcolor{gray}{11{,}794} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.35cm}
+      \textbf{Why we needed them.} Trained on staff demos only, the policy got through our first course
+      (7 / 7) but \bad{never aimed for the goal box} (2 / 7 in it). Replaying the misses, the box was always in
+      view and the model leaned the right way (P(toward box) 0.2--0.3), but \emph{forward} (0.5--0.6) won every time.
+      Our demos also cover our room, lighting and many more pole layouts.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \footnotesize
+      \textbf{How we flew them}
+      \begin{itemize}\footnotesize
+        \item Same keys as in flight: \texttt{w}/\texttt{a}/\texttt{d} + diagonals, no yaw or hover
+        \item One consistent style: curve around poles while moving forward
+        \item Starts within $\pm$0.15 m of center; steer onto the box and land \emph{over} it
+      \end{itemize}
+      \textbf{Cleaning}
+      \begin{itemize}\footnotesize
+        \item Dropped 2 incomplete demos, 2{,}447 mid-flight hover steps, 31 backward-key steps
+        \item Cropped to 110 rows (same as staff); mirror augmentation flips $v_y$
+        \item 4 demos held out for model selection
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. Training
+\begin{frame}{Training and checkpoint selection}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \textbf{Final recipe} (\texttt{r3}): fine-tune our staff-only model on staff + own demos
+      \begin{itemize}
+        \item Cross-entropy, label smoothing 0.2, $\sqrt{\cdot}$ inverse-frequency class weights
+        \item AdamW, lr $10^{-4}$ (backbone $\times$0.3), weight decay $10^{-4}$, dropout 0.3, cosine schedule, batch 64
+        \item 9 epochs, $\approx$36 s / epoch on an RTX 4070
+        \item Mirror images (flip $v_y$) + \textbf{robust augmentation} for the lighting / colour flights:
+              brightness, gamma, white balance, hue, shadows, blur, noise, analog static, lens distortion, tilt
+      \end{itemize}
+      \vspace{0.1cm}
+      \textbf{Picking a checkpoint}
+      \begin{enumerate}
+        \item Score 4 held-out own demos, clean + 7 corruptions
+        \item Replay the real missed flights (right)
+        \item A/B test flights, then retrain the winner on all data
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{fig_replay.pdf}
+
+      \raggedright\scriptsize Replay of the Dec 10 misses (open loop): 9.5\% $\rightarrow$ 95\% of final-approach
+      frames now steer toward the box. It can't rank models, though: \texttt{r4} tops it and flew worse.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. What we tried
+\begin{frame}{What we tried: 350+ training runs on three laptops}
+  \footnotesize
+  \begin{tabular}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
+    \toprule
+    tried & outcome \\
+    \midrule
+    Regression vs classification & +2.8 pts offline, but \bad{flew worse} (weak, late steering) \\
+    ResNet-18, small CNN; label shift, class weights, regularization & worse ($-$4 / $-$3.6 pts) or no gain \\
+    EMA smoothing of the probabilities & +0.6 pts, less dithering: kept (0.7) \\
+    From scratch vs fine-tune; own demos $\times$1 / $\times$3 / $\times$5 & aim at the box $\leftrightarrow$ pole avoidance trade-off;
+      \good{fine-tune, $\times$1} best balance \\
+    Stronger aug + consistency loss (\texttt{r4}) & slightly better on our offline robustness test, \bad{worse in flight} (3 / 9 in box, 3 pole contacts) \\
+    15 epochs instead of 9 (\texttt{r6}) & better offline, \bad{stuck twice} where \texttt{r3} got through \\
+    Other groups' demos (\texttt{r5}, \texttt{r7}, \texttt{r8}) & no better in flight; found a \textbf{hover bias bug} \\
+    Synthetic re-rendered demos, model soups, SWA, cutout, distillation & within seed noise \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.1cm}
+  \textbf{Lesson:} no offline test picked the best flier. Another team's demos separated \texttt{r3} from \texttt{r4}
+  (wrong-way turns \good{8.7\%} vs \bad{13.2\%}), but rated \texttt{r6} better than \texttt{r3}, and \texttt{r6} got stuck in flight.
+  Head-to-head test flights made the final call.
+\end{frame}
+
+% ---------------------------------------------------------------- 5. Flight results
+\begin{frame}{In flight: \texttt{r3} got through 28 of 33 test flights}
+  \centering
+  \includegraphics[width=0.74\textwidth]{fig_paths.pdf}
+
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        model & flights & through & in box & contact \\
+        \midrule
+        staff only (Dec 10) & 7 & 7 & 2 & 0 \\
+        \texttt{r4} (Dec 12) & 9 & 7 & 3 & 3 \\
+        \texttt{r6} (Dec 13) & 5 & 2 & 1 & 0 \\
+        \texttt{r5}, \texttt{r7}, other (Dec 13) & 5 & 2 & 2 & 3 \\
+        \textbf{\texttt{r3}, final (Dec 12--13)} & \textbf{33} & \good{28} & \textbf{21} & 6 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.1cm}
+      \textcolor{gray}{Through = $\geq$ 2.5 m forward, past every pole (full credit); in box = bonus. EMA 0.7, land 3.15 m, 35 s limit.}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{itemize}\scriptsize
+        \item Handles low light (2 / 2 through), an offset + yawed start, slaloms, a V slot, a tight pole cluster
+        \item Fails like every model: two equal narrow gaps, sloping pole walls, sideways moves into unseen poles,
+              dithering before the box. Next: 27 expert demos of these cases
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
