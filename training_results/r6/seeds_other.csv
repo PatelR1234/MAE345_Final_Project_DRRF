@@ -1,0 +1,26 @@
+name,gap,own_score,own_side,own_side_poles,own_steer_final,own_nll,own_conf,own_flip,own_pilot_flip,oth_score,oth_side,oth_side_poles,oth_steer_final,oth_nll,oth_conf,oth_flip,oth_pilot_flip,ckpts,scored_at
+ft_comb1_e9_rob_ls2_s0,,,,,,,,,,80.7,75.0,66.9,86.4,1.347,0.386,1.12,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s0.pt,2026-12-13 10:33
+ft_comb1_e9_rob_ls2_s1,,,,,,,,,,79.8,74.3,66.3,85.3,1.333,0.387,1.12,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s1.pt,2026-12-13 10:33
+ft_comb1_e9_rob_ls2_s10,,,,,,,,,,80.55,74.4,65.3,86.7,1.336,0.388,1.07,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s10.pt,2026-12-13 10:34
+ft_comb1_e9_rob_ls2_s11,,,,,,,,,,79.25,74.3,66.5,84.2,1.353,0.385,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s11.pt,2026-12-13 10:34
+ft_comb1_e9_rob_ls2_s13,,,,,,,,,,79.85,74.4,66.3,85.3,1.337,0.385,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s13.pt,2026-12-13 10:35
+ft_comb1_e9_rob_ls2_s14,,,,,,,,,,79.1,74.0,65.6,84.2,1.348,0.384,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s14.pt,2026-12-13 10:35
+ft_comb1_e9_rob_ls2_s16,,,,,,,,,,80.35,75.1,66.8,85.6,1.33,0.387,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s16.pt,2026-12-13 10:36
+ft_comb1_e9_rob_ls2_s17,,,,,,,,,,78.6,74.0,65.6,83.2,1.334,0.391,1.12,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s17.pt,2026-12-13 10:37
+ft_comb1_e9_rob_ls2_s19,,,,,,,,,,79.25,74.5,66.5,84.0,1.34,0.391,0.84,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s19.pt,2026-12-13 10:38
+ft_comb1_e9_rob_ls2_s2,,,,,,,,,,80.3,74.7,66.1,85.9,1.336,0.388,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s2.pt,2026-12-13 10:39
+ft_comb1_e9_rob_ls2_s20,,,,,,,,,,76.3,73.0,64.8,79.6,1.354,0.386,0.84,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s20.pt,2026-12-13 10:39
+ft_comb1_e9_rob_ls2_s22,,,,,,,,,,78.65,74.4,66.5,82.9,1.334,0.386,0.79,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s22.pt,2026-12-13 10:40
+ft_comb1_e9_rob_ls2_s23,,,,,,,,,,79.35,74.2,65.8,84.5,1.348,0.389,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s23.pt,2026-12-13 10:40
+ft_comb1_e9_rob_ls2_s25,,,,,,,,,,77.4,73.3,65.1,81.5,1.347,0.388,0.79,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s25.pt,2026-12-13 10:40
+ft_comb1_e9_rob_ls2_s26,,,,,,,,,,79.9,73.9,65.1,85.9,1.335,0.387,0.9,0.45,checkpoints/r3__ft_comb1_e9_rob_ls2_s26.pt,2026-12-13 10:41
+ft_comb1_e9_rob2_cons_s0,,,,,,,,,,79.9,73.4,64.3,86.4,1.353,0.377,0.79,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s0.pt,2026-12-13 10:41
+ft_comb1_e9_rob2_cons_s1,,,,,,,,,,79.4,72.9,63.3,85.9,1.367,0.37,1.01,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s1.pt,2026-12-13 10:41
+ft_comb1_e9_rob2_cons_s10,,,,,,,,,,80.15,73.3,63.1,87.0,1.363,0.374,0.9,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s10.pt,2026-12-13 10:42
+ft_comb1_e9_rob2_cons_s11,,,,,,,,,,78.9,71.7,61.3,86.1,1.361,0.372,0.79,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s11.pt,2026-12-13 10:43
+ft_comb1_e9_rob2_cons_s13,,,,,,,,,,78.95,71.8,61.5,86.1,1.357,0.375,0.73,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s13.pt,2026-12-13 10:43
+ft_comb1_e9_rob2_cons_s14,,,,,,,,,,80.1,73.5,64.1,86.7,1.359,0.37,0.9,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s14.pt,2026-12-13 10:44
+ft_comb1_e9_rob2_cons_s16,,,,,,,,,,79.55,73.8,64.6,85.3,1.351,0.374,0.56,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s16.pt,2026-12-13 10:44
+ft_comb1_e9_rob2_cons_s17,,,,,,,,,,79.4,73.5,64.4,85.3,1.368,0.371,0.67,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s17.pt,2026-12-13 10:45
+ft_comb1_e9_rob2_cons_s19,,,,,,,,,,79.7,73.3,64.1,86.1,1.365,0.371,0.96,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s19.pt,2026-12-13 10:46
+ft_comb1_e9_rob2_cons_s20,,,,,,,,,,80.05,73.4,64.1,86.7,1.363,0.369,0.73,0.45,checkpoints/r4__ft_comb1_e9_rob2_cons_s20.pt,2026-12-13 10:46

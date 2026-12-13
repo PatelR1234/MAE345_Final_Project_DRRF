@@ -297,6 +297,8 @@ def parse_args():
                    help='leave these trials out of training (e.g. oversampled copies of the val trials)')
     p.add_argument('--val-fraction', type=float, default=0.2)
     p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--save-every', action='store_true',
+                   help='also save every epoch as checkpoints/<name>_ep<k>.pt (learning curves, weight averaging)')
     p.add_argument('--num-workers', type=int, default=4)
     p.add_argument('--device', default='auto')
     p.add_argument('--init', default=None,
@@ -417,6 +419,9 @@ def main():
             best, best_conf = score, conf
             torch.save({'model': model.state_dict(), 'stats': stats, 'config': config,
                         'epoch': epoch, 'val': va, 'args': vars(args)}, ckpt_path)
+        if args.save_every:
+            torch.save({'model': model.state_dict(), 'stats': stats, 'config': config,
+                        'epoch': epoch, 'val': va, 'args': vars(args)}, out_dir / f"{args.name}_ep{epoch}.pt")
         print(f"epoch {epoch:3d}/{args.epochs}  "
               f"train loss {tr['loss']:.4f} acc {tr['acc']:.3f} | "
               f"val loss {va['loss']:.4f} acc {va['acc']:.3f} bal {va['balanced_acc']:.3f}  "

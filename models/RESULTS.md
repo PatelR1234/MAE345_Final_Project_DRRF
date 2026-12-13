@@ -236,3 +236,36 @@ Copied to `models/`:
 | `r5__ft_oth1own2_e9_r2c_alldata_s20.pt`, `_s21.pt` | same (83.3 / 83.1: not fair) | | | | | | | |
 
 Raw: `training_results/r5/` (SUMMARY.md, scores.csv, refs.csv, queue.log).
+
+## Round r6 (Zenbook, Dec 13 2026 10:20-12:30): overfitting check on another team's demos
+
+Why: r3 and r4 score the same on our held-out demos (r4 slightly better under corruptions), but r3 flew 7 / 8 and
+r4 3 / 7 with 2 pole hits (Dec 12). Literature: offline error predicts closed-loop driving only weakly, and a
+validation set from a different environment predicts it better (Codevilla et al. ECCV 2018); behaviour cloning
+overfits low-diversity data and varies a lot between seeds (Codevilla et al. ICCV 2019). So every r3 / r4 recipe
+checkpoint (none trained on other-team data) was rescored on the other team's 6 held-out demos with
+`ai_outputs/overfit_check.py`. Their pilot steers in 45% of pole-section frames vs our 30%, so the key metric is
+style-independent: **wrong-way** = of the pole-section frames where the pilot steered, % where the policy steered
+the opposite way.
+
+| recipe (other team's held-out demos, not trained on) | seeds | wrong-way | same way | pole agreement | our held-out score |
+|---|---|---|---|---|---|
+| r3: ft mnv3_all, robust aug, ls 0.2, 9 epochs | 6 (15 for agreement) | 8.7 +- 1.2 | 48.2 | 65.95 +- 0.67 | 74.9 |
+| r4: robust2 aug + consistency, 9 epochs | 6 (10) | **13.2 +- 1.6** | 42.7 | 63.48 +- 1.19 | 75.1 |
+| **r6: r3 recipe, 15 epochs** | 3 (4) | **7.0 +- 1.3** | 51.5 | **68.0 +- 0.9** | 74.6 |
+| flown r3 pick `r3__..._alldata_s21` (7 / 8 goals) | | 9.5 | 48.4 | 65.6 | |
+| flown r4 pick `r4__..._alldata_s20` (3 / 7 goals) | | 13.4 | 41.7 | 63.7 | |
+
+- The out-of-team test agrees with the flights; our held-out set does not (r3 69.2 vs r4 69.5 pole agreement;
+  wrong-way ~0% for every model there). Within r4, seeds better on our held-out poles are worse on theirs (r = -0.73).
+- Stronger augmentation generalises worse out of team (aug strength 0.6 / 1.0 / 1.5: 67.1 / 65.7 / 62.9 pole
+  agreement); r4's gains under our synthetic corruptions did not transfer.
+- Training longer is not overfitting: out-of-team pole agreement rises with epochs (seed 0: 63.9 at epoch 1, 66.9 at 5,
+  68.8 at 9, 69.3 at 12, 68.8 at 15 of a 15-epoch schedule); 20 epochs plateaus (wrong-way 5.3%, pole agreement 68.7) while our held-out pole agreement
+  keeps falling (64.2), so 15 is the stopping point. Cost: lower pole agreement under our synthetic corruptions
+  (robust poles 63.8 vs 65.5), the metric that preferred r4.
+- SWA (averaging the last epochs' weights) and weight decay 0.05: no gain beyond seed noise.
+- Replay of the Dec 10 misses (`replay_flights.py`, Dec 10 frames from `MAE345_flight_data_2026-12-10.zip`; `training_results/r6/replay_dec10.txt`): toward the box r3 pick 95.4%, r4 pick 95.6%, r6 alldata_s20 94.7% / s21 95.4% / s0 94.5%, r5 91.0-91.4%, never away. It can't separate r3 from r4 either (r4 flew worse), so it only rules out models that stop aiming at the box.
+- Copied: `r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` (wrong-way 5.8%, pole agreement 67.6), `_alldata_s21.pt` (8.3%,
+  65.3), `r6__ft_comb1_e15_rob_ls2_s0.pt` (5.6%, 68.8), `_s1.pt` (7.9%, 68.6). Details: `training_results/r6/SUMMARY.md`.
+

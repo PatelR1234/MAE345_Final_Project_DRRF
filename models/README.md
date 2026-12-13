@@ -91,6 +91,20 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r6 models (`r6__*.pt`): Dec 13 2026, RTX 4070
+
+The flight-tested r3 recipe trained 15 epochs instead of 9. On another team's demos (never trained on: the closest
+offline stand-in for a new layout) they steer the wrong way around poles less often than the r3 pick (5.8% vs 9.5%;
+r4, which flew worse, 13.4%), at the same score on our held-out demos (last section of `RESULTS.md`).
+**Not flown yet: flight-test next to the r3 pick** (same command, swap `--ckpt`).
+
+| file | data | other-team wrong-way | other-team pole agreement |
+|---|---|---|---|
+| `r6__ft_comb1_e15_rob_ls2_alldata_s20.pt` | staff + all own demos | 5.8% | 67.6 |
+| `r6__ft_comb1_e15_rob_ls2_alldata_s21.pt` | same, other seed | 8.3% | 65.3 |
+| `r6__ft_comb1_e15_rob_ls2_s0.pt`, `_s1.pt` | without the 4 held-out own demos | 5.6%, 7.9% | 68.8, 68.6 |
+| (flown) `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`, 7 / 8 goals | | 9.5% | 65.6 |
+
 ## r5 models (`r5__*.pt`): Dec 13 2026 overnight, RTX 4070
 
 r4 recipe plus the other team's 58 usable demos (`all_traj.zip`; more pole layouts and colours). Slightly better than r4
@@ -194,6 +208,10 @@ To flight-test the Dec 11 retrained models, swap the `--ckpt` (numbers: last sec
 
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__scratch_comb1_e7_s12.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
     python ai_outputs/fly_policy.py --ckpt models/asuszenbook__ft_comb3_e3_s2.pt --group 3 --camera 0 --smooth 0.7 --land-distance 2.7 --max-time 25 --record
+
+Dec 13 r6 model (r3 recipe, 15 epochs; fewest wrong-way moves on the other team's demos; not flown yet):
+
+    python ai_outputs/fly_policy.py --ckpt models/r6__ft_comb1_e15_rob_ls2_alldata_s20.pt --group 3 --camera 0 --smooth 0.7 --land-distance 3.0 --max-time 25 --record
 
 Dec 13 r5 models (+ the other team's demos; offline only, not flown yet):
 

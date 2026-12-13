@@ -1,0 +1,8 @@
+runs: [('163033', 'GOAL (landed in box)'), ('163350', 'miss (left of box)'), ('164722', 'GOAL (perfect)'), ('164855', 'miss (slightly short + left)'), ('165325', 'miss (short + left)'), ('170917', 'miss (right of box)'), ('171039', 'miss (right of box)')]
+r3__ft_comb1_e9_rob_ls2_alldata_s21.pt     misses: toward box  95.4%  away   0.0%   per run (toward/away) 95/0 100/0 100/0 93/0 89/0   goal runs steer 85%
+r4__ft_comb1_e9_rob2_cons_alldata_s20.pt   misses: toward box  95.6%  away   0.0%   per run (toward/away) 95/0 100/0 100/0 95/0 88/0   goal runs steer 87%
+r5__ftr4_othown2_e4_r2c_alldata_s20.pt     misses: toward box  91.4%  away   0.0%   per run (toward/away) 94/0 100/0 100/0 78/0 85/0   goal runs steer 86%
+r5__ft_oth1own2_e9_r2c_alldata_s20.pt      misses: toward box  91.0%  away   0.0%   per run (toward/away) 93/0 100/0 100/0 78/0 84/0   goal runs steer 86%
+r6__ft_comb1_e15_rob_ls2_alldata_s20.pt    misses: toward box  94.7%  away   0.0%   per run (toward/away) 95/0 100/0 100/0 92/0 87/0   goal runs steer 86%
+r6__ft_comb1_e15_rob_ls2_alldata_s21.pt    misses: toward box  95.4%  away   0.0%   per run (toward/away) 95/0 98/0 100/0 95/0 89/0   goal runs steer 85%
+r6__ft_comb1_e15_rob_ls2_s0.pt             misses: toward box  94.5%  away   0.0%   per run (toward/away) 95/0 100/0 100/0 91/0 87/0   goal runs steer 85%

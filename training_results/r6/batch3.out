@@ -1,0 +1,12 @@
+11:42:52 start r3_e15_alldata_s20
+11:56:21 done r3_e15_alldata_s20 (0)
+11:56:21 start r3_e15_alldata_s21
+r3_e15_alldata_s20                   oth opp  5.8 steer_poles 50.7 rate 35.6 | own  84.5 (poles 82.8 nll 1.07 flip 0.49)  other  80.5 (poles 67.6 steer 85.6 nll 1.32 flip 0.84)  gap   4.1  (35s)
+12:08:41 done r3_e15_alldata_s21 (0)
+12:08:41 start lc_r3_e20_s0
+r3_e15_alldata_s21                   oth opp  8.3 steer_poles 48.6 rate 37.2 | own  84.0 (poles 81.2 nll 1.08 flip 0.49)  other  78.5 (poles 65.3 steer 83.2 nll 1.33 flip 1.24)  gap   5.5  (36s)
+12:22:19 done lc_r3_e20_s0 (0)
+lc_r3_e20_s0_ep12                    oth opp  5.6 steer_poles 55.3 rate 37.5 | own  74.7 (poles 63.1 nll 1.36 flip 0.49)  other  80.8 (poles 69.8 steer 85.3 nll 1.35 flip 1.01)  gap  -6.2  (26s)
+lc_r3_e20_s0_ep15                    oth opp  5.3 steer_poles 53.0 rate 36.2 | own  73.7 (poles 63.8 nll 1.34 flip 0.49)  other  80.5 (poles 68.8 steer 85.1 nll 1.31 flip 0.84)  gap  -6.9  (26s)
+lc_r3_e20_s0_ep20                    oth opp  5.3 steer_poles 52.3 rate 35.7 | own  74.8 (poles 64.2 nll 1.34 flip 0.49)  other  79.7 (poles 68.7 steer 83.7 nll 1.32 flip 0.84)  gap  -4.8  (26s)
+12:23:41 batch3 finished
