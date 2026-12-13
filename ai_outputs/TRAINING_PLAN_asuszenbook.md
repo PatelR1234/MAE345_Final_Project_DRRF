@@ -46,14 +46,23 @@ new demos can:
 
 ### Recipes (all classify mnv3, crop 110, `--aug robust --label-smoothing 0.2 --no-hover-weight`)
 `--no-hover-weight` is needed: r7 showed the hover bias grows with dataset size (r7: 37% hover predictions).
+The Mac's 1-epoch test run (below) confirmed it: 0% hover predictions.
+
+**How much weight the expert demos get.** One copy is 10.1k frames, about as many as all 37 earlier own demos
+(11.3k); staff = 13.7k. Expert share of the training frames: ×1 = 29%, **×2 = 45%**, ×3 = 55%, ×5 = 67%.
+- Past ~50% the old demos stop dominating, and r3's general flying is what we must keep.
+- ×5 is dropped.
+- ×2 is the main bet: the expert demos are full course flights by the same pilot, so they are good general data
+  as well as the hard cases.
 
 | run | start | data | lr / epochs | what it tests |
 |---|---|---|---|---|
-| `r10a_ftr3_exp3_e4` | **the r3 pick** (`--init models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`) | staff + own ×1 + expert ×3 | 5e-5 / 4 | keep r3's flying, add the new cases (main bet) |
-| `r10b_ftr3_exp5_e4` | the r3 pick | staff + own ×1 + expert ×5 | 5e-5 / 4 | more weight on the new cases |
-| `r10c_ftall_exp3_e9` | `models/mnv3_all.pt` (r3's own recipe, lr 1e-4) | staff + own ×1 + expert ×3 | 1e-4 / 9 | r3's recipe re-run with the new data |
+| `r10a_ftr3_exp2_e4` | **the r3 pick** (`--init models/r3__ft_comb1_e9_rob_ls2_alldata_s21.pt`) | staff + own ×1 + expert ×2 | 5e-5 / 4 | keep r3's flying, add the new cases (main bet) |
+| `r10b_ftr3_exp3_e4` | the r3 pick | staff + own ×1 + expert ×3 | 5e-5 / 4 | more weight on the new cases |
+| `r10c_ftall_exp2_e9` | `models/mnv3_all.pt` (r3's own recipe, lr 1e-4) | staff + own ×1 + expert ×2 | 1e-4 / 9 | r3's recipe re-run with the new data |
 
-- 2 seeds each (0, 1) as held-out runs (own 8 19 30 41 + expert 52 65 left out).
+- **4 seeds each (0-3)** as held-out runs, with own 8 19 30 41 and expert 52 65 left out. r6 found that seed noise
+  hides recipe differences under 4 seeds. Runs are short: ~1-1.5 min per epoch on the 4070 (~45k frames; the Mac took 182 s), so all 12 runs take about 1.5 h.
 - Then the all-data version of the best recipe (seeds 20, 21; `--holdout` and `--expert-holdout` with no numbers).
 - **Not** the other team's data, robust2 or consistency: r5-r7 found none of them helped in flight.
 - Round r8 (the Zenbook's, `training_results/r8/`, third group's demos from another room) is separate and not flown;
@@ -61,34 +70,83 @@ new demos can:
 
 ```
 set PY=C:\Users\patel\miniconda3\envs\mae345\python.exe
+%PY% ai_outputs\merge_demos.py --out train_data\exp2 --expert-from 44 --expert-repeat 2 --exclude 56 --expert-holdout 52 65
 %PY% ai_outputs\merge_demos.py --out train_data\exp3 --expert-from 44 --expert-repeat 3 --exclude 56 --expert-holdout 52 65
-%PY% ai_outputs\merge_demos.py --out train_data\exp5 --expert-from 44 --expert-repeat 5 --exclude 56 --expert-holdout 52 65
 set FT=--arch mobilenet_v3_small --mode classify --train-all --device cuda --num-workers 12 --aug robust --label-smoothing 0.2 --no-hover-weight
-%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp3 --seed 0 --name r10__ftr3_exp3_e4_s0
-%PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp5 --seed 0 --name r10__ftr3_exp5_e4_s0
-%PY% -u ai_outputs\train.py %FT% --init models\mnv3_all.pt --lr 1e-4 --epochs 9 --data train_data\exp3 --seed 0 --name r10__ftall_exp3_e9_s0
+for %s in (0 1 2 3) do (
+  %PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp2 --seed %s --name r10__ftr3_exp2_e4_s%s > training_results\r10\logs\ftr3_exp2_e4_s%s.log 2>&1
+  %PY% -u ai_outputs\train.py %FT% --init models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt --lr 5e-5 --epochs 4 --data train_data\exp3 --seed %s --name r10__ftr3_exp3_e4_s%s > training_results\r10\logs\ftr3_exp3_e4_s%s.log 2>&1
+  %PY% -u ai_outputs\train.py %FT% --init models\mnv3_all.pt --lr 1e-4 --epochs 9 --data train_data\exp2 --seed %s --name r10__ftall_exp2_e9_s%s > training_results\r10\logs\ftall_exp2_e9_s%s.log 2>&1
+)
 ```
-Repeat with `--seed 1`, writing logs to `training_results\r10\logs\`. For the all-data folder:
-`merge_demos.py --out train_data\exp3_all --expert-from 44 --expert-repeat 3 --exclude 56 --holdout --expert-holdout`.
+(`mkdir training_results\r10\logs` first. In a .bat file write `%%s` instead of `%s`.)
+All-data folder for the final runs:
+`merge_demos.py --out train_data\exp2_all --expert-from 44 --expert-repeat 2 --exclude 56 --holdout --expert-holdout`
+(use the winning repeat). Building it doesn't touch `train_data\heldout_expert`.
+
+### Already checked on the Mac (Dec 13 evening)
+- `merge_demos.py` builds `exp3` and `exp3_all` correctly:
+  - `exp3`: 38 staff + 37 own + 25 expert ×3 trials, with 152 and 165 written to `heldout_expert`.
+  - `exp3_all`: 27 expert trials.
+- A 1-epoch `r10a`-style run (×3, seed 0, MPS, 182 s) loaded the r3 pick, kept its action set and crop, and put
+  weight 0 on hover.
+- Benchmark, clean frames, flight settings, net correct turns:
+
+| model | `heldout_expert` (52, 65) | `heldout` (own 8 19 30 41) |
+|---|---|---|
+| r3 pick | 40.9 (wrong-way 2.9) | SEEN (trained on them) |
+| r6 alldata_s20 | 44.6 | SEEN |
+| 1-epoch r10 test | **48.8** (wrong-way 0.0) | 68.0 (r7 table: r3 held-out run 59.0) |
+
+  The expert cases improved after one epoch, with no sign of forgetting. The full 4-epoch, 4-seed runs decide.
+  Note that r3 predicts hover on 10% of the expert frames (5% on ordinary ones): it hesitates exactly in these cases.
+- The r3 pick and the r6 all-data models were trained on `heldout`, so compare against the held-out r3 runs
+  (`r3__ft_comb1_e9_rob_ls2_s0`, `_s2`) there and on `heldout_other`.
 
 ### Score (rank by these, flights decide)
 ```
-%PY% -W ignore ai_outputs\evaluate_policies.py checkpoints\r10__*.pt models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt models\r3__ft_comb1_e9_rob_ls2_s0.pt ^
+%PY% -W ignore ai_outputs\evaluate_policies.py checkpoints\r10__*.pt models\r3__ft_comb1_e9_rob_ls2_alldata_s21.pt ^
+  models\r3__ft_comb1_e9_rob_ls2_s0.pt models\r3__ft_comb1_e9_rob_ls2_s2.pt ^
   --sets train_data\heldout train_data\heldout_other train_data\heldout_expert --out training_results\r10\benchmark
 ```
-- `heldout_expert` (trials 152, 165): **net correct turns must beat r3's clearly.** That's the point of r10.
-- `heldout_other` wrong-way must not rise above r3's (r6's finding: that set matched the flights). Same for
-  `heldout`: no more than ~2 points below r3. A model that learns the new cases but loses what r3 does well is a
-  step back.
-- Check the hover share in the report (r3 ~5%). It should stay low with `--no-hover-weight`.
+Rank recipes by their **mean over the 4 seeds**, not the best seed. Look at all perturbation conditions too
+(lighting and colour are demo-day flights).
+1. `heldout_expert`: net correct turns (flight settings) must beat the r3 pick's 40.9 clearly. That's the point
+   of r10. Only 2 demos, so use it to find a recipe that clearly helps, not to separate close ones.
+2. `heldout_other` wrong-way must not rise above the held-out r3 runs' (r6's finding: that set matched the
+   flights).
+3. `heldout`: net correct turns no more than ~2 points below the held-out r3 runs. A model that learns the new
+   cases but loses what r3 does well is a step back.
+4. Hover predictions stay near 0, and the turn-share columns show no collapse.
 
 ### Hand-off
-- Copy the best held-out run and the 2 all-data runs to `models/r10__*.pt`.
+- Copy the best held-out run and the 2 all-data runs of the winning recipe to `models/r10__*.pt`.
 - Write `training_results/r10/SUMMARY.md` with the table, commit, push.
-- The Mac flies them against r3 on the layouts r3 failed: tight 2-gap H4, the left and right sloping walls.
-  Then 3-4 of the layouts it passed, to check nothing got worse.
+- The Mac flies them against r3:
+  - First on the layouts r3 failed: tight 2-gap H4, the left- and right-sloping walls, a layout that made it hover
+    at the box.
+  - Then 3-4 layouts r3 passed, plus one low-light flight, to check nothing got worse.
+  - Alternate r10 / r3 on each layout, as on Dec 13. Same start spot, battery >= 3.9 V.
 - Fly command: `python ai_outputs/fly_policy.py --ckpt models/r10__<run>.pt --group 3 --camera 0 --smooth 0.7
   --land-distance 3.15 --max-time 35 --record`.
+
+### Why this recipe (practice behind it)
+- **Targeted data, not a new architecture.** Every model fails in the same places, so the error comes from what
+  the data covers, not the recipe (Ross et al. 2011, DAgger). The expert demos add labels for the states the policy
+  actually ends up in. If r10 still fails somewhere, the next step is the same again: put the drone where it
+  failed, fly from there, and record the correction (HG-DAgger style).
+- **Fine-tune the flight-tested model, replaying the old data** (rehearsal). Training on the new demos alone, or
+  with them dominating, risks catastrophic forgetting of what r3 already flies well. That's why the low lr
+  (5e-5), few epochs and ×2-×3 weight.
+- **Rank by out-of-team and failure-case sets, over several seeds.** r6: our ordinary held-out demos couldn't
+  tell r3 from r4, and one seed can mislead.
+- **Flights decide.** Offline scores never predicted the Dec 12-13 flight ranking on their own.
+- **A known limit: left/right ties.** Mirror augmentation stays on (the box is centred, so it's correct), but it
+  makes any near-symmetric scene, like two equal gaps, a 50/50 label by construction. Demos that commit early
+  shift the odds, but they can't remove an exact tie. If r10 still oscillates in front of equal gaps, the fix is
+  in flight, not in training: a small hysteresis in `fly_policy.py` (keep the current side unless the other side
+  wins by a margin). That's a Mac-side change; the earlier `--commit` rule blocked the other side outright and was
+  tried only once.
 
 ## What this machine tests
 Both laptops train **classification, `mobilenet_v3_small`, crop 110** (the setup of `models/mnv3_all.pt`, the model
