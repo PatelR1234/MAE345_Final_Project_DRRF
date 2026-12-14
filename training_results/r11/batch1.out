@@ -1,0 +1,33 @@
+19:21:21 start ftr8_exp2thr_both_e4_s0
+19:26:48 done ftr8_exp2thr_both_e4_s0 (0)
+19:26:48 start ftr8_exp2thr_rob_e4_s0
+19:31:35 done ftr8_exp2thr_rob_e4_s0 (0)
+19:31:35 start ftr3_exp2thr_both_e4_s0
+19:36:30 done ftr3_exp2thr_both_e4_s0 (0)
+19:36:30 start ftall_exp2thr_both_e12_s0
+19:49:41 done ftall_exp2thr_both_e12_s0 (0)
+19:49:41 start ftr8_exp2thr_both_e4_s1
+19:55:04 done ftr8_exp2thr_both_e4_s1 (0)
+19:55:04 start ftr8_exp2thr_rob_e4_s1
+20:00:22 done ftr8_exp2thr_rob_e4_s1 (0)
+20:00:22 start ftr3_exp2thr_both_e4_s1
+20:05:51 done ftr3_exp2thr_both_e4_s1 (0)
+20:05:51 start ftall_exp2thr_both_e12_s1
+20:20:30 done ftall_exp2thr_both_e12_s1 (0)
+20:20:30 start ftr8_exp2thr_both_e4_s2
+20:25:24 done ftr8_exp2thr_both_e4_s2 (0)
+20:25:24 start ftr8_exp2thr_rob_e4_s2
+20:30:16 done ftr8_exp2thr_rob_e4_s2 (0)
+20:30:16 start ftr3_exp2thr_both_e4_s2
+20:35:13 done ftr3_exp2thr_both_e4_s2 (0)
+20:35:13 start ftall_exp2thr_both_e12_s2
+20:48:29 done ftall_exp2thr_both_e12_s2 (0)
+20:48:29 start ftr8_exp2thr_both_e4_s3
+20:53:48 done ftr8_exp2thr_both_e4_s3 (0)
+20:53:48 start ftr8_exp2thr_rob_e4_s3
+20:59:09 done ftr8_exp2thr_rob_e4_s3 (0)
+20:59:09 start ftr3_exp2thr_both_e4_s3
+21:04:38 done ftr3_exp2thr_both_e4_s3 (0)
+21:04:38 start ftall_exp2thr_both_e12_s3
+21:19:21 done ftall_exp2thr_both_e12_s3 (0)
+21:25:00 r11 batch1 finished

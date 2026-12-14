@@ -118,6 +118,16 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r11 models (`r11__*.pt`): Dec 13 2026 night, RTX 4070: r8 + expert demos + `--aug both`, not flown yet
+
+Staff + own + expert demos ×2 + the third room, `--aug both` (adds back the RGB permutation), `--no-hover-weight`.
+No recipe passed every gate of the plan. All of them fix red/blue on our demos and reach expert net ~50 (r8 45.9),
+but they lose 3.5-5 points under hue shifts on the other team's demos and 3-6 on our held-out demos.
+Details: `training_results/r11/SUMMARY.md`.
+- `r11__ftr8_exp2thr_both_e4_alldata_s21.pt`: **fly first against r8** (fine-tuned r8, 4 epochs).
+- `r11__ftall_exp2thr_both_e12_alldata_s21.pt`: from mnv3_all, 12 epochs. Lowest other-team wrong-way (2.4%), passes the low-light gate.
+- `r11__ftr8_exp2thr_both_e4_s3.pt`, `r11__ftall_exp2thr_both_e12_s0.pt`: held-out runs.
+
 ## r10 models (`r10__*.pt`): Dec 13 2026 evening, RTX 4070: r3 + expert demos of its failure cases, not flown yet
 
 Fine-tune of the r3 pick (lr 5e-5, 4 epochs) on staff + own ×1 + expert demos 44-71 ×2, `--no-hover-weight`.

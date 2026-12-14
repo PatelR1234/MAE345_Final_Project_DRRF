@@ -253,6 +253,10 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   seeds), other-team wrong-way 3.5 vs 4.8, 0% hover. Expert ×3 = same, slightly worse elsewhere; r3's recipe from
   mnv3_all scores best on expert (50.8) but loses 5 net on our held-out demos. Fly next vs r3:
   `models/r10__ftr3_exp2_e4_alldata_s21.pt` (not flown).
+- **Zenbook round r11 (Dec 13 night, 20 runs, `training_results/r11/SUMMARY.md`)**: r8 / r3 / mnv3_all + expert ×2 + third room,
+  `--aug both`. No recipe passed every gate. `--aug both` fixes red/blue on our demos (r8 −3.6/−5.0 -> ~0), and expert net is
+  ~50 (r8 45.9). But every 0%-hover model (r10, r11) loses 3.5-5 under hue on the other team's demos, and third-room net
+  fell 62 -> 54. Fly next vs r8: `models/r11__ftr8_exp2thr_both_e4_alldata_s21.pt`, then `r11__ftall_exp2thr_both_e12_alldata_s21.pt`.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
