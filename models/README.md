@@ -149,6 +149,12 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## Own-data reinforcement (`own__*.pt`): Dec 14 2026 evening, not flown yet
+The l7 models + 3 epochs with one extra copy of all 69 of our recorded demos (trials 2-72). Other team's demos (the only fair
+set): **r11 +4.3** (`own__r11_ft_e3.pt`, best r11), r10 +1.6 (`own__r10_ft_e3.pt`); r12 no gain (keep `l7__r12_ft_e3.pt`);
+r8 loses 6 in the third room (keep `l7__r8_ft_e3.pt`). Soups (`own__*_soup_l7own.pt`) no better. Details: `training_results/own/SUMMARY.md`.
+Fly order: `l7__r12_ft_e3.pt` vs r12, then `own__r11_ft_e3.pt`, then `own__r10_ft_e3.pt` / `l7__r8_ft_e3.pt`.
+
 ## Layout-7 retrains (`l7__*.pt`): Dec 14 2026 evening, not flown yet
 r12, r11, r10, r8 fine-tuned 3 epochs from their own checkpoints on their own data + expert demo `trial_72` (layout 7) x8.
 No regression offline; on trial_72's frames r10 / r8 / r11 gain 4.6-9.2 net (r12 already at 82.8). Details:

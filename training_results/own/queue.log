@@ -1,0 +1,15 @@
+17:36:41 own quick retrain start
+17:36:44 built b21t3_all_l7_own: + 69 own trials (23819 steps)
+17:36:44 start own__r12_ft_e3
+17:43:32 done own__r12_ft_e3 (rc 0, 6.8 min)
+17:43:36 built exp2_thr_all_l7_own: + 69 own trials (23819 steps)
+17:43:36 start own__r11_ft_e3
+17:49:33 done own__r11_ft_e3 (rc 0, 5.9 min)
+17:49:37 built exp2_all_l7_own: + 69 own trials (23819 steps)
+17:49:37 start own__r10_ft_e3
+17:55:04 done own__r10_ft_e3 (rc 0, 5.5 min)
+17:55:08 built comb1_thr_l7_own: + 69 own trials (23819 steps)
+17:55:08 start own__r8_ft_e3
+17:59:24 done own__r8_ft_e3 (rc 0, 4.3 min)
+17:59:26 models: ['models/own__r12_ft_e3.pt', 'models/own__r12_soup_l7own.pt', 'models/own__r11_ft_e3.pt', 'models/own__r11_soup_l7own.pt', 'models/own__r10_ft_e3.pt', 'models/own__r10_soup_l7own.pt', 'models/own__r8_ft_e3.pt', 'models/own__r8_soup_l7own.pt']; quick benchmark
+18:00:52 own quick retrain finished

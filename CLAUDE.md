@@ -287,6 +287,10 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   3 epochs from their own checkpoints + `trial_72` x8 (18 min total) -> `models/l7__*_ft_e3.pt` (not flown). Old models already
   followed trial_72's turns (74-83 net, 0 wrong-way): layout-7 hits likely come from off-path positions; record more layout-7 demos.
 
+- **Own-data reinforcement (Dec 14 evening, `training_results/own/SUMMARY.md`)**: `ai_outputs/own_quick.py` = l7 models + 3 epochs with
+  one more copy of all 69 own demos. Other-team net: r11 +4.3 (`models/own__r11_ft_e3.pt`), r10 +1.6; r12 no gain, r8 −6 third room.
+  Fly order: `l7__r12_ft_e3` vs r12, `own__r11_ft_e3`, then `own__r10_ft_e3` / `l7__r8_ft_e3` (none flown yet).
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
