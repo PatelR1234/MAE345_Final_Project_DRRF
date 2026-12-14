@@ -13,6 +13,11 @@ Full comparison of every run: `RESULTS.md`. Reaction-delay analysis: `shift_anal
 The two `_all` models trained on every trial, so their val numbers are not held out.
 About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
 
+## Flight results Dec 14 2026: r12 is the pick
+The team flew `r12__scr_b21t3_e12_alldata_s20.pt`, `r10__ftr3_exp2_e4_alldata_s21.pt` and `r14__soup_r12x4.pt`
+(the weight soup of r12's 4 seeds, best offline at 58.7): **r12 flew best so far**; r10 and the r14 soup were no better.
+These flights were not recorded in `flight_logs/`, so there are no counts. Fly r12 with the r8 command.
+
 ## Flight results Dec 13 2026: r3 and r8 are the two to fly
 
 Settings for both: `--smooth 0.7 --land-distance 3.15 --max-time 50 --record`. 3.0 landed 0.5 ft short every
@@ -123,7 +128,7 @@ Bigger backbone (13.4 ms CPU): best on the expert cases (52.3 vs r12 48.1) but w
 mean all7 53.6 vs r12 56.8 (resnet18 52.3). Fly r12 first. Details: `training_results/r13/SUMMARY.md`.
 - `r13__mnv3l_b21t3_e15_alldata_s21.pt` (better of the two all-data seeds), `..._alldata_s20.pt`, `r13__mnv3l_b21t3_e15_s0.pt` (held-out run).
 
-## r12 models (`r12__*.pt`): Dec 14 2026 overnight, RTX 4070: best offline so far, not flown yet
+## r12 models (`r12__*.pt`): Dec 14 2026 overnight, RTX 4070: best offline, and the flight pick (Dec 14)
 Recipe: mnv3_all, 12 epochs, `--aug both --no-hover-weight`, staff + own x2 + expert x1 + third room x3. Held-out, 4 seeds:
 mean all7 net 56.8 vs r3 50.0, r8 53.1; beats both on own (all7), other team (+7), expert cases (+8.5) and under every
 perturbation; **still 4.7 below r8 on the third room**. Details: `training_results/r12/SUMMARY.md`.
