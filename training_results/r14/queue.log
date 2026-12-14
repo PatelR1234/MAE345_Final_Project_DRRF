@@ -1,0 +1,58 @@
+09:31:28 r14 queue start (deadline 21:30)
+09:31:28 start r14__kd_b21t3_e12_s0
+09:36:32 r14 queue start (deadline 21:30)
+09:36:32 start r14__kd_b21t3_e12_s0
+09:55:01 done r14__kd_b21t3_e12_s0 (rc 0, 18 min)
+09:55:01 start r14__kdr8_b21t3_e12_s0
+10:13:05 done r14__kdr8_b21t3_e12_s0 (rc 0, 18 min)
+10:13:05 start r14__hw_b21t3_e12_s0
+10:29:48 done r14__hw_b21t3_e12_s0 (rc 0, 17 min)
+10:29:49 built b21t5: 192 trials
+10:29:49 start r14__scr_b21t5_e12_s0
+10:48:35 done r14__scr_b21t5_e12_s0 (rc 0, 19 min)
+10:48:35 start r14__scr_b21t3_e18_s0
+11:11:41 done r14__scr_b21t3_e18_s0 (rc 0, 23 min)
+11:11:41 start r14__kd_b21t3_e12_s1
+11:28:39 done r14__kd_b21t3_e12_s1 (rc 0, 17 min)
+11:28:39 start r14__kdr8_b21t3_e12_s1
+11:47:04 done r14__kdr8_b21t3_e12_s1 (rc 0, 18 min)
+11:47:04 start r14__hw_b21t3_e12_s1
+12:03:43 done r14__hw_b21t3_e12_s1 (rc 0, 17 min)
+12:03:43 start r14__scr_b21t5_e12_s1
+12:22:10 done r14__scr_b21t5_e12_s1 (rc 0, 18 min)
+12:22:10 start r14__scr_b21t3_e18_s1
+12:46:57 done r14__scr_b21t3_e18_s1 (rc 0, 25 min)
+12:46:57 benchmark bench1 (18 checkpoints)
+12:51:27 phase 1: hw_b21t3_e12 57.92, kdr8_b21t3_e12 56.92, kd_b21t3_e12 56.62, scr_b21t3_e18 55.92, scr_b21t5_e12 55.81 | r12 base 56.80
+12:51:27 phase 2 recipes: ['hw_b21t3_e12', 'kdr8_b21t3_e12', 'hw_b21t3_e12+kdr8_b21t3_e12']
+12:51:27 start r14__hw_b21t3_e12_s2
+13:08:18 done r14__hw_b21t3_e12_s2 (rc 0, 17 min)
+13:08:18 start r14__kdr8_b21t3_e12_s2
+13:27:10 done r14__kdr8_b21t3_e12_s2 (rc 0, 19 min)
+13:27:10 start r14__hw_b21t3_e12-kdr8_b21t3_e12_s2
+13:45:41 done r14__hw_b21t3_e12-kdr8_b21t3_e12_s2 (rc 0, 19 min)
+13:45:41 start r14__hw_b21t3_e12_s3
+14:02:04 done r14__hw_b21t3_e12_s3 (rc 0, 16 min)
+14:02:04 start r14__kdr8_b21t3_e12_s3
+14:20:34 done r14__kdr8_b21t3_e12_s3 (rc 0, 18 min)
+14:20:34 start r14__hw_b21t3_e12-kdr8_b21t3_e12_s3
+14:39:01 done r14__hw_b21t3_e12-kdr8_b21t3_e12_s3 (rc 0, 18 min)
+14:39:01 start r14__hw_b21t3_e12-kdr8_b21t3_e12_s0
+14:58:09 done r14__hw_b21t3_e12-kdr8_b21t3_e12_s0 (rc 0, 19 min)
+14:58:09 start r14__hw_b21t3_e12-kdr8_b21t3_e12_s1
+15:16:49 done r14__hw_b21t3_e12-kdr8_b21t3_e12_s1 (rc 0, 19 min)
+15:16:49 benchmark bench2 (8 checkpoints)
+15:20:23 4-seed scores: kdr8_b21t3_e12 56.67, hw_b21t3_e12 57.95, hw_b21t3_e12+kdr8_b21t3_e12 57.60 (r12 56.80)
+15:20:29 benchmark bench_soup (4 checkpoints)
+15:23:36 soup scores: scr_b21t3_e12 58.72, hw_b21t3_e12 58.66, kdr8_b21t3_e12 57.92, hw_b21t3_e12+kdr8_b21t3_e12 58.03 -> finals recipe scr_b21t3_e12
+15:23:36 start r14__scr_b21t3_e12_alldata_s20
+15:42:50 done r14__scr_b21t3_e12_alldata_s20 (rc 0, 19 min)
+15:42:50 start r14__scr_b21t3_e12_alldata_s21
+16:01:54 done r14__scr_b21t3_e12_alldata_s21 (rc 0, 19 min)
+16:01:54 start r14__scr_b21t3_e12_alldata_s22
+16:21:02 done r14__scr_b21t3_e12_alldata_s22 (rc 0, 19 min)
+16:21:02 start r14__scr_b21t3_e12_alldata_s23
+16:40:13 done r14__scr_b21t3_e12_alldata_s23 (rc 0, 19 min)
+16:40:17 benchmark bench_final (10 checkpoints)
+16:44:00 copied r14__scr_b21t3_e12_alldata_soup4 (fly) and r14__soup_scr_b21t3_e12_ho4 (held-out soup) to models/
+16:44:00 r14 queue finished

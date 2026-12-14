@@ -266,6 +266,11 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
 - **Zenbook round r13 (Dec 14 morning, `training_results/r13/SUMMARY.md`)**: r12's data on resnet18 / mobilenet_v3_large from
   ImageNet, 15 epochs: mean all7 52.3 / 53.6 vs r12 56.8. Best on expert cases, much weaker on third room / other team (memorizes
   the training rooms). mnv3-small stays the architecture; `models/r13__mnv3l_*` are backups only.
+- **Zenbook round r14 (Dec 14, 22 runs, `training_results/r14/SUMMARY.md`)**: **weight soups** (`ai_outputs/soup.py`) of r12's
+  recipe beat every member: held-out 4-seed soup 58.7 mean all7 (seeds 56.8; r3 50.0, r8 53.1), only gap = third room −2.3 vs r8.
+  Recipe changes (hover in loss, distill r8 / r3+r8, third x5, 18 epochs) did not beat it as soups. In flight (Dec 14 eval below)
+  the held-out soup tied r12, so **r12 stays the pick**; `models/r14__scr_b21t3_e12_alldata_soup4.pt` (4 all-data seeds averaged,
+  not flown) is the next one to A/B against r12. Training is deterministic per seed.
 - **Flights Dec 14 (not logged in `flight_logs/`)**: r12 (`models/r12__scr_b21t3_e12_alldata_s20.pt`), r10 and the r14 soup
   (`models/r14__soup_r12x4.pt`, offline 58.7) were flown; **r12 flew best so far and is the pick** (same command as r8).
   The soup's offline gain did not show in flight.

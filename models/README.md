@@ -149,6 +149,14 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r14 models (`r14__*.pt`): Dec 14 2026, RTX 4070: weight soups of r12's recipe
+Averaging 4 seeds' weights (one mnv3-small, 8 ms) beats every seed offline: held-out soup mean all7 58.7 vs r12 seeds 56.8,
+r3 50.0, r8 53.1; third room still −2.3 vs r8. **In flight (Dec 14 eval above) the held-out soup tied r12** (6 of 7 each),
+so r12 stays the pick. Details: `training_results/r14/SUMMARY.md`.
+- `r14__soup_r12x4.pt`: held-out soup (saw no test trial), flown Dec 14 as #1.
+- `r14__scr_b21t3_e12_alldata_soup4.pt`: r12's all-data seed s20 + 3 more seeds averaged, not flown. Other team (never trained
+  on): 65.7 vs r12 pick 62.9. The next one to A/B against r12 (same command), e.g. on layout 7.
+
 ## r13 models (`r13__*.pt`): Dec 14 2026 morning, RTX 4070: mobilenet_v3_large on r12's data, backup only
 Bigger backbone (13.4 ms CPU): best on the expert cases (52.3 vs r12 48.1) but weaker on the third room and other team;
 mean all7 53.6 vs r12 56.8 (resnet18 52.3). Fly r12 first. Details: `training_results/r13/SUMMARY.md`.
