@@ -7,8 +7,9 @@ staff + own x2 + expert x1 + third x3, --aug both, no hover weight) and changes 
 
 Phase 1  seeds 0, 1 of each recipe (r12's 4 winner seeds are the baseline) -> bench1
 Phase 2  seeds 2, 3 of the top 2 recipes (+ their combination if both beat the baseline) -> bench2
-Phase 3  all-data finals (seeds 20, 21) of the winner -> bench_final -> models/r14__*.pt
-Phase 4  until --deadline: one more final seed (22) + soup of the finals, benchmarked
+Phase 3  weight soup of each phase-2 recipe's 4 seeds (+ r12's 4-seed soup) -> bench_soup; best soup's recipe wins
+Phase 4  all-data finals of the winner, seeds 20-23 (at least 2, more while --deadline allows) -> their soup
+         -> bench_final -> models/r14__<recipe>_alldata_soupN.pt (fly) + models/r14__soup_<recipe>_ho4.pt (held-out)
 Resumable (a run with checkpoint + done marker is skipped). Score = r12's: mean over the 4 held-out sets of mean net
 correct turns over 7 conditions, flight settings.
 
@@ -44,6 +45,7 @@ RECIPES = {
     'hw_b21t3_e12':   dict(data='b21t3', ep=12, hw=True),       # keep the hover class in the loss (as r3 / r8)
     'scr_b21t5_e12':  dict(data='b21t5', ep=12),                # third room x5
     'scr_b21t3_e18':  dict(data='b21t3', ep=18),                # longer
+    'scr_b21t3_e12':  dict(data='b21t3', ep=12),                # r12's winner (finals only, if its soup wins)
 }
 R12_BASE = [f'checkpoints/r12__scr_b21t3_e12_s{s}.pt' for s in range(4)]
 REFS = R12_BASE + [q.R3_HO, 'models/r3__ft_comb1_e9_rob_ls2_s2.pt', 'checkpoints/r8__ft_comb1thr_e9_rob_ls2_s0.pt', R8]
@@ -101,6 +103,11 @@ def train(recipe, seed, final=False):
     return name
 
 
+def soup(out, members):
+    if not (ROOT / out).exists():
+        subprocess.check_call([PY, 'ai_outputs/soup.py', '--out', out, *members], cwd=ROOT)
+
+
 def recipe_scores(sc, prefix='r14__'):
     by = defaultdict(list)
     for c, per in sc.items():
@@ -123,10 +130,10 @@ def main():
         return dt.datetime.now() + dt.timedelta(minutes=minutes) <= deadline
 
     # phase 1
-    names = [train(r, s) for s in (0, 1) for r in RECIPES]
+    names = [train(r, s) for s in (0, 1) for r in RECIPES if r != 'scr_b21t3_e12']
     q.bench([f'checkpoints/{n}.pt' for n in names] + REFS, 'bench1')
     sc = q.scores(['bench1'])
-    rs = recipe_scores(sc)
+    rs = rs1 = recipe_scores(sc)
     base = recipe_scores(sc, 'r12__')['scr_b21t3_e12']
     log('phase 1: ' + ', '.join(f'{k} {v:.2f}' for k, v in sorted(rs.items(), key=lambda kv: -kv[1])) + f' | r12 base {base:.2f}')
     top = sorted(rs, key=lambda k: -rs[k])[:2]
@@ -146,29 +153,39 @@ def main():
     sc = q.scores(['bench1', 'bench2'])
     rs = recipe_scores(sc)
     full = {k.replace('-', '+'): v for k, v in rs.items() if k.replace('-', '+') in p2}
-    win = max(full, key=full.get)
-    if full[win] <= base:
-        log(f'no recipe beats r12 ({base:.2f}): {full}; finals use the best anyway for comparison')
-    log('4-seed scores: ' + ', '.join(f'{k} {v:.2f}' for k, v in full.items()) + f' -> winner {win} (r12 {base:.2f})')
-    (OUT / 'selection.json').write_text(json.dumps({'phase1': rs, 'r12_base': base, 'phase2': p2, '4seed': full,
-                                                     'winner': win}, indent=1))
-    # phase 3
-    finals = [train(win, s, final=True) for s in (20, 21)]
+    best4 = max(full, key=full.get)
+    log('4-seed scores: ' + ', '.join(f'{k} {v:.2f}' for k, v in full.items()) + f' (r12 {base:.2f})')
+    # phase 3: weight soups of each finalist's 4 held-out seeds (r12's 4-seed soup scored 58.7 vs 56.6-57.4 per seed)
+    soups = {'scr_b21t3_e12': 'checkpoints/r14__soup_r12x4.pt'}
+    for r in p2:
+        k = r.replace('+', '-')
+        soups[r] = f'checkpoints/r14__soup_{k}.pt'
+        soup(soups[r], [f'checkpoints/r14__{k}_s{s}.pt' for s in range(4)])
+    q.bench(list(soups.values()), 'bench_soup')
+    ss = q.scores(['bench_soup'])
+    sscore = {r: sum(v[1] for v in ss[Path(c).stem].values()) / 4 for r, c in soups.items()}
+    win = max(sscore, key=sscore.get)
+    log('soup scores: ' + ', '.join(f'{k} {v:.2f}' for k, v in sscore.items()) + f' -> finals recipe {win}')
+    (OUT / 'selection.json').write_text(json.dumps({'phase1': rs1, 'r12_base': base, 'phase2': p2, '4seed': full,
+                                                     'best_4seed': best4, 'soups': sscore, 'winner': win}, indent=1))
+    # phase 4: all-data finals (2-4 seeds, deadline permitting) -> soup
+    per_run = 35 if recipe_of(win).get('kd') else 26
+    finals = []
+    for s in (20, 21, 22, 23):
+        if len(finals) >= 2 and not fits(per_run + 15):
+            break
+        finals.append(train(win, s, final=True))
     wkey = win.replace('+', '-')
-    best_ho = max((c for c in sc if re.match(rf'r14__{re.escape(wkey)}_s\d+$', c)),
-                  key=lambda c: sum(v[1] for v in sc[c].values()))
-    q.bench([f'checkpoints/{n}.pt' for n in finals] + [f'checkpoints/{best_ho}.pt', 'models/r12__scr_b21t3_e12_alldata_s20.pt',
-            'models/r12__scr_b21t3_e12_alldata_s21.pt', q.R3_PICK, R8], 'bench_final')
-    for n in finals + [best_ho]:
-        shutil.copyfile(CK / f'{n}.pt', ROOT / 'models' / f'{n}.pt')
-    log(f'copied {finals + [best_ho]} to models/')
-    # phase 4
-    per_run = 35 if 'kd' in win else 25
-    if fits(per_run + 10):
-        finals.append(train(win, 22, final=True))
-        soup = f'r14__{wkey}_alldata_soup3'
-        subprocess.check_call([PY, 'ai_outputs/soup.py', '--out', f'checkpoints/{soup}.pt', *[f'checkpoints/{n}.pt' for n in finals]], cwd=ROOT)
-        q.bench([f'checkpoints/{finals[-1]}.pt', f'checkpoints/{soup}.pt'], 'bench_extra')
+    fsoup = f'r14__{wkey}_alldata_soup{len(finals)}'
+    soup(f'checkpoints/{fsoup}.pt', [f'checkpoints/{n}.pt' for n in finals])
+    r12s = 'checkpoints/r14__soup_r12_alldata2.pt'
+    soup(r12s, ['models/r12__scr_b21t3_e12_alldata_s20.pt', 'models/r12__scr_b21t3_e12_alldata_s21.pt'])
+    q.bench([f'checkpoints/{fsoup}.pt', *[f'checkpoints/{n}.pt' for n in finals], soups[win], r12s,
+             'models/r12__scr_b21t3_e12_alldata_s20.pt', q.R3_PICK, R8], 'bench_final')
+    ho = f'r14__soup_{wkey}_ho4'
+    shutil.copyfile(ROOT / soups[win], ROOT / 'models' / f'{ho}.pt')
+    shutil.copyfile(CK / f'{fsoup}.pt', ROOT / 'models' / f'{fsoup}.pt')
+    log(f'copied {fsoup} (fly) and {ho} (held-out soup) to models/')
     log('r14 queue finished')
 
 
