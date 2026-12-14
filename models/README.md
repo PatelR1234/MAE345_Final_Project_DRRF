@@ -118,6 +118,13 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r12 models (`r12__*.pt`): Dec 14 2026 overnight, RTX 4070: best offline so far, not flown yet
+Recipe: mnv3_all, 12 epochs, `--aug both --no-hover-weight`, staff + own x2 + expert x1 + third room x3. Held-out, 4 seeds:
+mean all7 net 56.8 vs r3 50.0, r8 53.1; beats both on own (all7), other team (+7), expert cases (+8.5) and under every
+perturbation; **still 4.7 below r8 on the third room**. Details: `training_results/r12/SUMMARY.md`.
+- `r12__scr_b21t3_e12_alldata_s20.pt`: **fly first against r8** (same command as r8).
+- `r12__scr_b21t3_e12_alldata_s21.pt`: backup seed. `r12__scr_b21t3_e12_s3.pt`: held-out run.
+
 ## r11 models (`r11__*.pt`): Dec 13 2026 night, RTX 4070: r8 + expert demos + `--aug both`, not flown yet
 
 Staff + own + expert demos ×2 + the third room, `--aug both` (adds back the RGB permutation), `--no-hover-weight`.

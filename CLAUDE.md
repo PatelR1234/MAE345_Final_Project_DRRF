@@ -257,6 +257,12 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   `--aug both`. No recipe passed every gate. `--aug both` fixes red/blue on our demos (r8 −3.6/−5.0 -> ~0), and expert net is
   ~50 (r8 45.9). But every 0%-hover model (r10, r11) loses 3.5-5 under hue on the other team's demos, and third-room net
   fell 62 -> 54. Fly next vs r8: `models/r11__ftr8_exp2thr_both_e4_alldata_s21.pt`, then `r11__ftall_exp2thr_both_e12_alldata_s21.pt`.
+- **Zenbook round r12 (Dec 14 overnight, 26 runs, `training_results/r12/SUMMARY.md`, plan `PLAN.md`)**: from mnv3_all, 12 epochs,
+  `--aug both --no-hover-weight`, staff + own x2 + expert x1 + third x3 (`scr_b21t3_e12`). Held-out mean all7 net 56.8 vs r3 50.0 /
+  r8 53.1 (every seed); +7 other team, +8.5 expert, near-zero perturbation drop; still −4.7 vs r8 on the third room. Expert x2,
+  fine-tuning r8 and 2-teacher distillation (`train.py --distill A B`) were no better. Fly next vs r8:
+  `models/r12__scr_b21t3_e12_alldata_s20.pt` (not flown). Round r13 (`ai_outputs/r13_queue.py`) = same data on resnet18 /
+  mobilenet_v3_large (`--arch mobilenet_v3_large` added).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

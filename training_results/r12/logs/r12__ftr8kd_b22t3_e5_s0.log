@@ -1,0 +1,73 @@
+Device: cuda
+--train-all: training on all 195 trials; val trials [7, 14, 18, 23, 27, 30, 33, 103, 111, 125, 126, 136, 159, 163, 164, 167, 171, 206, 211, 213, 218, 223, 238, 244, 249, 254, 259, 262, 264, 269, 7071, 7078, 7081, 8072, 8083, 9071, 9075, 9083, 9084] are in training, so val numbers are NOT held out
+--init models/r8__ft_comb1thr_e9_rob_ls2_s1.pt: fine-tuning mobilenet_v3_small classify (epoch 9); keeping its action set, crop 110, image [144, 256]
+Dataset: 195 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 144, 145, 146, 147, 148, 149, 15, 150, 151, 153, 154, 155, 157, 158, 159, 16, 160, 161, 162, 163, 164, 166, 167, 168, 169, 17, 170, 171, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 244, 245, 246, 247, 248, 249, 25, 250, 251, 253, 254, 255, 257, 258, 259, 26, 260, 261, 262, 263, 264, 266, 267, 268, 269, 27, 270, 271, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 7069, 7071, 7072, 7074, 7075, 7077, 7078, 7080, 7081, 7083, 7084, 8069, 8071, 8072, 8074, 8075, 8077, 8078, 8080, 8081, 8083, 8084, 9069, 9071, 9072, 9074, 9075, 9077, 9078, 9080, 9081, 9083, 9084], 60932 samples (4570 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 39 trials [7, 103, 111, 125, 126, 136, 14, 159, 163, 164, 167, 171, 18, 206, 211, 213, 218, 223, 23, 238, 244, 249, 254, 259, 262, 264, 269, 27, 30, 33, 7071, 7078, 7081, 8072, 8083, 9071, 9075, 9083, 9084], 12328 samples (988 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 3802
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 3827
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 7255
+                     fwd         (0.2, 0.0, 0.0, 0.0): 37636
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 8354
+Hover class 1 (0.0, 0.0, 0.0, 0.0): loss weight 0 (--no-hover-weight)
+Distilling from 2 teacher(s) ['models/r3__ft_comb1_e9_rob_ls2_s0.pt', 'models/r8__ft_comb1thr_e9_rob_ls2_s1.pt'] (weight 0.5, T 2.0, hover removed from the teacher)
+epoch   1/5  train loss 1.5047 acc 0.658 | val loss 1.2424 acc 0.759 bal 0.586  (388s)  *saved
+Traceback (most recent call last):
+  File "C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\ai_outputs\train.py", line 479, in <module>
+    main()
+  File "C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\ai_outputs\train.py", line 449, in main
+    tr, _ = run_epoch(model, train_loader, config, stats, device, optimizer, loss_fn,
+  File "C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\ai_outputs\train.py", line 205, in run_epoch
+    t_out = teacher(clean, state)
+  File "C:\Users\patel\miniconda3\envs\mae345\lib\site-packages\torch\nn\modules\module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "C:\Users\patel\miniconda3\envs\mae345\lib\site-packages\torch\nn\modules\module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\ai_outputs\train.py", line 159, in forward
+    p[:, self.drop] = 0.0
+RuntimeError: CUDA error: an illegal memory access was encountered
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Unhandled exception caught in c10/util/AbortHandler.h
+00007FF97E8F034400007FF97E8D5230 torch_python.dll!THPGenerator_initDefaultGenerator [<unknown file> @ <unknown line number>]
+00007FFB41B8218700007FFB41B82170 ucrtbase.dll!terminate [<unknown file> @ <unknown line number>]
+00007FFB26E7187B <unknown symbol address> VCRUNTIME140_1.dll!<unknown symbol> [<unknown file> @ <unknown line number>]
+00007FFB26E72186 <unknown symbol address> VCRUNTIME140_1.dll!<unknown symbol> [<unknown file> @ <unknown line number>]
+00007FFB26E721D6 <unknown symbol address> VCRUNTIME140_1.dll!<unknown symbol> [<unknown file> @ <unknown line number>]
+00007FFB26E743EF00007FFB26E74340 VCRUNTIME140_1.dll!_CxxFrameHandler4 [<unknown file> @ <unknown line number>]
+00007FFB449DAB3F00007FFB449DAAA0 ntdll.dll!_chkstk [<unknown file> @ <unknown line number>]
+00007FFB4493698500007FFB44936330 ntdll.dll!RtlWow64GetCurrentMachine [<unknown file> @ <unknown line number>]
+00007FFB44889F3D00007FFB44889DB0 ntdll.dll!RtlRaiseException [<unknown file> @ <unknown line number>]
+00007FFB4212569A00007FFB42125610 KERNELBASE.dll!RaiseException [<unknown file> @ <unknown line number>]
+00007FFB2B2D55F200007FFB2B2D5550 VCRUNTIME140.dll!CxxThrowException [<unknown file> @ <unknown line number>]
+00007FFB06D46C6E00007FFB06D46C00 c10.dll!c10::detail::torchCheckFail [<unknown file> @ <unknown line number>]
+00007FFB15AB384F00007FFB15AB3550 c10_cuda.dll!c10::cuda::c10_cuda_check_implementation [<unknown file> @ <unknown line number>]
+00007FF8FD680B0C00007FF8FD680A00 torch_cuda.dll!at::cuda::CUDAEvent::record [<unknown file> @ <unknown line number>]
+00007FF8FD68E29900007FF8FD68D580 torch_cuda.dll!at::cuda::getCachingHostAllocator [<unknown file> @ <unknown line number>]
+00007FF8FD68CF5900007FF8FD68B800 torch_cuda.dll!at::cuda::flush_icache [<unknown file> @ <unknown line number>]
+00007FFB06D0BC9D00007FFB06D0BAD0 c10.dll!c10::SymBool::operator| [<unknown file> @ <unknown line number>]
+00007FFB06CFF1D200007FFB06CFF160 c10.dll!c10::ConstantSymNodeImpl<bool>::~ConstantSymNodeImpl<bool> [<unknown file> @ <unknown line number>]
+00007FFB06D2F94500007FFB06D2F8D0 c10.dll!c10::TensorImpl::~TensorImpl [<unknown file> @ <unknown line number>]
+00007FF98502773500007FF985025F10 torch_cpu.dll!at::DynamicLibrary::sym [<unknown file> @ <unknown line number>]
+00007FF984FCECA800007FF984FCEC20 torch_cpu.dll!at::TensorBase::reset [<unknown file> @ <unknown line number>]
+00007FF97E8FD01500007FF97E8F0D60 torch_python.dll!initModule [<unknown file> @ <unknown line number>]
+00007FF97E98035500007FF97E950950 torch_python.dll!THPPointer<THPStorage>::THPPointer<THPStorage> [<unknown file> @ <unknown line number>]
+00007FF97E989B5D00007FF97E987640 torch_python.dll!THPVariable_Wrap [<unknown file> @ <unknown line number>]
+00007FFAE6B79AFB00007FFAE6B79470 python39.dll!PyDict_Pop [<unknown file> @ <unknown line number>]
+00007FFAE6B8E49800007FFAE6B8D6B0 python39.dll!PyFrame_GetLineNumber [<unknown file> @ <unknown line number>]
+00007FFAE6D2E7DD00007FFAE6D2DE60 python39.dll!PyThread_GetInfo [<unknown file> @ <unknown line number>]
+00007FFAE6D2E7C700007FFAE6D2DE60 python39.dll!PyThread_GetInfo [<unknown file> @ <unknown line number>]
+00007FFAE6D2E7C700007FFAE6D2DE60 python39.dll!PyThread_GetInfo [<unknown file> @ <unknown line number>]
+00007FFAE6B77FB700007FFAE6B779E0 python39.dll!PyDict_MaybeUntrack [<unknown file> @ <unknown line number>]
+00007FFAE6CD685C00007FFAE6CD6490 python39.dll!PyImport_SetModuleString [<unknown file> @ <unknown line number>]
+00007FFAE6CF4EF200007FFAE6CF4C90 python39.dll!Py_FinalizeEx [<unknown file> @ <unknown line number>]
+00007FFAE6AD039800007FFAE6ACF840 python39.dll!Py_RunMain [<unknown file> @ <unknown line number>]
+00007FFAE6AD040600007FFAE6AD03E0 python39.dll!Py_Main [<unknown file> @ <unknown line number>]
+00007FF7132014F400007FF713201160 python.exe!OPENSSL_Applink [<unknown file> @ <unknown line number>]
+00007FFB42F7DDA700007FFB42F7DD90 KERNEL32.DLL!BaseThreadInitThunk [<unknown file> @ <unknown line number>]
+00007FFB44939C5C00007FFB44939C30 ntdll.dll!RtlUserThreadStart [<unknown file> @ <unknown line number>]
+

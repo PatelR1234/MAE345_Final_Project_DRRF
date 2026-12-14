@@ -1,0 +1,37 @@
+Device: cuda
+--train-all: training on all 195 trials; val trials [5, 10, 11, 13, 16, 18, 19, 20, 24, 28, 29, 32, 33, 34, 37, 105, 106, 107, 131, 145, 148, 153, 206, 207, 220, 226, 228, 238, 247, 250, 262, 7077, 7078, 7083, 8069, 8074, 8083, 8084, 9069] are in training, so val numbers are NOT held out
+--init models/mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 195 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 144, 145, 146, 147, 148, 149, 15, 150, 151, 153, 154, 155, 157, 158, 159, 16, 160, 161, 162, 163, 164, 166, 167, 168, 169, 17, 170, 171, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 244, 245, 246, 247, 248, 249, 25, 250, 251, 253, 254, 255, 257, 258, 259, 26, 260, 261, 262, 263, 264, 266, 267, 268, 269, 27, 270, 271, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 7069, 7071, 7072, 7074, 7075, 7077, 7078, 7080, 7081, 7083, 7084, 8069, 8071, 8072, 8074, 8075, 8077, 8078, 8080, 8081, 8083, 8084, 9069, 9071, 9072, 9074, 9075, 9077, 9078, 9080, 9081, 9083, 9084], 60932 samples (4570 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 39 trials [5, 10, 105, 106, 107, 11, 13, 131, 145, 148, 153, 16, 18, 19, 20, 206, 207, 220, 226, 228, 238, 24, 247, 250, 262, 28, 29, 32, 33, 34, 37, 7077, 7078, 7083, 8069, 8074, 8083, 8084, 9069], 12404 samples (643 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 3802
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 3827
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 7255
+                     fwd         (0.2, 0.0, 0.0, 0.0): 37636
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 8354
+Hover class 1 (0.0, 0.0, 0.0, 0.0): loss weight 0 (--no-hover-weight)
+Distilling from 2 teacher(s) ['models/r3__ft_comb1_e9_rob_ls2_s0.pt', 'models/r8__ft_comb1thr_e9_rob_ls2_s1.pt'] (weight 0.5, T 2.0, hover removed from the teacher)
+epoch   1/12  train loss 1.5291 acc 0.617 | val loss 1.2790 acc 0.721 bal 0.582  (166s)  *saved
+epoch   2/12  train loss 1.4061 acc 0.662 | val loss 1.2548 acc 0.733 bal 0.606  (103s)  *saved
+epoch   3/12  train loss 1.3642 acc 0.685 | val loss 1.2398 acc 0.742 bal 0.626  (120s)  *saved
+epoch   4/12  train loss 1.3401 acc 0.697 | val loss 1.2211 acc 0.758 bal 0.630  (101s)  *saved
+epoch   5/12  train loss 1.3226 acc 0.708 | val loss 1.2139 acc 0.767 bal 0.635  (119s)  *saved
+epoch   6/12  train loss 1.3075 acc 0.714 | val loss 1.2018 acc 0.770 bal 0.642  (132s)  *saved
+epoch   7/12  train loss 1.2969 acc 0.721 | val loss 1.1970 acc 0.772 bal 0.650  (138s)  *saved
+epoch   8/12  train loss 1.2913 acc 0.723 | val loss 1.1922 acc 0.782 bal 0.644  (99s)  *saved
+epoch   9/12  train loss 1.2851 acc 0.729 | val loss 1.1904 acc 0.782 bal 0.648  (117s)  *saved
+epoch  10/12  train loss 1.2836 acc 0.729 | val loss 1.1877 acc 0.783 bal 0.648  (133s)  *saved
+epoch  11/12  train loss 1.2814 acc 0.729 | val loss 1.1869 acc 0.781 bal 0.652  (131s)  *saved
+epoch  12/12  train loss 1.2799 acc 0.731 | val loss 1.1862 acc 0.783 bal 0.653  (133s)  *saved
+
+Best val balanced_acc = 0.6526 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r12__kd_b22t3_e12_s1.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  777): right 85%, fwd 8%, fwd+right 7%
+                     hover (n=   32): left 53%, fwd 31%, right 12%
+                      left (n=  689): left 83%, fwd 7%, fwd+left 7%
+                 fwd+right (n= 1475): fwd+right 70%, fwd 22%, right 7%
+                       fwd (n= 7875): fwd 80%, fwd+left 8%, fwd+right 7%
+                  fwd+left (n= 1556): fwd+left 73%, fwd 23%, left 3%

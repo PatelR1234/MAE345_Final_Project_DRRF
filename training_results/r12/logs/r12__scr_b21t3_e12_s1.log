@@ -1,0 +1,36 @@
+Device: cuda
+--train-all: training on all 170 trials; val trials [10, 11, 15, 19, 20, 29, 104, 105, 107, 113, 114, 124, 135, 139, 145, 146, 147, 158, 164, 204, 223, 226, 231, 237, 239, 240, 7069, 7074, 7077, 7080, 7083, 8075, 9081, 9084] are in training, so val numbers are NOT held out
+--init models/mnv3_all.pt: fine-tuning mobilenet_v3_small classify (epoch 7); keeping its action set, crop 110, image [144, 256]
+Dataset: 170 trials [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 102, 103, 104, 105, 106, 107, 109, 11, 110, 111, 112, 113, 114, 115, 116, 117, 118, 12, 120, 121, 123, 124, 125, 126, 127, 128, 129, 13, 131, 132, 133, 134, 135, 136, 137, 138, 139, 14, 140, 142, 143, 144, 145, 146, 147, 148, 149, 15, 150, 151, 153, 154, 155, 157, 158, 159, 16, 160, 161, 162, 163, 164, 166, 167, 168, 169, 17, 170, 171, 18, 19, 20, 202, 203, 204, 205, 206, 207, 209, 21, 210, 211, 212, 213, 214, 215, 216, 217, 218, 22, 220, 221, 223, 224, 225, 226, 227, 228, 229, 23, 231, 232, 233, 234, 235, 236, 237, 238, 239, 24, 240, 242, 243, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 7069, 7071, 7072, 7074, 7075, 7077, 7078, 7080, 7081, 7083, 7084, 8069, 8071, 8072, 8074, 8075, 8077, 8078, 8080, 8081, 8083, 8084, 9069, 9071, 9072, 9074, 9075, 9077, 9078, 9080, 9081, 9083, 9084], 51932 samples (3464 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 34 trials [10, 104, 105, 107, 11, 113, 114, 124, 135, 139, 145, 146, 147, 15, 158, 164, 19, 20, 204, 223, 226, 231, 237, 239, 240, 29, 7069, 7074, 7077, 7080, 7083, 8075, 9081, 9084], 10298 samples (585 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 2983
+                   hover         (0.0, 0.0, 0.0, 0.0): 58
+                    left         (0.0, 0.2, 0.0, 0.0): 3300
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 5911
+                     fwd         (0.2, 0.0, 0.0, 0.0): 32894
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 6786
+Hover class 1 (0.0, 0.0, 0.0, 0.0): loss weight 0 (--no-hover-weight)
+epoch   1/12  train loss 1.4243 acc 0.627 | val loss 1.3029 acc 0.736 bal 0.552  (145s)  *saved
+epoch   2/12  train loss 1.3492 acc 0.663 | val loss 1.2731 acc 0.752 bal 0.587  (72s)  *saved
+epoch   3/12  train loss 1.3140 acc 0.685 | val loss 1.2678 acc 0.738 bal 0.608  (78s)  *saved
+epoch   4/12  train loss 1.2917 acc 0.699 | val loss 1.2534 acc 0.760 bal 0.603  (92s)  *saved
+epoch   5/12  train loss 1.2741 acc 0.709 | val loss 1.2420 acc 0.771 bal 0.618  (96s)  *saved
+epoch   6/12  train loss 1.2643 acc 0.717 | val loss 1.2270 acc 0.784 bal 0.624  (95s)  *saved
+epoch   7/12  train loss 1.2543 acc 0.723 | val loss 1.2204 acc 0.793 bal 0.625  (69s)  *saved
+epoch   8/12  train loss 1.2465 acc 0.728 | val loss 1.2157 acc 0.788 bal 0.631  (77s)  *saved
+epoch   9/12  train loss 1.2426 acc 0.730 | val loss 1.2122 acc 0.791 bal 0.635  (89s)  *saved
+epoch  10/12  train loss 1.2336 acc 0.737 | val loss 1.2099 acc 0.795 bal 0.637  (95s)  *saved
+epoch  11/12  train loss 1.2341 acc 0.736 | val loss 1.2096 acc 0.789 bal 0.639  (94s)  *saved
+epoch  12/12  train loss 1.2322 acc 0.734 | val loss 1.2088 acc 0.789 bal 0.639  (96s)  *saved
+
+Best val balanced_acc = 0.6388 -> C:\Users\patel\OneDrive\Documents\Princeton 2025\Learning Python\MAE_345_Final\MAE345_Final_Project_DRRF\checkpoints\r12__scr_b21t3_e12_s1.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  614): right 76%, fwd+right 12%, fwd 9%
+                     hover (n=   32): left 50%, fwd 25%, right 25%
+                      left (n=  582): left 84%, fwd 8%, fwd+left 5%
+                 fwd+right (n= 1026): fwd+right 67%, fwd 27%, right 5%
+                       fwd (n= 6741): fwd 82%, fwd+left 8%, fwd+right 5%
+                  fwd+left (n= 1303): fwd+left 76%, fwd 18%, left 5%

@@ -1,0 +1,43 @@
+23:15:02 r12 queue start
+23:15:02 start r12__scr_b22t3_e12_s0
+23:34:34 done r12__scr_b22t3_e12_s0 (rc 0)
+23:34:34 start r12__scr_b21t3_e12_s0
+23:51:49 done r12__scr_b21t3_e12_s0 (rc 0)
+23:51:49 start r12__kd_b22t3_e12_s0
+23:56:05 built b22t3_all: 225 trials
+23:56:16 built b21t3_all: 198 trials
+00:13:21 done r12__kd_b22t3_e12_s0 (rc 0)
+00:13:21 start r12__ftr8_b22t3_e5_s0
+00:21:48 done r12__ftr8_b22t3_e5_s0 (rc 0)
+00:21:48 start r12__ftr8kd_b22t3_e5_s0
+00:31:10 done r12__ftr8kd_b22t3_e5_s0 (rc 3221226505)
+00:31:10 start r12__scr_b22t3_e12_s1
+00:51:12 done r12__scr_b22t3_e12_s1 (rc 0)
+00:51:12 start r12__scr_b21t3_e12_s1
+01:09:42 done r12__scr_b21t3_e12_s1 (rc 0)
+01:09:42 start r12__kd_b22t3_e12_s1
+01:34:48 done r12__kd_b22t3_e12_s1 (rc 0)
+01:34:48 start r12__ftr8_b22t3_e5_s1
+01:43:36 done r12__ftr8_b22t3_e5_s1 (rc 0)
+01:43:36 start r12__ftr8kd_b22t3_e5_s1
+01:54:11 done r12__ftr8kd_b22t3_e5_s1 (rc 0)
+01:54:11 benchmark bench1 (16 checkpoints)
+01:58:35 phase 1 recipe scores: scr_b21t3_e12 56.60, kd_b22t3_e12 56.07, scr_b22t3_e12 55.42, ftr8_b22t3_e5 55.38, ftr8kd_b22t3_e5 54.33
+01:58:35 phase 2 recipes: ['scr_b21t3_e12', 'kd_b22t3_e12']
+01:58:35 start r12__scr_b21t3_e12_s2
+02:16:11 done r12__scr_b21t3_e12_s2 (rc 0)
+02:16:11 start r12__kd_b22t3_e12_s2
+02:39:52 done r12__kd_b22t3_e12_s2 (rc 0)
+02:39:52 start r12__scr_b21t3_e12_s3
+02:57:13 done r12__scr_b21t3_e12_s3 (rc 0)
+02:57:13 start r12__kd_b22t3_e12_s3
+03:20:38 done r12__kd_b22t3_e12_s3 (rc 0)
+03:20:38 benchmark bench2 (4 checkpoints)
+03:23:47 4-seed scores: scr_b21t3_e12 56.80, kd_b22t3_e12 56.39 -> winner scr_b21t3_e12
+03:23:47 start r12__scr_b21t3_e12_alldata_s20
+03:43:34 done r12__scr_b21t3_e12_alldata_s20 (rc 0)
+03:43:34 start r12__scr_b21t3_e12_alldata_s21
+04:03:11 done r12__scr_b21t3_e12_alldata_s21 (rc 0)
+04:03:11 benchmark bench_final (7 checkpoints)
+04:06:40 copied ['r12__scr_b21t3_e12_alldata_s20', 'r12__scr_b21t3_e12_alldata_s21', 'r12__scr_b21t3_e12_s3'] to models/
+04:06:40 r12 queue finished
