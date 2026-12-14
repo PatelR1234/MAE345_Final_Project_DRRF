@@ -283,6 +283,10 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   It is much faster than flying through Claude (Claude's turn took ~75 s of each ~2 min). No frames are saved.
 - If the Crazyradio says "No such device", unplug and replug it (happened after a killed flight process).
 
+- **Layout-7 quick retrain (Dec 14 evening, `training_results/l7/SUMMARY.md`)**: `ai_outputs/l7_quick.py` fine-tunes r12 / r11 / r10 / r8
+  3 epochs from their own checkpoints + `trial_72` x8 (18 min total) -> `models/l7__*_ft_e3.pt` (not flown). Old models already
+  followed trial_72's turns (74-83 net, 0 wrong-way): layout-7 hits likely come from off-path positions; record more layout-7 demos.
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,

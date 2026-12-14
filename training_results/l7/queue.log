@@ -1,0 +1,15 @@
+17:12:40 l7 quick retrain start
+17:12:40 built b21t3_all_l7: trial_72 347 steps (dropped 22 idle, 0 backward) x8
+17:12:40 start l7__r12_ft_e3
+17:17:51 done l7__r12_ft_e3 (rc 0, 5.2 min)
+17:17:53 built exp2_thr_all_l7: trial_72 347 steps (dropped 22 idle, 0 backward) x8
+17:17:53 start l7__r11_ft_e3
+17:22:17 done l7__r11_ft_e3 (rc 0, 4.4 min)
+17:22:19 built exp2_all_l7: trial_72 347 steps (dropped 22 idle, 0 backward) x8
+17:22:19 start l7__r10_ft_e3
+17:26:20 done l7__r10_ft_e3 (rc 0, 4.0 min)
+17:26:21 built comb1_thr_l7: trial_72 347 steps (dropped 22 idle, 0 backward) x8
+17:26:21 start l7__r8_ft_e3
+17:29:14 done l7__r8_ft_e3 (rc 0, 2.9 min)
+17:29:14 copied ['models/l7__r12_ft_e3.pt', 'models/l7__r11_ft_e3.pt', 'models/l7__r10_ft_e3.pt', 'models/l7__r8_ft_e3.pt'] to models/; quick benchmark
+17:30:28 l7 quick retrain finished
