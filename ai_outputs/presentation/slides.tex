@@ -174,38 +174,36 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 5. Flight results
-\begin{frame}{In flight: logged tests of r3 and r8 (before r12)}
+\begin{frame}{In flight: 126 logged test flights, r12 the most reliable}
   \centering
-  \includegraphics[width=0.74\textwidth]{fig_paths.pdf}
+  \includegraphics[width=0.56\textwidth]{fig_paths.pdf}
 
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \scriptsize
-      \setlength{\tabcolsep}{3pt}
-      \begin{tabular}{@{}lcccc@{}}
-        \toprule
-        model & flights & through & in box & pole hits \\
-        \midrule
-        staff demos only (Dec 10) & 7 & 7 & 2 & 0 \\
-        r4 (Dec 12) & 9 & 7 & 3 & 3 \\
-        r5, r6, r7, other (Dec 13) & 10 & 4 & 3 & 3 \\
-        \textbf{r3 (Dec 12--13)} & \textbf{33} & \good{28} & \textbf{21} & 6 \\
-        \textbf{r8 (Dec 13)} & \textbf{10} & \good{9} & \textbf{8} & 1 \\
-        \bottomrule
-      \end{tabular}
+  \vspace{-0.1cm}
+  \tiny
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lccccp{0.5\textwidth}@{}}
+    \toprule
+    model & flights & through & in box & pole hits & what we saw \\
+    \midrule
+    staff demos only (Dec 10) & 7 & 7 & 2 & 0 & got through, but never aimed for the box \\
+    r4 (Dec 12) & 9 & 7 & 3 & 3 & stalled at the pole in front of the box \\
+    r5, r6, r7, other (Dec 13) & 10 & 4 & 3 & 3 & got stuck where r3 got through \\
+    r3 (Dec 12--13) & 33 & 28 & 21 & 6 & low light OK; stuck on equal narrow gaps and slanted pole walls \\
+    r8 (Dec 13) & 10 & 9 & 8 & 1 & passed 2 layouts r3 couldn't; wiggled over the box \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Dec 14: every model on the same 8+ layouts in turn (layout 5 low light), with stall-landing on}} \\
+    \textbf{r12 (final)} & \textbf{13} & \good{13} & \good{11} & 1 & no landing misses on the 8 layouts; only hit on layout 7, passed it on a retry \\
+    r14 (4 r12 copies averaged) & 10 & 10 & 8 & 2 & clean on layouts 1--6; hit on layout 7; one landing 3 ft off (no stall-landing) \\
+    r10 (r3 + failure-case demos) & 10 & 9 & 7 & 1 & very smooth; 1 ft off in low light; hit on layout 7; one drift aborted \\
+    r11 (r8 + failure-case demos) & 11 & 11 & 8 & 2 & only model through layout 7 first try; hit the pole by the box in low light \\
+    r3 & 4 & 4 & 2 & 2 & hit poles on sideways moves (layouts 1, 7) \\
+    r8 & 9 & 8 & 4 & 1 & good flying but 3 landings off the box; one drift aborted \\
+    \bottomrule
+  \end{tabular}
 
-      \vspace{0.1cm}
-      \textcolor{gray}{Through = 2.5 m forward, past every pole. In box = bonus.}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \begin{itemize}\scriptsize
-        \item Worked in low light (r3: 2 of 2) and from an offset, turned start
-        \item Still hard: two equal narrow gaps, slanted walls of poles, sliding sideways into a pole
-              it can't see, wiggling over the box
-        \item r12 was trained on demos of exactly these cases; flown against r10 and r14 it was best, so we fly it (those flights not logged)
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \vspace{0.1cm}
+  \raggedright\textcolor{gray}{Through = 2.5 m forward, past every pole (full credit); in box = bonus, from the pilot's notes.
+  Layout 7 (moving sideways right next to poles) is still the hardest case for every model.}
 \end{frame}
 
 \end{document}

@@ -1,0 +1,107 @@
+% Terminology cheat sheet for the demo-day slides (slides.tex), for the presenters.
+% Build from ai_outputs/presentation: pdflatex cheatsheet.tex
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\definecolor{ink}{HTML}{1F3A5F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\newcolumntype{T}{>{\raggedright\arraybackslash\bfseries}p{3.6cm}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.6cm-2\tabcolsep\relax}}
+\newenvironment{terms}[1]{\par\vspace{0.25cm}\noindent\begin{minipage}{\linewidth}{\large\bfseries\color{ink}#1}\par\vspace{0.08cm}\small\begin{tabular}{@{}TM@{}}\toprule}{\bottomrule\end{tabular}\end{minipage}}
+
+\begin{document}
+{\LARGE\bfseries\color{ink}Cheat sheet: terms used in our slides}\par
+\vspace{0.1cm}
+{\small ROB 345 final project, December 2026. Grouped by slide; plain meanings and the numbers behind them.}
+
+\begin{terms}{The big picture (title slide)}
+Imitation learning / behavior cloning & Teaching the drone by example: we fly it ourselves while recording what the
+  camera sees and which key we press, then train a network to press the same key for the same image. \\
+Demo (demonstration) & One recorded flight by a human pilot, from takeoff to landing over the box: images + moves at 20 per second. \\
+Policy / model & The trained network that turns a camera image into a move. ``r12'', ``r3'' etc.\ are names of our models (see the last section). \\
+FPV camera & First-person-view: the small analog camera on the drone. Its video reaches the laptop through a 5.8 GHz receiver as a 640$\times$480 webcam image. \\
+\end{terms}
+
+\begin{terms}{Slide 1: Model}
+Crop top 110 rows & Cut off the top 110 pixel rows, where the video receiver prints text (signal strength, frequency). \\
+Resize 144$\times$256 & Shrink the image so the network is fast enough. \\
+CNN & Convolutional neural network: the standard kind of network for images. \\
+Backbone & The part of the network that turns the image into features (edges, shapes, ``pole here''). \\
+MobileNetV3-Small & Our backbone: a small, fast CNN designed for phones. 1.2 million parameters. \\
+ImageNet-pretrained & The backbone first learned to recognise everyday objects on ImageNet (a big photo set), so it already knows edges and shapes before seeing our data. \\
+3$\times$4 spatial pooling & Splits the backbone's output into a 3-row by 4-column grid and averages each cell, so the network still knows \emph{where} a pole is (left, centre, right). \\
+Global average pooling & The usual alternative: averages the whole image into one summary, which throws away where the pole is. On a test set: 39\% accuracy vs 89\% with the grid. \\
+MLP (head) & A few fully connected layers at the end that turn the features into one probability per move. \\
+Classification & The network picks one of 5 moves: forward, left, right, forward-left, forward-right (each at 0.2 m/s). \\
+Regression & The alternative: predict an exact sideways speed. Scored better offline, but in flight it steered too gently and missed the box. \\
+Smoothing (factor 0.7) & Each step, the move probabilities are 70\% the previous smoothed values + 30\% the new frame's. Stops zig-zagging from one noisy frame. \\
+Take the most likely (argmax) & After smoothing, fly the move with the highest probability. \\
+Parameters & The numbers the network learns. 1.2 M is small (a laptop runs it easily). \\
+14 ms per frame / 50 ms budget & Time to run the network on one image on a laptop CPU. At 20 frames per second there are 50 ms per frame, so it keeps up. \\
+ResNet-18, MobileNetV3-Large & Bigger backbones we also tried: slower and no better (they memorised the training rooms). \\
+No position input & The model only sees the image, not where the drone is, so it can't learn ``at $x$ = 1 m, go left'' for one layout. \\
+\end{terms}
+
+\begin{terms}{Slide 2: Data}
+Course staff demos & 38 demos the instructors recorded (several pilots, other pole layouts). \\
+Our demos & 41 demos we flew on our course, landing over the goal box. \\
+Hard cases & 27 more demos of exactly the spots where every model failed in test flights: two equal narrow gaps, slanted walls of poles, wiggling over the box. \\
+Third group & 17 demos recorded by another group in a different room: new backgrounds and lighting. \\
+Another team (testing only) & 58 demos from another team; we only used them to test models, not to train the final one. \\
+Weight ($\times$1, $\times$2, $\times$3) & How many times each demo is repeated in training: $\times$2 means the model sees our course demos twice as often. \\
+Cleaning & Removed pauses where the pilot hovered and the few backward moves (the model never flies those). \\
+Held out & Demos kept out of training and used only to score models: a fair test on flights the model has never seen. \\
+\end{terms}
+
+\begin{terms}{Slide 3: Training}
+Recipe & The full set of training choices: start point, data, number of passes, image changes, etc. \\
+Start from the staff model / fine-tune & Instead of starting from scratch, continue training a model that was already trained on the staff demos. \\
+Pass (epoch) & One run through all the training data. r12 = 12 passes. \\
+Cross-entropy & The standard loss for classification: it punishes the network for giving low probability to the pilot's move. \\
+Hover gets zero weight & Hover frames don't count in training, since the drone never hovers in flight (hover is switched off). \\
+Random image changes (augmentation) & During training each image is randomly altered (brightness, colour, shadows, blur, static, lens warp) so lighting or pole colour on demo day doesn't fool the model. \\
+Swapped colour channels & One of those changes: e.g.\ red and blue swapped, so a model can't rely on pole colour. \\
+Mirror & Flip the image left-right and swap the move (left $\leftrightarrow$ right): twice the data for free. \\
+Train each recipe 4 times (seeds) & Training has randomness; we repeat each recipe with 4 random starts so a lucky run doesn't fool us. \\
+Held-out score & On held-out demos: \% of the pilot's turns the model also made, minus \% of frames where it turned the opposite way. Higher is better. \\
+\end{terms}
+
+\begin{terms}{Slide 4: What we tried}
+Offline / on paper & Scored on recorded demos on the laptop, not by flying. \\
+In flight & Actually flown on the course. Offline scores often did \emph{not} predict which model flew best. \\
+Stronger image changes (r4) & More extreme augmentation: better offline, worse in flight. \\
+Train longer (r6) & 15 passes instead of 9: better offline, got stuck in flight. \\
+Model soup (r14) & Average the learned numbers of the 4 r12 runs into one model. Best offline score, but no better than r12 in flight. \\
+400+ training runs & Total models trained across all rounds on three laptops (most on an RTX 4070 GPU). \\
+\end{terms}
+
+\begin{terms}{Slide 5: In flight}
+Through & Flew at least 2.5 m forward, past every pole (full credit). \\
+In box & Landed in the goal box (bonus), from the pilot's notes. \\
+Pole hits & Flights where the drone touched or hit a pole. \\
+Layout & One arrangement of the poles. Dec 14: layouts 1--8 (5 = low light; 7 = poles right beside the path, the hardest). \\
+Stall-landing & Safety option used on Dec 14: once past 2.8 m, if the drone gains less than 5 cm in 3 s (wiggling over the box), it lands where it is. \\
+Hysteresis & Second Dec 14 option: keep going the current way unless the other side's probability is clearly higher (by 0.1), to stop left/right flipping. \\
+Drift aborted & The pilot stopped the flight by hand because the drone slid far sideways. \\
+Sideways moves into unseen poles & The camera only looks forward, so a pure left/right move can hit a pole beside the drone that it can't see. \\
+\end{terms}
+
+\begin{terms}{Model names (r = training round)}
+Staff-only model & Trained only on the 38 staff demos: got through but didn't aim for the box (2 of 7 in it). \\
+r3 & Staff + our demos, with image changes. Our pick on Dec 12--13 (21 of 33 in the box). \\
+r4, r6 & Stronger image changes; train longer. Better offline, worse in flight. \\
+r5, r7 & Added another team's demos. No better in flight. \\
+r8 & r3's recipe + the third group's demos. Passed 2 layouts r3 couldn't. \\
+r10, r11 & r3 or r8 + the hard-case demos. Close to r12 on Dec 14. \\
+\textcolor{ink}{r12 (final)} & Staff-only model trained 12 more passes on every source, weighted (staff $\times$1, ours $\times$2, hard cases $\times$1, third group $\times$3). Best on held-out tests and in flight: 13 of 13 through, 11 in the box on Dec 14. \\
+r13 & r12's data on bigger backbones: worse. \\
+r14 & Soup of the 4 r12 runs: no better in flight. \\
+\end{terms}
+\end{document}
