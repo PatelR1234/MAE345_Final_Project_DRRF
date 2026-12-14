@@ -68,6 +68,16 @@ user to download it into the repo root. Don't commit the zip or the unzipped fra
   `certutil -hashfile MAE345_expert_demos_2026-12-13.zip SHA256`), then `unzip -n MAE345_expert_demos_2026-12-13.zip`.
 - For Claude: search Drive for `MAE345_expert_demos`.
 
+## Training zip: expert demo trial 72 (Dec 14 2026)
+
+- **Google Drive:** `MAE345_expert_demo_trial72_2026-12-14.zip` — LINK_PENDING
+- Size 45,932,978 bytes (46 MB), 380 files (370 frames). SHA-256
+  `97466f99e8de1b6e55a2ff7ec02479dae65af372c3298e0fce035af728c6e4fe`
+- Holds the full folder `imitation_data/trial_72`: an expert demo on evaluation layout 7 (sideways moves right next to
+  poles), the layout every model but r11 hit a pole on (`models/README.md`, Dec 14 evaluation). Logs are in git; this
+  zip adds the frames and video. Include it with trials 44-71 as expert data.
+- Restore from the repo root: check the SHA-256, then `unzip -n MAE345_expert_demo_trial72_2026-12-14.zip`.
+
 ## Merged training set (`il_merged/`, Dec 10 2026)
 
 - `il_merged.zip` — not uploaded yet. Size 2,205,308,942 bytes (2.21 GB). SHA-256
