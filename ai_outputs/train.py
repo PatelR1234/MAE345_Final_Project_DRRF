@@ -279,7 +279,7 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--data', default=str(ROOT / 'il_dataset'))
     p.add_argument('--name', default='policy', help='checkpoint name -> checkpoints/<name>.pt')
-    p.add_argument('--arch', default='resnet18', choices=['resnet18', 'mobilenet_v3_small', 'small_cnn'])
+    p.add_argument('--arch', default='resnet18', choices=['resnet18', 'mobilenet_v3_small', 'mobilenet_v3_large', 'small_cnn'])
     p.add_argument('--mode', default='classify', choices=['classify', 'regress'])
     p.add_argument('--state-keys', default='', help='comma list from x,y,z,vx,vy,vz,roll,pitch,yaw (default: image only)')
     p.add_argument('--epochs', type=int, default=20)
@@ -422,7 +422,7 @@ def main():
         members = []
         for path in args.distill:
             tk = torch.load(path, map_location='cpu', weights_only=False)
-            if tk['stats']['action_set'] != stats['action_set']:
+            if [list(map(float, a)) for a in tk['stats']['action_set']] != [list(map(float, a)) for a in stats['action_set']]:
                 raise SystemExit(f'--distill {path}: different action set')
             if tk['stats']['crop_top'] != stats['crop_top'] or list(tk['stats']['image_size']) != list(stats['image_size']):
                 raise SystemExit(f'--distill {path}: different crop / image size')

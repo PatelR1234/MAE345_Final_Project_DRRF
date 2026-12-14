@@ -37,11 +37,14 @@ def _backbone(arch: str, pretrained: bool):
     if arch == 'mobilenet_v3_small':
         w = torchvision.models.MobileNet_V3_Small_Weights.DEFAULT if pretrained else None
         return torchvision.models.mobilenet_v3_small(weights=w).features, 576
+    if arch == 'mobilenet_v3_large':   # r13 (Dec 14): ~4x the compute of small, same 5x8 feature map at 144x256
+        w = torchvision.models.MobileNet_V3_Large_Weights.DEFAULT if pretrained else None
+        return torchvision.models.mobilenet_v3_large(weights=w).features, 960
     if arch == 'small_cnn':  # from scratch; fast, but needs more data / epochs
         def block(i, o):
             return nn.Sequential(nn.Conv2d(i, o, 3, stride=2, padding=1), nn.BatchNorm2d(o), nn.ReLU(inplace=True))
         return nn.Sequential(block(3, 32), block(32, 64), block(64, 128), block(128, 128), block(128, 256)), 256
-    raise ValueError(f"unknown arch {arch!r} (resnet18, mobilenet_v3_small, small_cnn)")
+    raise ValueError(f"unknown arch {arch!r} (resnet18, mobilenet_v3_small, mobilenet_v3_large, small_cnn)")
 
 
 class GridAvgPool(nn.Module):
