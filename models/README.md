@@ -118,6 +118,17 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r10 models (`r10__*.pt`): Dec 13 2026 evening, RTX 4070: r3 + expert demos of its failure cases, not flown yet
+
+Fine-tune of the r3 pick (lr 5e-5, 4 epochs) on staff + own ×1 + expert demos 44-71 ×2, `--no-hover-weight`.
+On the 2 held-out expert demos: net correct turns 47.5 (4-seed mean) vs r3 pick 40.9; other-team wrong-way 3.5% vs
+4.8-5.8% for r3; 0% hover predictions (r3 5-10%). Details: `training_results/r10/SUMMARY.md`.
+- `r10__ftr3_exp2_e4_alldata_s21.pt`: **fly first against r3** (all data, lowest other-team wrong-way 3.1%).
+- `r10__ftr3_exp2_e4_alldata_s20.pt`: second all-data seed.
+- `r10__ftr3_exp2_e4_s2.pt`: held-out run (never saw expert 52 / 65).
+
+Until flown, r3 stays the pick. Same command as r3 (`--smooth 0.7 --land-distance 3.15 --max-time 35 --record`).
+
 ## r8 model (`r8__*.pt`): Dec 13 2026, RTX 4070: best of r8, not flown yet
 
 `r8__ft_comb1thr_e9_rob_ls2_s1.pt`: the r3 recipe on staff + own + 11 demos a third group recorded in ANOTHER ROOM

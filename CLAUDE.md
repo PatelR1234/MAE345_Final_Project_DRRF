@@ -242,6 +242,11 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   Round r11 (after r10) = r8 + expert demos + `--aug both`, gated on colour / low-light / expert-case scores.
   Zenbook task (same plan): add `fly_policy.py --stall-land X` (land when stalled near the box) and `--hysteresis M`
   (left/right tie-break), both off by default, tested offline on the Dec 13 logs; the Mac flight-tests them.
+- **Zenbook round r10 (Dec 13 evening, 14 runs, `training_results/r10/SUMMARY.md`)**: winner = the plan's main bet, fine-tune
+  the r3 pick 4 epochs lr 5e-5 on staff + own + expert ×2 (`ftr3_exp2_e4`): held-out expert net 47.5 vs r3 40.9 (all 4
+  seeds), other-team wrong-way 3.5 vs 4.8, 0% hover. Expert ×3 = same, slightly worse elsewhere; r3's recipe from
+  mnv3_all scores best on expert (50.8) but loses 5 net on our held-out demos. Fly next vs r3:
+  `models/r10__ftr3_exp2_e4_alldata_s21.pt` (not flown).
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
