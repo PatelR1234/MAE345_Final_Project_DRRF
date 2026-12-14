@@ -118,6 +118,11 @@ same tier as the Mac picks (no recipe better beyond seed noise), copied by the q
 | `asuszenbook_r2__ft_comb2_e3_s30.pt` | fine-tune, staff + own x2, 3 epochs | 72.8 | 67.4 | 74.3 |
 | `asuszenbook_r2__ft_comb3_e3_lr5e-5_alldata_s20.pt`, `..._s21.pt` | as above, + the 4 held-out demos | (trained on it) | | |
 
+## r13 models (`r13__*.pt`): Dec 14 2026 morning, RTX 4070: mobilenet_v3_large on r12's data, backup only
+Bigger backbone (13.4 ms CPU): best on the expert cases (52.3 vs r12 48.1) but weaker on the third room and other team;
+mean all7 53.6 vs r12 56.8 (resnet18 52.3). Fly r12 first. Details: `training_results/r13/SUMMARY.md`.
+- `r13__mnv3l_b21t3_e15_alldata_s21.pt` (better of the two all-data seeds), `..._alldata_s20.pt`, `r13__mnv3l_b21t3_e15_s0.pt` (held-out run).
+
 ## r12 models (`r12__*.pt`): Dec 14 2026 overnight, RTX 4070: best offline so far, not flown yet
 Recipe: mnv3_all, 12 epochs, `--aug both --no-hover-weight`, staff + own x2 + expert x1 + third room x3. Held-out, 4 seeds:
 mean all7 net 56.8 vs r3 50.0, r8 53.1; beats both on own (all7), other team (+7), expert cases (+8.5) and under every

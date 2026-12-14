@@ -47,7 +47,7 @@ Every one of the 4 winner seeds scores 56.6-57.4 mean all7 (r3 49.7 / 50.4, r8 5
 | `r12__scr_b21t3_e12_alldata_s21.pt` | same, other seed | backup |
 | `r12__scr_b21t3_e12_s3.pt` | b21t3 only | best held-out seed (57.4), the honest benchmark model |
 
-The `_alldata` scores in `bench_final` (own 77, third 70, expert 62-66) are SEEN data, so they only show the training
+The `_alldata` scores in `bench_final` (own 77, third 70, expert 61-62) are SEEN data (the other team's set is never in training, so 62-63 there is fair), so they only show the training
 worked. Compare with the r3 pick (own 72 seen) and r11 ftall alldata (65.1). Same architecture as r3 / r8 (mnv3-small,
 ~8 ms CPU), same flight command: `--smooth 0.7 --land-distance 3.15 --max-time 50 --record`.
 

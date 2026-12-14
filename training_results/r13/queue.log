@@ -1,0 +1,28 @@
+00:06:39 r13 queue start (deadline 12-14 08:45): data b22t3, distill False
+00:06:39 start r13__rn18_b22t3_e15_s0 (est 38 min)
+00:19:22 r13 queue start (deadline 12-14 08:45): data b22t3, distill False
+00:19:22 start r13__rn18_b22t3_e15_s0 (est 38 min)
+00:29:01 r13 queue: waiting for r12 (deadline 12-14 08:45)
+04:07:03 r13 queue start (deadline 12-14 08:45): data b21t3, distill False
+04:07:03 start r13__rn18_b21t3_e15_s0 (est 38 min)
+04:35:20 done r13__rn18_b21t3_e15_s0 (rc 0, 112 s/epoch)
+04:35:20 start r13__mnv3l_b21t3_e15_s0 (est 38 min)
+05:04:12 done r13__mnv3l_b21t3_e15_s0 (rc 0, 115 s/epoch)
+05:04:12 start r13__rn18_b21t3_e15_s1 (est 28 min)
+05:32:30 done r13__rn18_b21t3_e15_s1 (rc 0, 112 s/epoch)
+05:32:30 start r13__mnv3l_b21t3_e15_s1 (est 29 min)
+06:01:25 done r13__mnv3l_b21t3_e15_s1 (rc 0, 115 s/epoch)
+06:01:25 benchmark benchA (7 checkpoints)
+06:05:38 arch scores {'resnet18': 52.33609107142857, 'mobilenet_v3_large': 52.362942857142855} -> mobilenet_v3_large; refs {'r12__scr_b21t3_e12_s3': 57.4027, 'r3__ft_comb1_e9_rob_ls2_s0': 49.70856428571429, 'r8__ft_comb1thr_e9_rob_ls2_s1': 53.891532142857145}
+06:05:38 start r13__mnv3l_b21t3_e15_alldata_s20 (est 29 min)
+06:37:31 done r13__mnv3l_b21t3_e15_alldata_s20 (rc 0, 127 s/epoch)
+06:37:31 start r13__mnv3l_b21t3_e15_alldata_s21 (est 32 min)
+07:10:35 done r13__mnv3l_b21t3_e15_alldata_s21 (rc 0, 132 s/epoch)
+07:10:35 benchmark bench_final (7 checkpoints)
+07:14:39 copied ['r13__mnv3l_b21t3_e15_alldata_s20', 'r13__mnv3l_b21t3_e15_alldata_s21', 'r13__mnv3l_b21t3_e15_s0'] to models/
+07:14:39 start r13__mnv3l_b21t3_e15_s2 (est 33 min)
+07:43:33 done r13__mnv3l_b21t3_e15_s2 (rc 0, 115 s/epoch)
+07:43:33 start r13__mnv3l_b21t3_e15_s3 (est 29 min)
+08:12:40 done r13__mnv3l_b21t3_e15_s3 (rc 0, 116 s/epoch)
+08:12:40 benchmark benchC (2 checkpoints)
+08:16:01 r13 queue finished

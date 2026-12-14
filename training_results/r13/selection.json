@@ -1,0 +1,15 @@
+{
+ "r12_winner": "scr_b21t3_e12",
+ "data": "b21t3",
+ "kd": false,
+ "arch_scores": {
+  "resnet18": 52.33609107142857,
+  "mobilenet_v3_large": 52.362942857142855
+ },
+ "arch": "mobilenet_v3_large",
+ "refs": {
+  "r12__scr_b21t3_e12_s3": 57.4027,
+  "r3__ft_comb1_e9_rob_ls2_s0": 49.70856428571429,
+  "r8__ft_comb1thr_e9_rob_ls2_s1": 53.891532142857145
+ }
+}

@@ -263,6 +263,9 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   fine-tuning r8 and 2-teacher distillation (`train.py --distill A B`) were no better. Fly next vs r8:
   `models/r12__scr_b21t3_e12_alldata_s20.pt` (not flown). Round r13 (`ai_outputs/r13_queue.py`) = same data on resnet18 /
   mobilenet_v3_large (`--arch mobilenet_v3_large` added).
+- **Zenbook round r13 (Dec 14 morning, `training_results/r13/SUMMARY.md`)**: r12's data on resnet18 / mobilenet_v3_large from
+  ImageNet, 15 epochs: mean all7 52.3 / 53.6 vs r12 56.8. Best on expert cases, much weaker on third room / other team (memorizes
+  the training rooms). mnv3-small stays the architecture; `models/r13__mnv3l_*` are backups only.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
