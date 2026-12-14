@@ -17,6 +17,32 @@ About 20 ms per frame on a laptop CPU (budget 50 ms at 20 Hz).
 The team flew `r12__scr_b21t3_e12_alldata_s20.pt`, `r10__ftr3_exp2_e4_alldata_s21.pt` and `r14__soup_r12x4.pt`
 (the weight soup of r12's 4 seeds, best offline at 58.7): **r12 flew best so far**; r10 and the r14 soup were no better.
 These flights were not recorded in `flight_logs/`, so there are no counts. Fly r12 with the r8 command.
+The logged six-model evaluation below (same day) agrees: r12 had no landing misses and its one hit was on layout 7,
+which every model but r11 hit first time.
+
+## Evaluation Dec 14 2026: six policies, layouts 1-8, all with stall-land + hysteresis
+
+Log: `flight_logs/eval_2026-12-14.csv` (one row per flight, result in the user's words), flown with
+`ai_outputs/eval_loop.py` (no `--record`; options `--smooth 0.7 --land-distance 3.15 --max-time 50 --stall-land 2.8
+--hysteresis 0.1`). Same layout flown by every model in turn; layout 5 low light; layout 7 the hardest (sideways moves
+next to poles), flown in normal and then brighter light.
+
+| # | model | first try on layouts 1-8: clean (in box, no hits) | pole hits | landing misses |
+|---|---|---|---|---|
+| 1 | `r14__soup_r12x4.pt` | 6 of 7 (1-6; 8 not flown) | layout 7 | none |
+| 2 | `r12__scr_b21t3_e12_alldata_s20.pt` | 6 of 7 known (2-5, 8; layout 6 result unclear) | layout 7 (passed it on a retry in bright light) | none |
+| 3 | `r10__ftr3_exp2_e4_alldata_s21.pt` | 6 of 8 | layout 7 | layout 5 (1 ft left, low light) |
+| 4 | `r11__ftr8_exp2thr_both_e4_alldata_s21.pt` | 6 of 8 | layout 5 (pole blocking the box) | layout 3 |
+| 5 | `r3__ft_comb1_e9_rob_ls2_alldata_s21.pt` | 1 of 3 (only 1, 2, 7 flown) | layouts 1, 7 | none |
+| 6 | `r8__ft_comb1thr_e9_rob_ls2_s1.pt` | 4 of 7 | layout 7 | layouts 3, 5 |
+
+- Layout 7: #4 (r11) was the only model through on the first try (then 2 of 3 retries); every other model hit a pole on
+  a sideways move. Expert demo `imitation_data/trial_72` was recorded there afterwards.
+- The new models (#1-#4) beat r3 and r8; #1, #2 and #3 never missed the box on landing except #3 in low light.
+- Stall-land fired on about half the flights (2.83-3.14 m) and every one of those still landed in or by the box; with it on,
+  no flight hovered for long (most flights 17-24 s of policy time).
+- A few result cells read "2" or "3": a model number typed at the result prompt; treat those flights as unrated.
+- Early rows (11:23-11:41, layout D2) were flown through Claude before the eval loop existed.
 
 ## Flight results Dec 13 2026: r3 and r8 are the two to fly
 

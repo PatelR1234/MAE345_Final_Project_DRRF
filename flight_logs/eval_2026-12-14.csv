@@ -1,0 +1,55 @@
+time,num,model,battery_V,stop,policy_s,end_x,end_y,lr_flips,result
+11:23,1,r14__soup_r12x4.pt,3.78,Stopped: reached 3.15 m forward,18,3.05,0.19,0,"in box, hit 1 pole on a sideways move to the right (layout D2)"
+11:24,2,r12__scr_b21t3_e12_alldata_s20.pt,3.75,Stopped: reached 3.15 m forward,18,3.14,-0.12,1,"in box, 0.5 ft short, no hits (layout D2)"
+11:26,2,r12__scr_b21t3_e12_alldata_s20.pt,3.72,Stopped: stalled near the box at 3.08 m,21,3.08,0.64,4,"in box, no hits (stall-landed)"
+11:28,2,r12__scr_b21t3_e12_alldata_s20.pt,4.15,Stopped: reached 3.15 m forward,23,3.13,0.49,8,"0.5 ft too far, 0.5 ft left, no hits"
+11:41,2,r12__scr_b21t3_e12_alldata_s20.pt,4.08,Stopped: reached 3.16 m forward,17,3.10,0.08,0,perfect this landed in the box with no hits maybe .5ft to far to the left
+11:43,1,r14__soup_r12x4.pt,4.01,Stopped: reached 3.15 m forward,20,3.13,-0.03,4,great landed in the box no hits configuration 1.
+11:44,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.92,Stopped: reached 3.16 m forward,19,3.09,-0.04,0,very good no ossilation perfect landing configuration 1 with the lrlrlr slaom.
+11:45,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.87,Stopped: reached 3.15 m forward,21,3.14,0.01,2,perfect no hits good landing on config 1.
+11:46,5,r3__ft_comb1_e9_rob_ls2_alldata_s21.pt,3.82,Stopped: reached 3.15 m forward,22,3.09,-0.15,0,on little hit with sideways motion on config 1.
+11:47,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.78,Stopped: reached 3.16 m forward,22,3.14,-0.13,0,nailed it no hits and perfect motion
+11:49,1,r14__soup_r12x4.pt,3.72,Stopped: 'l' pressed,1,-0.03,0.00,0,
+11:50,1,r14__soup_r12x4.pt,3.72,Stopped: reached 3.15 m forward,23,3.15,0.34,0,good but very close to the blocking pole in config 2.
+11:52,2,r12__scr_b21t3_e12_alldata_s20.pt,3.71,Stopped: reached 3.15 m forward,28,3.14,0.04,7,good no hits and landed well config 2.
+11:54,3,r10__ftr3_exp2_e4_alldata_s21.pt,4.14,Stopped: reached 3.15 m forward,20,3.11,0.13,0,great work close to the wall but no hits great landing
+11:55,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,4.07,Stopped: reached 3.15 m forward,22,3.13,0.10,3,great no hits great landing. configuration 2
+11:56,5,r3__ft_comb1_e9_rob_ls2_alldata_s21.pt,4.01,Stopped: stalled near the box at 3.12 m,24,3.12,0.04,3,perfect nothing to complain.
+11:57,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.92,Stopped: reached 3.16 m forward,23,3.06,0.02,3,great made it thorugh and landed well a little close. config 2
+11:59,1,r14__soup_r12x4.pt,3.86,Stopped: stalled near the box at 3.07 m,20,3.07,-0.00,5,great no problems config 3.
+12:00,2,r12__scr_b21t3_e12_alldata_s20.pt,3.82,Stopped: reached 3.15 m forward,19,3.14,0.23,3,great no problems. config 3
+12:01,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.78,Stopped: stalled near the box at 3.05 m,22,3.05,0.24,4,great no problems config 3
+12:02,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.74,Stopped: reached 3.15 m forward,22,3.14,0.63,2,great motion but landing wasn't in box. still full points config 3
+12:03,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.72,Stopped: stalled near the box at 2.93 m,26,2.93,0.42,5,made through no hits great but landing off config 3.
+12:06,1,r14__soup_r12x4.pt,4.06,Stopped: reached 3.15 m forward,17,3.12,0.28,0,great config 4
+12:07,2,r12__scr_b21t3_e12_alldata_s20.pt,4.0,Stopped: reached 3.15 m forward,19,3.07,-0.06,0,great no issues config 4
+12:08,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.92,Stopped: reached 3.16 m forward,20,3.15,0.03,0,great this is perfect. config 4
+12:09,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.87,Stopped: reached 3.15 m forward,18,3.11,0.04,0,great
+12:10,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.83,Stopped: reached 3.15 m forward,19,3.08,0.09,0,great
+12:13,1,r14__soup_r12x4.pt,3.79,Stopped: stalled near the box at 3.04 m,22,3.04,0.16,5,great no hits no issues with landing on config 5 lowlight
+12:14,2,r12__scr_b21t3_e12_alldata_s20.pt,3.74,Stopped: stalled near the box at 3.01 m,23,3.01,0.37,4,great config 5
+12:15,2,r12__scr_b21t3_e12_alldata_s20.pt,3.71,Stopped: stalled near the box at 2.95 m,21,2.96,0.06,3,great
+12:17,3,r10__ftr3_exp2_e4_alldata_s21.pt,4.19,Stopped: stalled near the box at 3.13 m,23,3.13,0.46,4,good missed landing left by 1ft
+12:19,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,4.11,Stopped: stalled near the box at 2.91 m,24,2.91,0.51,4,this hit on the pole blocking the landing zone. config 5
+12:20,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,4.03,Stopped: stalled near the box at 3.11 m,22,3.13,0.49,2,great navigiation landed 1ft to the left of the landing box.
+12:23,1,r14__soup_r12x4.pt,3.92,Stopped: stalled near the box at 2.99 m,19,3.00,0.21,1,great motion great job. config 6
+12:24,2,r12__scr_b21t3_e12_alldata_s20.pt,3.87,Stopped: stalled near the box at 3.10 m,20,3.09,0.44,3,3
+12:25,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.82,Stopped: reached 3.15 m forward,20,3.15,-0.06,0,great on config 6
+12:26,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.78,Stopped: stalled near the box at 3.06 m,21,3.06,-0.25,2,everything great landed well. config 6
+12:28,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.74,Stopped: reached 3.16 m forward,20,3.14,0.18,0,great everything worked
+12:31,1,r14__soup_r12x4.pt,3.71,Stopped: stalled near the box at 2.83 m,20,2.83,0.38,4,failed hit first pole moving sideways going to the left
+12:33,2,r12__scr_b21t3_e12_alldata_s20.pt,3.85,Stopped: reached 3.16 m forward,22,3.08,-0.00,2,also failed config 7
+12:34,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.8,Stopped: 'l' pressed,20,1.05,2.68,0,l
+12:35,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.7,Stopped: stalled near the box at 2.97 m,21,2.97,0.01,6,failrue hit pole going right and made through rest on cinfig 7
+12:37,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,4.09,Stopped: stalled near the box at 3.02 m,20,3.01,0.02,6,great made it through config 7
+12:38,5,r3__ft_comb1_e9_rob_ls2_alldata_s21.pt,4.02,Stopped: stalled near the box at 3.14 m,24,3.14,0.13,4,failed hit pole going sideways
+12:39,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.92,Stopped: 'l' pressed,9,1.66,0.14,0,lbad run drift
+12:40,6,r8__ft_comb1thr_e9_rob_ls2_s1.pt,3.89,Stopped: stalled near the box at 2.95 m,22,2.94,-0.35,4,failed it pole but good on the rest.
+12:42,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.84,Stopped: reached 3.15 m forward,22,3.14,0.07,1,failed config 7
+12:45,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.75,Stopped: reached 3.16 m forward,18,3.09,0.05,0,great made it thorugh config 7 in good lighitng
+12:46,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.72,Stopped: reached 3.15 m forward,19,3.14,0.10,2,2
+12:47,2,r12__scr_b21t3_e12_alldata_s20.pt,4.15,Stopped: stalled near the box at 2.98 m,20,2.98,0.14,5,great passed config 7 in high lights
+12:48,3,r10__ftr3_exp2_e4_alldata_s21.pt,4.08,Stopped: reached 3.15 m forward,18,3.11,0.10,1,2
+12:51,2,r12__scr_b21t3_e12_alldata_s20.pt,4.0,Stopped: reached 3.15 m forward,17,3.14,0.21,4,perfect on config 8
+12:52,3,r10__ftr3_exp2_e4_alldata_s21.pt,3.92,Stopped: reached 3.15 m forward,18,3.14,0.34,3,great config 8
+12:53,4,r11__ftr8_exp2thr_both_e4_alldata_s21.pt,3.87,Stopped: reached 3.15 m forward,16,3.14,0.06,1,great config 8

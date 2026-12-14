@@ -270,6 +270,14 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   (`models/r14__soup_r12x4.pt`, offline 58.7) were flown; **r12 flew best so far and is the pick** (same command as r8).
   The soup's offline gain did not show in flight.
 
+### Dec 14 2026 evaluation (see models/README.md)
+- Six policies numbered 1-6 (r14 soup, r12, r10, r11, r3, r8) flown on layouts 1-8 with `--stall-land 2.8 --hysteresis 0.1`;
+  results in `flight_logs/eval_2026-12-14.csv`. The new models (r14, r12, r10, r11) beat r3 and r8; layout 7 (sideways
+  past poles) is still the shared failure, only r11 passed it first time.
+- Fast evaluation: `python ai_outputs/eval_loop.py` in the user's own Terminal (type a model number, then the result).
+  It is much faster than flying through Claude (Claude's turn took ~75 s of each ~2 min). No frames are saved.
+- If the Crazyradio says "No such device", unplug and replug it (happened after a killed flight process).
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,

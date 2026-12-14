@@ -1,0 +1,117 @@
+"""Fast evaluation flights from your own Terminal, with no one else in the loop.
+
+    conda activate mae345
+    python ai_outputs/eval_loop.py
+
+Each round: type a model number (Enter = same as last), the drone flies with fly_policy.py, then type what you
+saw (Enter = nothing). One row per flight goes to flight_logs/eval_<date>.csv. No --record: no frames are saved,
+nothing is collected for training. Takeoff is refused below --min-volts. In this Terminal 'l' lands and 'esc' cuts
+the motors (fly_policy's keys), as long as the Terminal has Input Monitoring.
+"""
+import argparse
+import csv
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+MODELS = {
+    1: 'r14__soup_r12x4.pt',
+    2: 'r12__scr_b21t3_e12_alldata_s20.pt',
+    3: 'r10__ftr3_exp2_e4_alldata_s21.pt',
+    4: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
+    5: 'r3__ft_comb1_e9_rob_ls2_alldata_s21.pt',
+    6: 'r8__ft_comb1thr_e9_rob_ls2_s1.pt',
+}
+FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
+
+
+def fly(num, args):
+    cmd = [sys.executable, '-u', str(ROOT / 'ai_outputs' / 'fly_policy.py'), '--ckpt', str(ROOT / 'models' / MODELS[num]),
+           '--group', str(args.group), '--camera', str(args.camera), '--smooth', '0.7',
+           '--land-distance', str(args.land_distance), '--max-time', str(args.max_time)]
+    if args.stall_land:
+        cmd += ['--stall-land', str(args.stall_land)]
+    if args.hysteresis:
+        cmd += ['--hysteresis', str(args.hysteresis)]
+    p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, bufsize=1)
+    lines, bat, t0 = [], None, time.time()
+    for line in p.stdout:
+        lines.append(line)
+        if not any(k in line for k in ('Warning', 'torch.load', 'AVCapture', 'LogEntry')):
+            print(f'[{time.time() - t0:5.1f}] {line}', end='')
+        m = re.search(r'Battery: ([\d.]+) V', line)
+        if m:
+            bat = float(m.group(1))
+            if bat < args.min_volts:
+                print(f'*** battery {bat} V < {args.min_volts} V: not taking off. Swap the battery. ***')
+                p.stdin.close()
+            else:
+                p.stdin.write('\n')
+                p.stdin.flush()
+    p.wait()
+    txt = ''.join(lines)
+    ts = re.findall(r'^t=\s*[\d.]+s\s+x=\s*([-\d.]+)m y=\s*([-\d.]+)m\s+cmd vx=[-+\d.]+ vy=([-+\d.]+)', txt, re.M)
+    vys = [float(t[2]) for t in ts]
+    stop = re.search(r'(Stopped: [^\n]*?)(?=\. \d+ steps)', txt)
+    pol = re.search(r'Policy in control', txt)
+    steps = re.search(r'(\d+) steps', txt)
+    return dict(time=time.strftime('%H:%M'), num=num, model=MODELS[num], battery_V=bat or '',
+                stop=stop.group(1) if stop else '', policy_s=f'{int(steps.group(1)) / 20:.0f}' if steps else '',
+                end_x=ts[-1][0] if ts else '', end_y=ts[-1][1] if ts else '',
+                lr_flips=sum(1 for a, b in zip(vys, vys[1:]) if a * b < 0), result=''), bool(pol)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--group', type=int, default=3)
+    ap.add_argument('--camera', type=int, default=0)
+    ap.add_argument('--land-distance', type=float, default=3.15)
+    ap.add_argument('--max-time', type=float, default=50)
+    ap.add_argument('--stall-land', type=float, default=2.8, help='0 = off')
+    ap.add_argument('--hysteresis', type=float, default=0.1, help='0 = off')
+    ap.add_argument('--min-volts', type=float, default=3.7)
+    ap.add_argument('--log', default=str(ROOT / 'flight_logs' / f'eval_{time.strftime("%Y-%m-%d")}.csv'))
+    args = ap.parse_args()
+
+    log = Path(args.log)
+    print('Models:  ' + '   '.join(f'{k} = {v.split("__")[0]}' for k, v in MODELS.items()))
+    print(f'Options: land {args.land_distance} m, max {args.max_time:.0f} s, stall-land {args.stall_land or "off"}, '
+          f'hysteresis {args.hysteresis or "off"}. Log: {log}\n')
+    last = None
+    while True:
+        s = input(f'Model number (Enter = {last}, q = quit): ').strip().lower() if last else \
+            input('Model number (q = quit): ').strip().lower()
+        if s == 'q':
+            break
+        if s == '' and last:
+            num = last
+        elif s.isdigit() and int(s) in MODELS:
+            num = int(s)
+        else:
+            print('  1-6 or q')
+            continue
+        last = num
+        print(f'--- #{num} {MODELS[num]} ---')
+        row, flew = fly(num, args)
+        print(f'=== #{num}: {row["stop"] or "no flight"} | {row["policy_s"]} s | end y {row["end_y"]} m (+ = left) | '
+              f'flips {row["lr_flips"]} | battery {row["battery_V"]} V')
+        if not flew:
+            print('    (not logged: the policy never started)\n')
+            continue
+        row['result'] = input('What happened (Enter = skip): ').strip()
+        new = not log.exists()
+        with open(log, 'a', newline='') as f:
+            w = csv.DictWriter(f, FIELDS)
+            if new:
+                w.writeheader()
+            w.writerow(row)
+        print()
+
+
+if __name__ == '__main__':
+    main()

@@ -392,5 +392,30 @@
     "result": "near miss (0.5 ft long, 0.5 ft left)",
     "miss": "good flight, no hits; landed 0.5 ft too far and 0.5 ft left",
     "note": "r8 pick, Dec 14 layout D1 (same as r3's perfect run), land 3.15, max-time 50, battery 3.90 V; 0 flips"
+  },
+  "run_20261214_110030": {
+    "result": "miss (3 ft left)",
+    "miss": "great navigation to the centre line at 2.94 m, then hovered 26 s at 2.98-3.09 m (32 flips), drifted and landed 3 ft left of the box; no hits",
+    "note": "r14 soup_r12x4 (first flight), Dec 14 layout D1, land 3.15, max-time 50, battery 3.80 V"
+  },
+  "run_20261214_110300": {
+    "result": "GOAL (in box)",
+    "miss": "no hits, good landing; --stall-land landed it at 2.97 m after it started hovering",
+    "note": "r14 soup_r12x4 + --stall-land 2.8 --hysteresis 0.1, Dec 14 layout D1, land 3.15, max-time 50, battery 3.74 V; 2 flips (prev. flight without options: 32 flips, 26 s hover, 3 ft left)"
+  },
+  "run_20261214_110937": {
+    "result": "GOAL (in box)",
+    "miss": "landed in the box, no hits; clean, no stall needed",
+    "note": "r12 scr_b21t3_e12_alldata_s20 (first flight) + --stall-land 2.8 --hysteresis 0.1, Dec 14 layout D1, land 3.15, max-time 50, battery 4.07 V; 0 flips"
+  },
+  "run_20261214_111105": {
+    "result": "GOAL (perfect)",
+    "miss": "flew perfectly",
+    "note": "r10 ftr3_exp2_e4_alldata_s21 (first flight) + --stall-land 2.8 --hysteresis 0.1, Dec 14 layout D1, land 3.15, max-time 50, battery 4.01 V; 0 flips"
+  },
+  "run_20261214_111520": {
+    "result": "GOAL (in box)",
+    "miss": "landed in box, no hits",
+    "note": "#4 r11 ftr8_exp2thr_both_e4_alldata_s21 (first flight) + options, layout D1, battery 3.89 V"
   }
 }
