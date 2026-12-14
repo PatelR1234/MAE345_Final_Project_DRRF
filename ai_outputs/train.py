@@ -142,6 +142,25 @@ def cutout(x, p=0.5, max_frac=0.2):
     return x
 
 
+class TeacherEnsemble(nn.Module):
+    """Averages its members' softmax probabilities; returns log-probabilities, so softmax(out / T) in distill_loss is
+    the averaged distribution sharpened/softened by T. `drop`: classes zeroed and renormalized away (hover, when the
+    student is trained with --no-hover-weight, as it is masked in flight anyway)."""
+
+    def __init__(self, members, drop=None):
+        super().__init__()
+        self.members = nn.ModuleList(members)
+        self.drop = drop or []
+
+    def forward(self, x, s=None):
+        p = torch.stack([m(x, s).float().softmax(1) for m in self.members]).mean(0)
+        if self.drop:
+            p = p.clone()
+            p[:, self.drop] = 0.0
+            p = p / p.sum(1, keepdim=True).clamp_min(1e-8)
+        return p.clamp_min(1e-8).log()
+
+
 def distill_loss(student_out, teacher_out, T):
     """KL(teacher || student) on temperature-softened class probabilities, scaled by T^2."""
     return F.kl_div(F.log_softmax(student_out / T, 1), F.softmax(teacher_out / T, 1), reduction='batchmean') * T * T
@@ -280,7 +299,9 @@ def parse_args():
                    help='extra GPU augmentation: default = strong_photometric_aug; robust = robust_aug.py '
                         '(contrast, brightness, gamma, colour, local lighting, blur, static, lens distortion); both')
     p.add_argument('--aug-strength', type=float, default=1.0, help='scales every robust_aug range')
-    p.add_argument('--distill', default=None, help='teacher checkpoint (same action set), e.g. models/mnv3_all.pt')
+    p.add_argument('--distill', nargs='+', default=None,
+                   help='teacher checkpoint(s) (same action set), e.g. models/mnv3_all.pt; several = their averaged '
+                        'probabilities (r12). With --no-hover-weight the teacher\'s hover probability is removed too')
     p.add_argument('--distill-weight', type=float, default=1.0)
     p.add_argument('--distill-temp', type=float, default=2.0)
     p.add_argument('--consistency', type=float, default=0.0,
@@ -398,15 +419,24 @@ def main():
 
     teacher = None
     if args.distill:
-        tk = torch.load(args.distill, map_location='cpu', weights_only=False)
-        if tk['stats']['action_set'] != stats['action_set']:
-            raise SystemExit(f'--distill {args.distill}: different action set')
-        teacher = build_model(tk['config'], pretrained=False)
-        teacher.load_state_dict(tk['model'])
-        teacher = teacher.to(device).eval()
+        members = []
+        for path in args.distill:
+            tk = torch.load(path, map_location='cpu', weights_only=False)
+            if tk['stats']['action_set'] != stats['action_set']:
+                raise SystemExit(f'--distill {path}: different action set')
+            if tk['stats']['crop_top'] != stats['crop_top'] or list(tk['stats']['image_size']) != list(stats['image_size']):
+                raise SystemExit(f'--distill {path}: different crop / image size')
+            m = build_model(tk['config'], pretrained=False)
+            m.load_state_dict(tk['model'])
+            members.append(m)
+        drop = None
+        if args.no_hover_weight:
+            drop = [k for k, a in enumerate(stats['action_set']) if not any(abs(v) > 1e-9 for v in a)]
+        teacher = TeacherEnsemble(members, drop).to(device).eval()
         for q in teacher.parameters():
             q.requires_grad_(False)
-        print(f"Distilling from {args.distill} (weight {args.distill_weight}, T {args.distill_temp})")
+        print(f"Distilling from {len(members)} teacher(s) {args.distill} (weight {args.distill_weight}, "
+              f"T {args.distill_temp}{', hover removed from the teacher' if drop else ''})")
 
     out_dir = ROOT / 'checkpoints'
     out_dir.mkdir(exist_ok=True)
