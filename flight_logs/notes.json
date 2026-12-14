@@ -382,5 +382,15 @@
     "result": "GOAL (1 ft left of centre)",
     "miss": "navigated well; strong oscillation over the box (~16 s, 3.03-3.12 m) before landing 1 ft left of centre",
     "note": "r8 ft_comb1thr_e9_s1, land 3.15, max-time 50, battery 3.75 V; 28 L/R flips; Mac on battery 14%"
+  },
+  "run_20261214_105122": {
+    "result": "GOAL (perfect)",
+    "miss": "no hits, landed perfectly",
+    "note": "r3 pick, Dec 14 layout D1, land 3.15, max-time 50, battery 3.99 V; 1 flip, 16 s"
+  },
+  "run_20261214_105413": {
+    "result": "near miss (0.5 ft long, 0.5 ft left)",
+    "miss": "good flight, no hits; landed 0.5 ft too far and 0.5 ft left",
+    "note": "r8 pick, Dec 14 layout D1 (same as r3's perfect run), land 3.15, max-time 50, battery 3.90 V; 0 flips"
   }
 }
