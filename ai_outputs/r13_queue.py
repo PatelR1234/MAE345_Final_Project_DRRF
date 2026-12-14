@@ -1,7 +1,9 @@
 """Round r13 (Dec 14 2026 early morning, Zenbook): r12's winning data recipe on a different architecture.
 
-Waits for r12_queue.py to finish (training_results/r12/queue.log), takes r12's winner (data folder, distillation)
-and trains it from ImageNet weights on two bigger backbones: resnet18 and mobilenet_v3_large (lr 3e-4, 15 epochs).
+Run with --wait --no-kd (Dec 14): waits for r12_queue.py, then uses r12's winning data mix without distillation.
+(Sharing the GPU with r12 was tried: r12's epochs went 100 -> 388 s, so the two run one after the other.)
+Without --wait: r12's main-plan data (b22t3: staff + own x2 + expert x2 + third room x3), no distillation (halves epoch time),
+from ImageNet weights on two bigger backbones: resnet18 and mobilenet_v3_large (lr 3e-4, 15 epochs).
   A  both archs, seeds 0, 1 -> benchmark vs r12 / r3 / r8 -> pick the arch (mean all7 over the 4 test sets, as r12)
   B  all-data finals (seeds 20, 21) of the picked arch -> benchmark -> models/r13__*.pt
   C  extra held-out seeds (2, 3) of the picked arch while time allows -> benchmark
@@ -84,6 +86,8 @@ def bench(ckpts, out):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--deadline', default='08:45')
+    p.add_argument('--wait', action='store_true', help="wait for r12 and use its winner's data / distillation")
+    p.add_argument('--no-kd', action='store_true', help='never distill (epochs ~2x faster)')
     a = p.parse_args()
     hh, mm = map(int, a.deadline.split(':'))
     now = dt.datetime.now()
@@ -91,14 +95,17 @@ def main():
     if deadline < now:
         deadline += dt.timedelta(days=1)
     LOGS.mkdir(parents=True, exist_ok=True)
-    log(f'r13 queue: waiting for r12 (deadline {deadline:%m-%d %H:%M})')
-    r12log = q.OUT / 'queue.log'
-    while 'r12 queue finished' not in (r12log.read_text() if r12log.exists() else ''):
-        time.sleep(60)
-    win = json.loads((q.OUT / 'selection.json').read_text())['winner']
-    data, _, _, _, kd = q.RECIPES[win]
-    sel = {'r12_winner': win, 'data': data, 'kd': kd}
-    log(f'r12 winner {win}: data {data}, distill {kd}')
+    if a.wait:
+        log(f'r13 queue: waiting for r12 (deadline {deadline:%m-%d %H:%M})')
+        r12log = q.OUT / 'queue.log'
+        while 'r12 queue finished' not in (r12log.read_text() if r12log.exists() else ''):
+            time.sleep(60)
+        win = json.loads((q.OUT / 'selection.json').read_text())['winner']
+        data, _, _, _, kd = q.RECIPES[win]
+        sel = {'r12_winner': win, 'data': data, 'kd': kd and not a.no_kd}
+    else:
+        sel = {'r12_winner': None, 'data': 'b22t3', 'kd': False}
+    log(f'r13 queue start (deadline {deadline:%m-%d %H:%M}): data {sel["data"]}, distill {sel["kd"]}')
     r12_models = sorted(str(x.relative_to(ROOT)) for x in (ROOT / 'models').glob('r12__*.pt'))
     r12_ho = [m for m in r12_models if 'alldata' not in m]
     refs = r12_ho + [q.R3_HO, q.R8]
@@ -127,6 +134,7 @@ def main():
     log(f'arch scores {arch_score} -> {best}; refs {sel["refs"]}')
 
     # B: finals
+    q.build_all(sel['data'])
     finals = []
     for seed in (20, 21):
         if deadline_ok(best, EPOCHS, deadline, extra=600):
