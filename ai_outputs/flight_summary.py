@@ -28,7 +28,7 @@ NOTES = LOGS / 'notes.json'
 JUMP_M = 0.10   # planar position change in one log step (50 ms) above this = bump / estimator jump
 STEER = 0.05    # |vy| command above this counts as steering
 
-COLUMNS = ['run', 'ckpt', 'mode', 'smooth', 'land_distance', 'result', 'miss', 'took_off', 'policy_s', 'steps',
+COLUMNS = ['run', 'ckpt', 'mode', 'smooth', 'land_distance', 'options', 'result', 'miss', 'took_off', 'policy_s', 'steps',
            'x_travelled', 'y_start', 'y_end', 'y_drift', 'mean_vx', 'mean_abs_vy', 'max_abs_vy',
            'steer_frac', 'action_switches', 'z_std', 'vbat_start', 'vbat_end', 'static_frames',
            'pos_jumps', 'stop_reason', 'note']
@@ -42,6 +42,18 @@ def is_static(path):
     from fly_policy import frame_is_static
     img = cv2.imread(str(path))
     return img is None or frame_is_static(img)
+
+
+def options(flight):
+    """fly_policy.py options that change the flying, when on (logged since Dec 13: commit, hysteresis, stall_land)."""
+    out = []
+    if flight.get('commit'):
+        out.append(f"commit {flight['commit']}")
+    if flight.get('hysteresis'):
+        out.append(f"hyst {flight['hysteresis']}")
+    if flight.get('stall_land'):
+        out.append(f"stall {flight['stall_land']}/{flight.get('stall_dx', 0.05)}m/{flight.get('stall_time', 3.0)}s")
+    return ', '.join(out)
 
 
 def summarize(run_dir, notes):
@@ -65,6 +77,7 @@ def summarize(run_dir, notes):
         'mode': get('mode', '?'),
         'smooth': get('smooth', '?'),
         'land_distance': get('land_distance', '?'),
+        'options': options(flight),
         'result': note.get('result', ''),
         'miss': note.get('miss', ''),
         'took_off': bool(z.max() > 0.3) if len(z) else False,
@@ -94,7 +107,7 @@ def write_tables(rows):
         w = csv.DictWriter(f, fieldnames=COLUMNS)
         w.writeheader()
         w.writerows(rows)
-    show = ['run', 'ckpt', 'smooth', 'land_distance', 'result', 'miss', 'x_travelled', 'y_drift',
+    show = ['run', 'ckpt', 'smooth', 'land_distance', 'options', 'result', 'miss', 'x_travelled', 'y_drift',
             'steer_frac', 'action_switches', 'z_std', 'vbat_start', 'static_frames', 'pos_jumps',
             'stop_reason', 'note']
     lines = ['# Policy flights', '',
@@ -103,7 +116,7 @@ def write_tables(rows):
              f'y_drift: + = left. steer_frac: share of steps with |vy| > {STEER} m/s. '
              f'pos_jumps: position steps > {JUMP_M} m in 50 ms (bumps or estimator jumps). '
              'action_switches: steps where the vx/vy command changed by > 0.1. z_std: height wobble (m). '
-             'vbat: battery V (logged from run 5 on). '
+             'vbat: battery V (logged from run 5 on). options: fly_policy.py --commit / --hysteresis / --stall-land when on. '
              'All columns in `flights.csv`.', '',
              '| ' + ' | '.join(show) + ' |', '|' + '---|' * len(show)]
     for r in rows:

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent  # repo root: dataloader.py, il_da
 sys.path.insert(0, str(ROOT))
 
 import argparse
+import collections
 import json
 import queue
 import threading
@@ -106,7 +107,7 @@ class LatestFrameCamera:
 class PolicyRunner:
     """Checkpoint -> function from (raw frame, state dict) to a velocity command."""
 
-    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0):
+    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0, hysteresis=0.0):
         ckpt = torch.load(ckpt_path, map_location='cpu')
         self.config, self.stats = ckpt['config'], ckpt['stats']
         self.model = build_model(self.config).to(device)
@@ -121,6 +122,11 @@ class PolicyRunner:
         # side is masked, so the drone finishes going round a pole instead of flip-flopping (0 = off)
         self.commit = commit
         self.side, self.side_age = 0, 0
+        # hysteresis: while the last command moved sideways, a switch to the OTHER side needs its probability
+        # to beat the best same-side-or-forward action by more than this margin (0 = off). Forward and
+        # same-side choices are never blocked, so unlike --commit it can't hold the drone on one side.
+        self.hysteresis = hysteresis
+        self.last_side = 0     # sign of the last command's vy (0 = straight)
         self.ema = None
 
         # Actions the policy may pick. By default only the ones you flew the course
@@ -160,10 +166,18 @@ class PolicyRunner:
                 ok = ok & ~(self.action_set[:, 1] * self.side < 0)   # block the other side for now
             p = self.ema.masked_fill(~ok, -1.0)
             i = int(p.argmax())
+            vy_all = self.action_set[:, 1]
+            if self.hysteresis > 0 and self.last_side and float(vy_all[i]) * self.last_side < 0:
+                keep = ok & (vy_all * self.last_side >= 0)      # current side or straight
+                if keep.any():
+                    j = int(p.masked_fill(~keep, -1.0).argmax())
+                    if float(p[i] - p[j]) <= self.hysteresis:
+                        i = j
             action = self.action_set[i].clone()
             conf = float(self.ema[i])
             vy = float(action[1])
             new = 0 if abs(vy) < 1e-6 else (1 if vy > 0 else -1)
+            self.last_side = new
             if new and new != self.side:       # a new side: start the commitment timer
                 self.side, self.side_age = new, 0
             else:                              # same side or straight: the timer runs on
@@ -180,6 +194,28 @@ class PolicyRunner:
             if 'yaw' not in self.allow:      action[3] = 0.0
             conf = float('nan')
         return [float(v) for v in action], conf
+
+    def reset(self):
+        """Forget the smoothing / side memory (call before the policy takes over)."""
+        self.ema = None
+        self.side, self.side_age, self.last_side = 0, 0, 0
+
+
+class StallDetector:
+    """--stall-land: True once forward travel >= x_min and it grew by less than dx over the last `window` s
+    (the drone dithering over the box instead of covering the last few cm)."""
+
+    def __init__(self, x_min, dx=0.05, window=3.0):
+        self.x_min, self.dx, self.window = x_min, dx, window
+        self.hist = collections.deque()   # (t, travelled)
+
+    def update(self, t, travelled):
+        self.hist.append((t, travelled))
+        while len(self.hist) > 1 and t - self.hist[1][0] >= self.window:
+            self.hist.popleft()           # keep the newest sample that is >= window old as the oldest
+        t0, x0 = self.hist[0]
+        return (self.x_min is not None and travelled >= self.x_min and t - t0 >= self.window
+                and travelled - x0 < self.dx)
 
 
 # -------------------------------------------------------------- flight log
@@ -336,6 +372,7 @@ def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
     n, infer_ms = 0, []
     reason = None
     bad_since = None   # when the video went stale or turned to static
+    stall = StallDetector(args.stall_land, args.stall_dx, args.stall_time) if args.stall_land else None
     while True:
         t = time.time()
         reason = should_stop()
@@ -347,6 +384,9 @@ def control_loop(policy, camera, state, args, send, should_stop, recorder=None):
         travelled = state.get('x', 0.0) - x0
         if args.land_distance and travelled >= args.land_distance:
             reason = f"reached {travelled:.2f} m forward"
+            break
+        if stall and stall.update(t, travelled):
+            reason = f"stalled near the box at {travelled:.2f} m"
             break
 
         frame, age = camera.latest()
@@ -402,6 +442,14 @@ def parse_args():
     p.add_argument('--commit', type=float, default=0.0,
                    help='seconds after a sideways move during which the opposite side is blocked '
                         '(stops left/right flip-flopping in front of a pole; 0 = off, try 1.0)')
+    p.add_argument('--hysteresis', type=float, default=0.0,
+                   help='while moving sideways, switch to the other side only if its (smoothed) probability beats '
+                        'the best same-side/forward action by more than this (0 = off, try 0.1)')
+    p.add_argument('--stall-land', type=float, default=None,
+                   help='land where it is once past this forward distance (m) and forward progress has stalled '
+                        '(less than --stall-dx in --stall-time s): stops dithering over the box. Off by default, try 2.8')
+    p.add_argument('--stall-dx', type=float, default=0.05, help='--stall-land: progress below this (m) counts as stalled')
+    p.add_argument('--stall-time', type=float, default=3.0, help='--stall-land: over this many seconds')
     p.add_argument('--max-frame-age', type=float, default=0.5, help='hold position if the newest frame is older (s)')
     p.add_argument('--device', default='cpu')
     p.add_argument('--record', action='store_true', help='save the flight to flight_logs/ (same format as a demo)')
@@ -414,7 +462,7 @@ def main():
     torch.set_num_threads(max(1, torch.get_num_threads()))
     allow = {a.strip() for a in args.allow.split(',') if a.strip()}
     policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow,
-                          commit=int(round(args.commit * args.rate)))
+                          commit=int(round(args.commit * args.rate)), hysteresis=args.hysteresis)
 
     if args.land_distance is None:
         try:
@@ -427,11 +475,13 @@ def main():
     # Warm up (first forward passes are slow) so takeoff isn't followed by a stall
     for _ in range(3):
         policy(camera.latest()[0], {})
-    policy.ema = None
+    policy.reset()
     recorder = FlightRecorder(policy.crop_top) if args.record else None
     if recorder:
         recorder.info.update(ckpt=str(args.ckpt), mode=policy.config['mode'], smooth=args.smooth,
                              land_distance=args.land_distance, max_time=args.max_time, commit=args.commit,
+                             hysteresis=args.hysteresis, stall_land=args.stall_land, stall_dx=args.stall_dx,
+                             stall_time=args.stall_time,
                              allow=sorted(allow), group=args.group, camera=args.camera,
                              dry_run=args.dry_run, stop_reason=None)
 

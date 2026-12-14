@@ -67,6 +67,12 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   (demo-format folder in `flight_logs/`, settings + stop reason in its metadata.json, battery `vbat` per step).
   Safety checks: estimator wait times out at 30 s; arming confirmed via `supervisor.info`; aborts if height <0.3 m
   after takeoff; stops when telemetry stops for 1 s (radio link lost).
+  Dec 13 options, OFF by default (offline tests: `ai_outputs/fly_options_offline.py`, `training_results/fly_options/SUMMARY.md`):
+  `--stall-land X` lands where it is once travelled >= X and it gained < `--stall-dx` (0.05 m) in `--stall-time` (3 s)
+  (replay of the Dec 13 logs at 2.8: fires on the 5 flights that dithered at the box, saving 1-14 s; on no clean flight);
+  `--hysteresis M` keeps the current side / forward unless the other side's smoothed probability beats it by > M
+  (Dec 10 flight frames: M 0.1 cuts L/R flips 45-61%; pilot agreement unchanged on own/expert demos, r3 −2.4 net
+  on the other team's). Both saved in metadata `flight`; flight_summary.py's `options` column shows them.
 - `ai_outputs/evaluate_policies.py` (Dec 13): benchmark any number of checkpoints on `train_data/heldout` + `heldout_other`
   (+ `--val-split DIR`): loss/acc, per-class P/R + confusion, turn recall / same-way / wrong-way, action mix, jitter, flight-mode
   (mask + EMA 0.7) versions, 6 perturbations (dark, bright, hue, chswap, static, analog scanline), CPU latency; SEEN flag for

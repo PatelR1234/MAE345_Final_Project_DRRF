@@ -10,6 +10,7 @@ Written with Claude. They import `dataloader.py` from the repo root, and default
 | `fly_policy.py` | Flies the policy (or `--dry-run`: camera + model only, no drone) |
 | `evaluate_policies.py` | Demo-day benchmark of many checkpoints on the same held-out frames (own + other team's, `--val-split DIR` = the dataloader's val trials): loss, accuracy, per-class P/R + confusion, turn recall / same-way / wrong-way (straight-flight collapse), predicted vs pilot action mix, jitter, the same after the flight mask + EMA, under lighting / recolour / static / analog scanline perturbations, CPU latency. Marks checkpoints that trained on a set as SEEN. -> `training_results/benchmark/<time>/` |
 | `hil_dry_run.py` | Hand-held check with the receiver (motors never armed): live annotated preview (command, probabilities, latency, the network's input, HOLD on static), saves `preview.mp4` + `steps.csv` + `summary.json` to `eval_videos/hil/`. `--source DIR\|video` replays recorded frames without hardware |
+| `fly_options_offline.py` | Offline tests of `fly_policy.py --stall-land` (replays logged flight positions) and `--hysteresis` (flips + pilot agreement on held-out / flight frames) |
 | `flight_summary.py` | One table of every recorded flight (`flight_logs/FLIGHTS.md`, `flights.csv`) + your notes |
 | `run_through.py` | Guided camera check -> dry run -> test flight -> full-course flights |
 | `merge_demos.py` | Builds `train_data/<name>`: staff + own demos (own trial N -> 100+N, repeats 200+N...), mid-flight idle / backward dropped, own 8 19 30 41 held out to `train_data/heldout` |
@@ -48,6 +49,11 @@ python analyze_il_data.py flight_logs/run_...          # video + plots of the po
 - The camera is read in a background thread and only the newest frame is used. If the video drops out **or turns to receiver static** (`frame_is_static`) for more than 0.5 s the drone holds position, and after 2 s it lands.
 - **Safety checks** (added after the first real flights, Dec 10 2026): the estimator wait gives up after 30 s (never takes off late, unattended); arming is confirmed from `supervisor.info` (one retry, else abort); after takeoff + hover the height must be > 0.3 m or the policy never starts; no telemetry for 1 s = radio link lost -> stop (the drone's watchdog cuts the motors).
 - Battery voltage is printed before takeoff (warns < 3.7 V) and logged every step.
+- **Optional, off by default (Dec 13):** `--stall-land 2.8` lands where it is when forward progress past 2.8 m stalls
+  (< `--stall-dx` 0.05 m in `--stall-time` 3 s): stops dithering over the box. `--hysteresis 0.1`: while moving sideways,
+  a switch to the other side needs a probability margin > 0.1 over the best same-side / forward action, against
+  left/right flip-flopping. Forward and same-side moves are never blocked (unlike `--commit`). Offline tests:
+  `python ai_outputs/fly_options_offline.py stall|hyst` -> `training_results/fly_options/SUMMARY.md`.
 
 ## Flight log
 

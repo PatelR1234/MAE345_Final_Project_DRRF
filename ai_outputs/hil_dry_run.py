@@ -172,6 +172,7 @@ def main():
     p.add_argument('--duration', type=float, default=60.0, help='seconds')
     p.add_argument('--rate', type=float, default=20.0, help='loop rate (Hz), as in flight')
     p.add_argument('--smooth', type=float, default=0.7, help='EMA, as fly_policy.py --smooth (flight: 0.7)')
+    p.add_argument('--hysteresis', type=float, default=0.0, help='as fly_policy.py --hysteresis (0 = off)')
     p.add_argument('--allow', default='', help='as fly_policy.py --allow')
     p.add_argument('--max-frame-age', type=float, default=0.5, help='as fly_policy.py: older = HOLD (stale video)')
     p.add_argument('--device', default='cpu', help='cpu = the flight setting (latency is the real one)')
@@ -181,14 +182,15 @@ def main():
     args = p.parse_args()
 
     allow = {a.strip() for a in args.allow.split(',') if a.strip()}
-    policy = PolicyRunner(args.checkpoint, device=args.device, smooth=args.smooth, allow=allow)
+    policy = PolicyRunner(args.checkpoint, device=args.device, smooth=args.smooth, allow=allow,
+                          hysteresis=args.hysteresis)
     out = Path(args.out) if args.out else ROOT / 'eval_videos' / 'hil' / time.strftime('%Y%m%d_%H%M%S')
     out.mkdir(parents=True, exist_ok=True)
 
     cam = FileSource(args.source) if args.source else LatestFrameCamera(args.camera)
     for _ in range(3):                      # warm up, as fly_policy does
         policy(cam.latest()[0], {})
-    policy.ema = None
+    policy.reset()
     if args.source:
         cam.t0 = time.time()
     recorder = FlightRecorder(policy.crop_top, root=out) if args.frames else None
@@ -274,7 +276,7 @@ def main():
         'infer_ms_max': round(float(np.max(infer)), 2) if infer else None,
         'action_mix_pct': {k: round(100 * v / max(1, len(live)), 1) for k, v in sorted(mix.items(), key=lambda kv: -kv[1])},
         'side_switches_per_s': round(switches / max(total, 1e-6), 2),
-        'smooth': args.smooth, 'device': args.device,
+        'smooth': args.smooth, 'hysteresis': args.hysteresis, 'device': args.device,
     }
     json.dump(summary, open(out / 'summary.json', 'w'), indent=2)
     print(f"\nStopped: {stop}. {summary['steps']} steps in {summary['seconds']} s ({summary['rate_hz']} Hz), "
