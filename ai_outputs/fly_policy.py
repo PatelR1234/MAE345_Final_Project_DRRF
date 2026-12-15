@@ -184,6 +184,7 @@ class PolicyRunner:
                 ok = ok & ~(self.action_set[:, 1] * self.side < 0)   # block the other side for now
             p = self.ema.masked_fill(~ok, -1.0)
             if self.side_to_diag:
+                top = int(p.argmax())
                 p = p.clone()
                 for i, j in self.diag_of.items():
                     if ok[i] and ok[j]:
@@ -192,6 +193,11 @@ class PolicyRunner:
                         p[j] += moved
                         if self.side_to_diag >= 1:
                             p[i] = -1.0
+                if top in self.diag_of and ok[self.diag_of[top]]:
+                    # the model wanted a pure sideways dodge: fly it as that or its diagonal, never another move
+                    keep = torch.zeros_like(ok)
+                    keep[top] = keep[self.diag_of[top]] = True
+                    p = p.masked_fill(~keep, -1.0)
             if self.side_penalty:
                 p = p - self.side_penalty * self.pure_side.float()
                 if not bool((ok & ~self.pure_side).any()):
