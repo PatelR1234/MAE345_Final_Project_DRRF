@@ -20,6 +20,31 @@ These flights were not recorded in `flight_logs/`, so there are no counts. Fly r
 The logged six-model evaluation below (same day) agrees: r12 had no landing misses and its one hit was on layout 7,
 which every model but r11 hit first time.
 
+## Systematic evaluation Dec 14-15 2026 (23:54-02:49): pick = #18, `l7__r12_ft_e3.pt --side-to-diag 0.45`
+
+Log `flight_logs/eval_2026-12-14_layouts.csv` (eval_loop with layout + result codes; table: `s` in the loop).
+Points per flight ok 3 / miss 2 / hit 1 / fail 0. Layouts: A slalom, B X pattern, 5-wide wall, layout 7, left sloping
+diagonal line, two equal gaps, inverted V, tight X (last 3 flown only by the leaders). All with stall-land 2.8,
+hysteresis 0.1.
+
+| eval # | model + option | mean | flights | not ok |
+|---|---|---|---|---|
+| **18** | **l7__r12_ft_e3 + side-to-diag 0.45** | **3.00** | 9 | **none: ok on all 8 layouts** |
+| 22 | xw__r10_ft_e3 | 2.71 | 7 | hit: left diagonal |
+| 21 | xw__r11_ft_e3 | 2.71 | 7 | hit: slalom |
+| 20 | xw__r12_ft_e3 | 2.71 | 7 | hit: X |
+| 25 | walls__r12_ft_e2 | 2.67 | 12 | hits: 1st try on inverted V and tight X (then ok, ok) |
+| 16 | r11 + side-to-diag 0.45 | 2.67 | 6 | hit: left diagonal |
+| 19 | l7__r12 + 0.47 | 2.50 | 8 | hits: wall, left diagonal |
+| 2 | r12 (plain) | 2.00 | 6 | fail: X, fail: left diagonal |
+| 12-15, 17, 23, 24 | other side options | 1.0-2.2 | | 0.4 and 0.8 both fail somewhere (X or wall) |
+
+- The left sloping diagonal line is the hardest layout: only 18, 20, 21 and 25 passed it (one flight each).
+- side-to-diag 0.45 turned plain r12 / l7 r12 (fails the X and the diagonal) into the only perfect record; 0.4 and 0.8 / 1
+  each fail one of X / wall, as on Dec 14 evening.
+- The xw retrains (20-22) need no side option and are close behind: the backup. One flight per layout: a single hit
+  separates 18 from them, so treat the ranking as strong but not final.
+
 ## Evaluation Dec 14 2026: six policies, layouts 1-8, all with stall-land + hysteresis
 
 Log: `flight_logs/eval_2026-12-14.csv` (one row per flight, result in the user's words), flown with

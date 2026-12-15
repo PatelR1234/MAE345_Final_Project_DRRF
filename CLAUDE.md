@@ -317,8 +317,12 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   pipeline (train_policy / evaluate_policies / hil_dry_run / fly_policy + `adroit/` Slurm scripts) for a frozen DINOv2 ViT-S/14 or
   Depth Anything V2 Small backbone + 3x4 grid head, cached-view training on b21t3. Mean net 53.4 / 53.2 vs r12 57.3; weaker under
   static / bright / chswap and much weaker on the other team's demos (44-62 vs 69); CPU 64 / 84 ms on Adroit (over 50 ms). Not
-  flown, checkpoints left on Adroit (`/scratch/network/rp1080/mae345-il/checkpoints/`). r12 stays the pick.
+  flown, checkpoints left on Adroit (`/scratch/network/rp1080/mae345-il/checkpoints/`). r12 stays the pick over them
+  (in flight: the l7 r12 version with side-to-diag 0.45, next line).
   Adroit: key auth works but every login still needs Duo (no non-interactive SSH from Claude Code); the user runs ssh/scp.
+- **Dec 15 2026 pick: eval #18 = `models/l7__r12_ft_e3.pt --side-to-diag 0.45`** (with `--smooth 0.7 --land-distance 3.15
+  --max-time 50 --stall-land 2.8 --hysteresis 0.1`): ok on all 8 systematic layouts (9 flights). Backups: xw__r12 /
+  xw__r11 / xw__r10 (no side option, 2.71). Table in models/README.md, log `flight_logs/eval_2026-12-14_layouts.csv`.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

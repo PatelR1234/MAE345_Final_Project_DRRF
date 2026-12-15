@@ -117,3 +117,4 @@ time,num,model,battery_V,stop,policy_s,end_x,end_y,lr_flips,result
 21:33,19,l7__r12_ft_e3.pt --side-to-diag 0.47,3.8,Stopped: reached 3.15 m forward,18,3.15,0.11,3,good on x
 21:34,16,r11__ftr8_exp2thr_both_e4_alldata_s21.pt --side-to-diag 0.45,3.76,Stopped: reached 3.15 m forward,18,3.14,0.08,1,good on wall
 21:35,17,r11__ftr8_exp2thr_both_e4_alldata_s21.pt --side-to-diag 0.47,3.73,Stopped: reached 3.16 m forward,16,3.07,0.14,2,good
+23:42,16,r11__ftr8_exp2thr_both_e4_alldata_s21.pt --side-to-diag 0.45,4.01,Stopped: stalled near the box at 3.07 m,19,3.07,0.13,3,passed triangle plus 2 at goal. good
