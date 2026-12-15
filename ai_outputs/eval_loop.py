@@ -31,8 +31,8 @@ MODELS = {
     9: 'own__r10_ft_e3.pt',
     10: 'l7__r8_ft_e3.pt',
     11: 'mnv3_all.pt',  # early ImageNet-pretrained model on all data (Dec 2026)
-    # same checkpoints as 4 and 7, flown with --side-to-diag 1: never a pure sideways move, every dodge is a diagonal
-    # (0.2 side penalty still hit poles sideways on layout 7, Dec 14 20:27)
+    # same checkpoints as 4 and 7, flown with --side-to-diag 0.4: pure sideways only when it scores >= 5x its own
+    # diagonal, otherwise the dodge is flown as the diagonal (0.2 side penalty still hit poles sideways, Dec 14 20:27)
     12: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     13: 'l7__r12_ft_e3.pt',
     # same again with --side-to-diag 0.8. Note: any value >= 0.5 means pure sideways never beats its own diagonal
@@ -41,11 +41,11 @@ MODELS = {
     15: 'l7__r12_ft_e3.pt',
 }
 # per-number extra fly_policy options
-EXTRA = {12: ['--side-to-diag', '1'], 13: ['--side-to-diag', '1'],
+EXTRA = {12: ['--side-to-diag', '0.4'], 13: ['--side-to-diag', '0.4'],
          14: ['--side-to-diag', '0.8'], 15: ['--side-to-diag', '0.8']}
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
-          12: 'r11 no-side', 13: 'r12+l7 no-side',
+          12: 'r11 diag0.4', 13: 'r12+l7 diag0.4',
           14: 'r11 diag0.8', 15: 'r12+l7 diag0.8'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
