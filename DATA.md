@@ -78,6 +78,17 @@ user to download it into the repo root. Don't commit the zip or the unzipped fra
   zip adds the frames and video. Include it with trials 44-71 as expert data.
 - Restore from the repo root: check the SHA-256, then `unzip -n MAE345_expert_demo_trial72_2026-12-14.zip`.
 
+## Training zip: own demos 73-92 + evaluation log (Dec 14 2026, evening)
+
+- **Google Drive:** `MAE345_demos_73-92_2026-12-14.zip` — LINK_PENDING
+- Size 878,287,681 bytes (878 MB), 7,221 files, stored uncompressed (JPEGs). SHA-256
+  `e0ac02b649f27b6a377a1a0e1bede894bbac760dd53e288df0fd678cb3df9f70`
+- Holds the full folders `imitation_data/trial_73..92` (20 demos recorded 21:38-22:33, after the side-to-diag evaluation:
+  X patterns and 5-wide walls, 0-21% pure sideways steps) and `flight_logs/eval_2026-12-14.csv` (all evaluation flights).
+  Every trial has state. Trials 86-88 stop short (1.45-2.11 m forward): keep or drop them deliberately.
+  Logs are in git; this zip adds the frames and videos.
+- Restore from the repo root: check the SHA-256, then `unzip -n MAE345_demos_73-92_2026-12-14.zip`.
+
 ## Merged training set (`il_merged/`, Dec 10 2026)
 
 - `il_merged.zip` — not uploaded yet. Size 2,205,308,942 bytes (2.21 GB). SHA-256

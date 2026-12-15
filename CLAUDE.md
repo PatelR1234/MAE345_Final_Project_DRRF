@@ -297,6 +297,11 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   one more copy of all 69 own demos. Other-team net: r11 +4.3 (`models/own__r11_ft_e3.pt`), r10 +1.6; r12 no gain, r8 −6 third room.
   Fly order: `l7__r12_ft_e3` vs r12, `own__r11_ft_e3`, then `own__r10_ft_e3` / `l7__r8_ft_e3` (none flown yet).
 
+- Dec 14 evening, `--side-to-diag` sweep (eval CSV, numbers 12-19): a high value (0.8 / 1, never pure sideways) passed X
+  patterns but failed the 5-wide wall; 0.4 hit a pole on an X. 0.45 (r11 and l7 r12) passed every X and the one wall it
+  flew; 0.47 passed X too (one "missed"). Few flights per setting: try 0.45 first. Then demos 73-92 were recorded
+  (X patterns / walls), zip in DATA.md.
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
