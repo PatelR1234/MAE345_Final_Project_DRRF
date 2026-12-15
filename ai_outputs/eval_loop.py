@@ -25,7 +25,14 @@ MODELS = {
     4: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     5: 'r3__ft_comb1_e9_rob_ls2_alldata_s21.pt',
     6: 'r8__ft_comb1thr_e9_rob_ls2_s1.pt',
+    # Dec 14 evening retrains (training_results/l7, training_results/own)
+    7: 'l7__r12_ft_e3.pt',
+    8: 'own__r11_ft_e3.pt',
+    9: 'own__r10_ft_e3.pt',
+    10: 'l7__r8_ft_e3.pt',
 }
+LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
+          7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 
@@ -79,7 +86,7 @@ def main():
     args = ap.parse_args()
 
     log = Path(args.log)
-    print('Models:  ' + '   '.join(f'{k} = {v.split("__")[0]}' for k, v in MODELS.items()))
+    print('Models:  ' + '   '.join(f'{k} = {LABELS[k]}' for k in MODELS))
     print(f'Options: land {args.land_distance} m, max {args.max_time:.0f} s, stall-land {args.stall_land or "off"}, '
           f'hysteresis {args.hysteresis or "off"}. Log: {log}\n')
     last = None
@@ -93,7 +100,7 @@ def main():
         elif s.isdigit() and int(s) in MODELS:
             num = int(s)
         else:
-            print('  1-6 or q')
+            print(f'  1-{max(MODELS)} or q')
             continue
         last = num
         print(f'--- #{num} {MODELS[num]} ---')
