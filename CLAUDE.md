@@ -73,6 +73,12 @@ to import `dataloader`, and defaults its data/output paths to `ROOT/il_dataset`,
   `--hysteresis M` keeps the current side / forward unless the other side's smoothed probability beats it by > M
   (Dec 10 flight frames: M 0.1 cuts L/R flips 45-61%; pilot agreement unchanged on own/expert demos, r3 −2.4 net
   on the other team's). Both saved in metadata `flight`; flight_summary.py's `options` column shows them.
+  Dec 14 option, OFF by default (`--side-penalty 0`): `--side-penalty P` subtracts P from the smoothed probability of the
+  two pure sideways moves before the pick, so the same-side diagonal wins close calls (pure sideways is blind: the camera
+  can't see a pole beside the drone; models fly it 26-41% of flight steps vs ~12% for our pilots, and logged pole hits are
+  on sideways moves). No retraining needed. Offline (`fly_options_offline.py hyst --side-penalties ...`, own held-out
+  8 19 30 41, `training_results/side_penalty/heldout_own.json`): held-out r12 net 57.7 -> 56.9 (P 0.2) / 56.7 (P 1), wrong-way
+  unchanged. Not flown yet: A/B on a crowded layout (try 0.2, then 1) before using it; P 1 can push forward into a pole dead ahead.
 - `ai_outputs/evaluate_policies.py` (Dec 13): benchmark any number of checkpoints on `train_data/heldout` + `heldout_other`
   (+ `--val-split DIR`): loss/acc, per-class P/R + confusion, turn recall / same-way / wrong-way, action mix, jitter, flight-mode
   (mask + EMA 0.7) versions, 6 perturbations (dark, bright, hue, chswap, static, analog scanline), CPU latency; SEEN flag for

@@ -107,7 +107,7 @@ class LatestFrameCamera:
 class PolicyRunner:
     """Checkpoint -> function from (raw frame, state dict) to a velocity command."""
 
-    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0, hysteresis=0.0):
+    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0, hysteresis=0.0, side_penalty=0.0):
         ckpt = torch.load(ckpt_path, map_location='cpu')
         self.config, self.stats = ckpt['config'], ckpt['stats']
         self.model = build_model(self.config).to(device)
@@ -126,6 +126,11 @@ class PolicyRunner:
         # to beat the best same-side-or-forward action by more than this margin (0 = off). Forward and
         # same-side choices are never blocked, so unlike --commit it can't hold the drone on one side.
         self.hysteresis = hysteresis
+        # side_penalty: subtracted from the smoothed probability of the pure sideways moves (vx = 0, vy != 0)
+        # before the pick, so the same-side diagonal wins close calls (0 = off, 1 = never pure sideways).
+        # Pure sideways moves are blind (the camera can't see a pole beside the drone) and the models
+        # use them 26-41% of flight steps vs ~12% for our pilots.
+        self.side_penalty = side_penalty
         self.last_side = 0     # sign of the last command's vy (0 = straight)
         self.ema = None
 
@@ -141,6 +146,7 @@ class PolicyRunner:
         if not ok.any():
             raise ValueError("the action mask removes every action; use --allow")
         self.allowed = ok
+        self.pure_side = (a[:, 0].abs() < 1e-6) & (a[:, 1].abs() > 1e-6)
         self.allow = set(allow)
         print(f"Loaded {ckpt_path}: {self.config['arch']} {self.config['mode']}, epoch {ckpt.get('epoch')}, "
               f"val {ckpt.get('val')}")
@@ -165,6 +171,10 @@ class PolicyRunner:
             if self.commit and self.side and self.side_age < self.commit:
                 ok = ok & ~(self.action_set[:, 1] * self.side < 0)   # block the other side for now
             p = self.ema.masked_fill(~ok, -1.0)
+            if self.side_penalty:
+                p = p - self.side_penalty * self.pure_side.float()
+                if not bool((ok & ~self.pure_side).any()):
+                    p = self.ema.masked_fill(~ok, -1.0)   # nothing else allowed: ignore the penalty
             i = int(p.argmax())
             vy_all = self.action_set[:, 1]
             if self.hysteresis > 0 and self.last_side and float(vy_all[i]) * self.last_side < 0:
@@ -445,6 +455,9 @@ def parse_args():
     p.add_argument('--hysteresis', type=float, default=0.0,
                    help='while moving sideways, switch to the other side only if its (smoothed) probability beats '
                         'the best same-side/forward action by more than this (0 = off, try 0.1)')
+    p.add_argument('--side-penalty', type=float, default=0.0,
+                   help='subtract this from the pure sideways moves\' smoothed probability, so the same-side diagonal '
+                        'wins close calls (blind sideways moves hit poles; 0 = off, 1 = never pure sideways)')
     p.add_argument('--stall-land', type=float, default=None,
                    help='land where it is once past this forward distance (m) and forward progress has stalled '
                         '(less than --stall-dx in --stall-time s): stops dithering over the box. Off by default, try 2.8')
@@ -462,7 +475,8 @@ def main():
     torch.set_num_threads(max(1, torch.get_num_threads()))
     allow = {a.strip() for a in args.allow.split(',') if a.strip()}
     policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow,
-                          commit=int(round(args.commit * args.rate)), hysteresis=args.hysteresis)
+                          commit=int(round(args.commit * args.rate)), hysteresis=args.hysteresis,
+                          side_penalty=args.side_penalty)
 
     if args.land_distance is None:
         try:
@@ -480,7 +494,7 @@ def main():
     if recorder:
         recorder.info.update(ckpt=str(args.ckpt), mode=policy.config['mode'], smooth=args.smooth,
                              land_distance=args.land_distance, max_time=args.max_time, commit=args.commit,
-                             hysteresis=args.hysteresis, stall_land=args.stall_land, stall_dx=args.stall_dx,
+                             hysteresis=args.hysteresis, side_penalty=args.side_penalty, stall_land=args.stall_land, stall_dx=args.stall_dx,
                              stall_time=args.stall_time,
                              allow=sorted(allow), group=args.group, camera=args.camera,
                              dry_run=args.dry_run, stop_reason=None)
