@@ -26,8 +26,8 @@ Flown with eval #18 = `models/l7__r12_ft_e3.pt` and `--smooth 0.7 --land-distanc
 --hysteresis 0.1 --side-to-diag 0.45`. Log `flight_logs/eval_2026-12-15.csv` (17 flights, 10:05-11:27):
 - Warm-up on the final configuration: 18, 20, 21, 22, 25 all ok; #18 then ok in medium light, ok after one miss in the dark.
 - Graded runs and practice on the final course ("final configu act", "final iter 1", "final iter 2"): #18 ok on all 8
-  flights; the 3 graded demo runs all succeeded (100%).
-- #18's record across the Dec 14-15 evaluation and the final day: 25 of 26 flights ok (the one miss in the dark).
+  logged flights; the 3 graded demo runs all succeeded (100%, as reported by Raj).
+- #18's record across the Dec 14-15 evaluation and the final day: 21 of 22 logged flights ok (the one miss in the dark).
 
 ## Systematic evaluation Dec 14-15 2026 (23:54-02:49): pick = #18, `l7__r12_ft_e3.pt --side-to-diag 0.45`
 
