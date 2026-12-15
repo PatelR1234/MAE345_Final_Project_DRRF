@@ -30,9 +30,10 @@ MODELS = {
     8: 'own__r11_ft_e3.pt',
     9: 'own__r10_ft_e3.pt',
     10: 'l7__r8_ft_e3.pt',
+    11: 'mnv3_all.pt',  # early ImageNet-pretrained model on all data (Dec 2026)
 }
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
-          7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7'}
+          7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 
