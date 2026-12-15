@@ -31,15 +31,16 @@ MODELS = {
     9: 'own__r10_ft_e3.pt',
     10: 'l7__r8_ft_e3.pt',
     11: 'mnv3_all.pt',  # early ImageNet-pretrained model on all data (Dec 2026)
-    # same checkpoints as 4 and 7, flown with --side-penalty 0.2 (prefer diagonals over blind pure sideways moves)
+    # same checkpoints as 4 and 7, flown with --side-to-diag 1: never a pure sideways move, every dodge is a diagonal
+    # (0.2 side penalty still hit poles sideways on layout 7, Dec 14 20:27)
     12: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     13: 'l7__r12_ft_e3.pt',
 }
-# per-number side penalty; overrides --side-penalty for that number
-SIDE = {12: 0.2, 13: 0.2}
+# per-number extra fly_policy options
+EXTRA = {12: ['--side-to-diag', '1'], 13: ['--side-to-diag', '1']}
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
-          12: 'r11 side0.2', 13: 'r12+l7 side0.2'}
+          12: 'r11 no-side', 13: 'r12+l7 no-side'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 
@@ -51,9 +52,9 @@ def fly(num, args):
         cmd += ['--stall-land', str(args.stall_land)]
     if args.hysteresis:
         cmd += ['--hysteresis', str(args.hysteresis)]
-    side = SIDE.get(num, args.side_penalty)
-    if side:
-        cmd += ['--side-penalty', str(side)]
+    if args.side_penalty:
+        cmd += ['--side-penalty', str(args.side_penalty)]
+    cmd += EXTRA.get(num, [])
     p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, bufsize=1)
     lines, bat, t0 = [], None, time.time()
@@ -77,7 +78,7 @@ def fly(num, args):
     stop = re.search(r'(Stopped: [^\n]*?)(?=\. \d+ steps)', txt)
     pol = re.search(r'Policy in control', txt)
     steps = re.search(r'(\d+) steps', txt)
-    return dict(time=time.strftime('%H:%M'), num=num, model=MODELS[num] + (f' side{SIDE.get(num, args.side_penalty)}' if SIDE.get(num, args.side_penalty) else ''), battery_V=bat or '',
+    return dict(time=time.strftime('%H:%M'), num=num, model=' '.join([MODELS[num]] + EXTRA.get(num, []) + (['side', str(args.side_penalty)] if args.side_penalty else [])), battery_V=bat or '',
                 stop=stop.group(1) if stop else '', policy_s=f'{int(steps.group(1)) / 20:.0f}' if steps else '',
                 end_x=ts[-1][0] if ts else '', end_y=ts[-1][1] if ts else '',
                 lr_flips=sum(1 for a, b in zip(vys, vys[1:]) if a * b < 0), result=''), bool(pol)
@@ -114,7 +115,7 @@ def main():
             print(f'  1-{max(MODELS)} or q')
             continue
         last = num
-        print(f'--- #{num} {MODELS[num]}' + (f' side-penalty {SIDE.get(num, args.side_penalty)}' if SIDE.get(num, args.side_penalty) else '') + ' ---')
+        print(f'--- #{num} {MODELS[num]} ' + ' '.join(EXTRA.get(num, [])) + ' ---')
         row, flew = fly(num, args)
         print(f'=== #{num}: {row["stop"] or "no flight"} | {row["policy_s"]} s | end y {row["end_y"]} m (+ = left) | '
               f'flips {row["lr_flips"]} | battery {row["battery_V"]} V')

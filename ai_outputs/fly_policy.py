@@ -107,7 +107,8 @@ class LatestFrameCamera:
 class PolicyRunner:
     """Checkpoint -> function from (raw frame, state dict) to a velocity command."""
 
-    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0, hysteresis=0.0, side_penalty=0.0):
+    def __init__(self, ckpt_path, device='cpu', smooth=0.0, allow=(), commit=0, hysteresis=0.0, side_penalty=0.0,
+                 side_to_diag=0.0):
         ckpt = torch.load(ckpt_path, map_location='cpu')
         self.config, self.stats = ckpt['config'], ckpt['stats']
         self.model = build_model(self.config).to(device)
@@ -131,6 +132,10 @@ class PolicyRunner:
         # Pure sideways moves are blind (the camera can't see a pole beside the drone) and the models
         # use them 26-41% of flight steps vs ~12% for our pilots.
         self.side_penalty = side_penalty
+        # side_to_diag: move this fraction of each pure sideways move's smoothed probability onto the forward
+        # diagonal on the same side (1 = never pure sideways). Unlike side_penalty, the dodge stays a dodge:
+        # the probability can't leak to straight forward into a pole ahead.
+        self.side_to_diag = side_to_diag
         self.last_side = 0     # sign of the last command's vy (0 = straight)
         self.ema = None
 
@@ -147,6 +152,12 @@ class PolicyRunner:
             raise ValueError("the action mask removes every action; use --allow")
         self.allowed = ok
         self.pure_side = (a[:, 0].abs() < 1e-6) & (a[:, 1].abs() > 1e-6)
+        # pure sideways index -> allowed forward diagonal on the same side (for side_to_diag)
+        self.diag_of = {}
+        for i in torch.nonzero(self.pure_side & ok).flatten().tolist():
+            same = torch.nonzero(ok & (a[:, 0] > 0) & (a[:, 1] * a[i, 1] > 0) & (a[:, 2] == 0) & (a[:, 3] == 0)).flatten()
+            if len(same):
+                self.diag_of[i] = int(same[0])
         self.allow = set(allow)
         print(f"Loaded {ckpt_path}: {self.config['arch']} {self.config['mode']}, epoch {ckpt.get('epoch')}, "
               f"val {ckpt.get('val')}")
@@ -171,6 +182,15 @@ class PolicyRunner:
             if self.commit and self.side and self.side_age < self.commit:
                 ok = ok & ~(self.action_set[:, 1] * self.side < 0)   # block the other side for now
             p = self.ema.masked_fill(~ok, -1.0)
+            if self.side_to_diag:
+                p = p.clone()
+                for i, j in self.diag_of.items():
+                    if ok[i] and ok[j]:
+                        moved = self.side_to_diag * float(self.ema[i])
+                        p[i] -= moved
+                        p[j] += moved
+                        if self.side_to_diag >= 1:
+                            p[i] = -1.0
             if self.side_penalty:
                 p = p - self.side_penalty * self.pure_side.float()
                 if not bool((ok & ~self.pure_side).any()):
@@ -458,6 +478,9 @@ def parse_args():
     p.add_argument('--side-penalty', type=float, default=0.0,
                    help='subtract this from the pure sideways moves\' smoothed probability, so the same-side diagonal '
                         'wins close calls (blind sideways moves hit poles; 0 = off, 1 = never pure sideways)')
+    p.add_argument('--side-to-diag', type=float, default=0.0,
+                   help='move this fraction of each pure sideways move\'s probability onto the same-side forward diagonal '
+                        '(1 = never pure sideways, every dodge flown as a diagonal; 0 = off). Stronger than --side-penalty')
     p.add_argument('--stall-land', type=float, default=None,
                    help='land where it is once past this forward distance (m) and forward progress has stalled '
                         '(less than --stall-dx in --stall-time s): stops dithering over the box. Off by default, try 2.8')
@@ -476,7 +499,7 @@ def main():
     allow = {a.strip() for a in args.allow.split(',') if a.strip()}
     policy = PolicyRunner(args.ckpt, device=args.device, smooth=args.smooth, allow=allow,
                           commit=int(round(args.commit * args.rate)), hysteresis=args.hysteresis,
-                          side_penalty=args.side_penalty)
+                          side_penalty=args.side_penalty, side_to_diag=args.side_to_diag)
 
     if args.land_distance is None:
         try:
@@ -494,7 +517,7 @@ def main():
     if recorder:
         recorder.info.update(ckpt=str(args.ckpt), mode=policy.config['mode'], smooth=args.smooth,
                              land_distance=args.land_distance, max_time=args.max_time, commit=args.commit,
-                             hysteresis=args.hysteresis, side_penalty=args.side_penalty, stall_land=args.stall_land, stall_dx=args.stall_dx,
+                             hysteresis=args.hysteresis, side_penalty=args.side_penalty, side_to_diag=args.side_to_diag, stall_land=args.stall_land, stall_dx=args.stall_dx,
                              stall_time=args.stall_time,
                              allow=sorted(allow), group=args.group, camera=args.camera,
                              dry_run=args.dry_run, stop_reason=None)
