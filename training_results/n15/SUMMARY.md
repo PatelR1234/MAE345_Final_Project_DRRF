@@ -60,6 +60,11 @@ x2 recipe on every demo, seeds 0-3, plus a 4-seed soup:
 
 (Own / expert / third are in every model's training data here: they only check for regressions.)
 
+Added at 06:10-06:36 (`all_x2b/`): seeds 4-7 and an 8-seed soup. The single seeds vary a lot on stripes (57-67; other
+team 65-68), and soup8 = soup4 (other 66.5, artificial 80.5, stripes 64.4, wall wrong-way 2.8). A 0.25 / 0.75 blend of
+l7__r12 with the held-out x2 soup gives back half the wall fix (wrong-way 6.5) for stripes 69. So fly the 4-seed soup
+(steadier than any single seed); 27 is only a backup.
+
 ## side-to-diag for the new soup (`s2d_sweep/`)
 Offline the score rises steadily from 0 to 0.6, as it does for l7__r12. In flight, 0.6+ failed the 5-wide wall, which
 these sets barely contain. **Keep 0.45.**

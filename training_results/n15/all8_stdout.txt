@@ -1,0 +1,9 @@
+06:09:48 start n15__all_x2_e3_s4
+06:16:18 done n15__all_x2_e3_s4 (rc 0, 6.5 min)
+06:16:18 start n15__all_x2_e3_s5
+06:22:51 done n15__all_x2_e3_s5 (rc 0, 6.5 min)
+06:22:51 start n15__all_x2_e3_s6
+06:29:29 done n15__all_x2_e3_s6 (rc 0, 6.6 min)
+06:29:29 start n15__all_x2_e3_s7
+06:36:02 done n15__all_x2_e3_s7 (rc 0, 6.6 min)
+06:36:02 phase all finished
