@@ -323,6 +323,14 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
 - **Dec 15 2026 pick: eval #18 = `models/l7__r12_ft_e3.pt --side-to-diag 0.45`** (with `--smooth 0.7 --land-distance 3.15
   --max-time 50 --stall-land 2.8 --hysteresis 0.1`): ok on all 8 systematic layouts (9 flights). Backups: xw__r12 /
   xw__r11 / xw__r10 (no side option, 2.71). Table in models/README.md, log `flight_logs/eval_2026-12-14_layouts.csv`.
+- **Overnight Dec 15 (`training_results/n15/SUMMARY.md`)**: `ai_outputs/flight_bench.py` = offline benchmark using
+  PolicyRunner's exact flight rule (mask, EMA, side-to-diag, hysteresis) on held-out demos, the 13 artificial
+  corruption sets and the logged Dec 10 flight frames (`--flights`). 0.45 raises net by 3-5 everywhere (agrees with the flights).
+  The X / wall retrains lose robustness (hard stripes: xw 55, walls 54 vs l7__r12 72); more copies of demos 73-92 = more loss.
+  Recipe search (`ai_outputs/n15_queue.py`): l7__r12 + demos 73-92 **x2**, 3 epochs keeps the wall fix (held-out wrong-way
+  9.0 -> 3.2) with less loss (stripes ~66). `--aug both2` (new: + hard shadows) and distilling from l7__r12 didn't help.
+  Not flown: eval_loop **26 = `models/n15__x2_soup4.pt --side-to-diag 0.45`** (4-seed soup), 27 = `n15__x2_e3_s2.pt` + 0.45.
+  A/B 26 vs #18 on wall / X / left diagonal; keep #18 unless 26 is at least as clean.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

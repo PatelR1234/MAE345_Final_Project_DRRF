@@ -1,0 +1,53 @@
+03:46:13 built b21t3_all_l7_xw4_ho
+03:46:13 start n15__ho_x4_e3_s1
+03:54:00 done n15__ho_x4_e3_s1 (rc 0, 7.8 min)
+03:54:00 start n15__ho_x4_e3_s2
+04:00:27 done n15__ho_x4_e3_s2 (rc 0, 6.5 min)
+04:00:28 built b21t3_all_l7_xw2_ho
+04:00:28 start n15__ho_x2_e3_s0
+04:05:57 done n15__ho_x2_e3_s0 (rc 0, 5.5 min)
+04:05:57 start n15__ho_x2_e3_s1
+04:12:32 done n15__ho_x2_e3_s1 (rc 0, 6.6 min)
+04:12:35 built b21t3_all_l7_xw8_ho
+04:12:35 start n15__ho_x8_e3_s0
+04:20:10 done n15__ho_x8_e3_s0 (rc 0, 7.6 min)
+04:20:10 start n15__ho_x4_e2_lr3_s0
+04:25:00 done n15__ho_x4_e2_lr3_s0 (rc 0, 4.8 min)
+04:25:00 start n15__ho_x4_e5_s0
+04:35:34 done n15__ho_x4_e5_s0 (rc 0, 10.6 min)
+04:35:34 skip n15__ho_x8_e3_s1 (exists)
+04:35:34 phase ho finished
+04:35:35 start n15__ho_x2_e3_both2_s0
+04:42:29 done n15__ho_x2_e3_both2_s0 (rc 0, 6.9 min)
+04:42:29 start n15__ho_x2_e3_both2_s1
+04:49:12 done n15__ho_x2_e3_both2_s1 (rc 0, 6.7 min)
+04:49:13 built b21t3_all_l7_xw1_ho
+04:49:13 start n15__ho_x1_e3_s0
+04:55:21 done n15__ho_x1_e3_s0 (rc 0, 6.1 min)
+04:55:21 start n15__ho_x2_e3_s2
+05:02:31 done n15__ho_x2_e3_s2 (rc 0, 7.2 min)
+05:02:31 skip n15__ho_x4_e3_both2_s0 (exists)
+05:02:31 start n15__ho_x1_e3_s1
+05:08:34 done n15__ho_x1_e3_s1 (rc 0, 6.0 min)
+05:08:34 phase ho2 finished
+05:08:46 built b21t3_all_l7_xw2_all
+05:08:46 start n15__all_x2_e3_s0
+05:16:04 done n15__all_x2_e3_s0 (rc 0, 7.3 min)
+05:16:04 start n15__all_x2_e3_s1
+05:22:39 done n15__all_x2_e3_s1 (rc 0, 6.6 min)
+05:22:39 start n15__all_x2_e3_s2
+05:29:15 done n15__all_x2_e3_s2 (rc 0, 6.6 min)
+05:29:15 start n15__all_x2_e3_s3
+05:35:50 done n15__all_x2_e3_s3 (rc 0, 6.6 min)
+05:35:50 phase all finished
+05:35:52 built b21t3_all_l7_xw1_all
+05:35:52 start n15__all_x1_e3_s0
+05:43:59 done n15__all_x1_e3_s0 (rc 0, 8.1 min)
+05:43:59 start n15__all_x1_e3_s1
+05:50:27 done n15__all_x1_e3_s1 (rc 0, 6.5 min)
+05:50:27 phase all finished
+05:50:40 start n15__ho_x2_e3_d05_s0
+05:57:21 done n15__ho_x2_e3_d05_s0 (rc 0, 6.7 min)
+05:57:21 start n15__ho_x2_e3_d1_s0
+06:04:04 done n15__ho_x2_e3_d1_s0 (rc 0, 6.7 min)
+06:04:04 phase ho3 finished

@@ -1,0 +1,5 @@
+05:50:40 start n15__ho_x2_e3_d05_s0
+05:57:21 done n15__ho_x2_e3_d05_s0 (rc 0, 6.7 min)
+05:57:21 start n15__ho_x2_e3_d1_s0
+06:04:04 done n15__ho_x2_e3_d1_s0 (rc 0, 6.7 min)
+06:04:04 phase ho3 finished

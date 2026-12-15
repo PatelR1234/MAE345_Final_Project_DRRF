@@ -1,0 +1,6 @@
+05:35:52 built b21t3_all_l7_xw1_all
+05:35:52 start n15__all_x1_e3_s0
+05:43:59 done n15__all_x1_e3_s0 (rc 0, 8.1 min)
+05:43:59 start n15__all_x1_e3_s1
+05:50:27 done n15__all_x1_e3_s1 (rc 0, 6.5 min)
+05:50:27 phase all finished

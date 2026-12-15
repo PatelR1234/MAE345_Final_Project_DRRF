@@ -19,6 +19,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('ckpts', nargs='+')
     p.add_argument('--out', required=True)
+    p.add_argument('--weights', type=float, nargs='+', default=None,
+                   help='one weight per checkpoint (normalized), e.g. 0.5 0.5 = WiSE-FT style interpolation')
     a = p.parse_args()
     cks = [torch.load(c, map_location='cpu', weights_only=False) for c in a.ckpts]
     first = cks[0]
@@ -28,14 +30,18 @@ def main():
                 sys.exit(f"{path}: config {k} differs")
         if c['stats']['action_set'] != first['stats']['action_set'] or c['stats']['crop_top'] != first['stats']['crop_top']:
             sys.exit(f"{path}: action set / crop differs")
+    w = a.weights or [1.0] * len(cks)
+    if len(w) != len(cks):
+        sys.exit('--weights needs one value per checkpoint')
+    w = [x / sum(w) for x in w]
     sd = {}
     for k, v in first['model'].items():
         if v.is_floating_point():
-            sd[k] = sum(c['model'][k].float() for c in cks) / len(cks)
+            sd[k] = sum(wi * c['model'][k].float() for wi, c in zip(w, cks))
         else:                                   # e.g. BatchNorm num_batches_tracked
             sd[k] = v
     out = dict(first, model=sd, epoch=None, val=None,
-               args=dict(soup_of=[str(Path(c).name) for c in a.ckpts]))
+               args=dict(soup_of=[str(Path(c).name) for c in a.ckpts], weights=w))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     torch.save(out, a.out)
     print(f"soup of {len(cks)} -> {a.out}")

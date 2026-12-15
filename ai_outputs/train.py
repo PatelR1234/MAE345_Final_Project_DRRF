@@ -186,6 +186,8 @@ def run_epoch(model, loader, config, stats, device, optimizer=None, loss_fn=None
                 img = robust_gpu_aug(img, aug_strength, v2=True)
             elif aug == 'both':
                 img = robust_gpu_aug(strong_photometric_aug(img), aug_strength)
+            elif aug == 'both2':     # both + robust2's extras (hard shadows, motion blur, resolution drop, colour mixing)
+                img = robust_gpu_aug(strong_photometric_aug(img), aug_strength, v2=True)
             else:
                 img = strong_photometric_aug(img)
             if cutout_p > 0:
@@ -295,7 +297,7 @@ def parse_args():
                         'the demos; its sqrt weight grows with the dataset and label smoothing then pushes EVERY frame\n'
                         'towards hover (r7: 19-37%% hover predictions). The class stays in the head, so --init works.')
     p.add_argument('--no-extra-aug', action='store_true', help='turn off the lighting/colour augmentation')
-    p.add_argument('--aug', default='default', choices=['default', 'robust', 'robust2', 'both'],
+    p.add_argument('--aug', default='default', choices=['default', 'robust', 'robust2', 'both', 'both2'],
                    help='extra GPU augmentation: default = strong_photometric_aug; robust = robust_aug.py '
                         '(contrast, brightness, gamma, colour, local lighting, blur, static, lens distortion); both')
     p.add_argument('--aug-strength', type=float, default=1.0, help='scales every robust_aug range')

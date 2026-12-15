@@ -1,0 +1,19 @@
+03:46:13 built b21t3_all_l7_xw4_ho
+03:46:13 start n15__ho_x4_e3_s1
+03:54:00 done n15__ho_x4_e3_s1 (rc 0, 7.8 min)
+03:54:00 start n15__ho_x4_e3_s2
+04:00:27 done n15__ho_x4_e3_s2 (rc 0, 6.5 min)
+04:00:28 built b21t3_all_l7_xw2_ho
+04:00:28 start n15__ho_x2_e3_s0
+04:05:57 done n15__ho_x2_e3_s0 (rc 0, 5.5 min)
+04:05:57 start n15__ho_x2_e3_s1
+04:12:32 done n15__ho_x2_e3_s1 (rc 0, 6.6 min)
+04:12:35 built b21t3_all_l7_xw8_ho
+04:12:35 start n15__ho_x8_e3_s0
+04:20:10 done n15__ho_x8_e3_s0 (rc 0, 7.6 min)
+04:20:10 start n15__ho_x4_e2_lr3_s0
+04:25:00 done n15__ho_x4_e2_lr3_s0 (rc 0, 4.8 min)
+04:25:00 start n15__ho_x4_e5_s0
+04:35:34 done n15__ho_x4_e5_s0 (rc 0, 10.6 min)
+04:35:34 skip n15__ho_x8_e3_s1 (exists)
+04:35:34 phase ho finished
