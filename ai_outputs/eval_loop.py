@@ -68,7 +68,33 @@ LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           16: 'r11 diag0.45', 17: 'r11 diag0.47', 18: 'r12+l7 diag0.45', 19: 'r12+l7 diag0.47',
           20: 'r12+xw', 21: 'r11+xw', 22: 'r10+xw',
           23: 'r12+walls diag0.45', 24: 'r10+walls diag0.45', 25: 'r12+walls'}
-FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
+FIELDS = ['time', 'layout', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'code', 'result']
+CODES = {'ok': 3, 'miss': 2, 'hit': 1, 'fail': 0, 'x': None}   # x = discarded flight (battery, stray key, setup)
+
+
+def score_table(log):
+    """Model x layout table of the coded flights in the log: mean points (ok 3, miss 2, hit 1, fail 0)."""
+    if not log.exists():
+        print('  no flights logged yet\n')
+        return
+    rows = [r for r in csv.DictReader(open(log)) if r.get('code') in CODES and CODES[r['code']] is not None]
+    if not rows:
+        print('  no coded flights yet\n')
+        return
+    layouts = sorted({r['layout'] for r in rows})
+    nums = sorted({int(r['num']) for r in rows})
+    print(f"  {'#':>3} {'model':20s} " + ' '.join(f'{l:>7s}' for l in layouts) + '   mean  flights')
+    out = []
+    for n in nums:
+        cells, allpts = [], []
+        for l in layouts:
+            pts = [CODES[r['code']] for r in rows if int(r['num']) == n and r['layout'] == l]
+            allpts += pts
+            cells.append(' '.join(str(p) for p in pts) if pts else '-')
+        out.append((sum(allpts) / len(allpts), n, cells, len(allpts)))
+    for mean, n, cells, k in sorted(out, reverse=True):
+        print(f'  {n:>3} {LABELS[n]:20s} ' + ' '.join(f'{c:>7s}' for c in cells) + f'   {mean:4.2f}  {k}')
+    print('  (points per flight: ok 3, miss 2, hit 1, fail 0)\n')
 
 
 def fly(num, args):
@@ -128,12 +154,29 @@ def main():
     print('Models:  ' + '   '.join(f'{k} = {LABELS[k]}' for k in MODELS))
     print(f'Options: land {args.land_distance} m, max {args.max_time:.0f} s, stall-land {args.stall_land or "off"}, '
           f'hysteresis {args.hysteresis or "off"}. Log: {log}\n')
+    if log.exists() and next(csv.reader(open(log)), []) != FIELDS:
+        log = log.with_name(log.stem + '_layouts.csv')   # older log without the layout column: start a new file
+        print(f'Older log format; writing to {log}\n')
+    print('Results: ok (in box, no hits) | miss (no hits, outside box) | hit (touched a pole, finished) | '
+          'fail (stuck / crashed / short) | x (discard), then an optional note.')
+    print("At the model prompt: n = new layout, s = score table, q = quit.\n")
+    layout = ''
+    while not layout:
+        layout = input('Layout name (e.g. A, B-x, C-wall): ').strip()
     last = None
     while True:
-        s = input(f'Model number (Enter = {last}, q = quit): ').strip().lower() if last else \
-            input('Model number (q = quit): ').strip().lower()
+        s = input(f'[layout {layout}] Model number (Enter = {last}, n / s / q): ').strip().lower() if last else \
+            input(f'[layout {layout}] Model number (n / s / q): ').strip().lower()
         if s == 'q':
+            score_table(log)
             break
+        if s == 's':
+            score_table(log)
+            continue
+        if s == 'n':
+            new_layout = input('New layout name: ').strip()
+            layout = new_layout or layout
+            continue
         if s == '' and last:
             num = last
         elif s.isdigit() and int(s) in MODELS:
@@ -149,7 +192,13 @@ def main():
         if not flew:
             print('    (not logged: the policy never started)\n')
             continue
-        row['result'] = input('What happened (Enter = skip): ').strip()
+        while True:
+            res = input(f'Result for #{num} on {layout} (ok / miss / hit / fail / x + note): ').strip()
+            code = res.split()[0].lower() if res else ''
+            if code in CODES:
+                break
+            print('  start with ok, miss, hit, fail or x')
+        row.update(layout=layout, code=code, result=res[len(code):].strip())
         new = not log.exists()
         with open(log, 'a', newline='') as f:
             w = csv.DictWriter(f, FIELDS)
