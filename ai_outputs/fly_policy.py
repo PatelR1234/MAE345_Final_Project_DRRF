@@ -134,7 +134,8 @@ class PolicyRunner:
         self.side_penalty = side_penalty
         # side_to_diag: move this fraction of each pure sideways move's smoothed probability onto the forward
         # diagonal on the same side (1 = never pure sideways). Unlike side_penalty, the dodge stays a dodge:
-        # the probability can't leak to straight forward into a pole ahead.
+        # the probability can't leak to straight forward into a pole ahead. Any F >= 0.5 already means pure
+        # sideways never beats its own diagonal; below 0.5 it still wins when p_side - p_diag > 2 F p_side.
         self.side_to_diag = side_to_diag
         self.last_side = 0     # sign of the last command's vy (0 = straight)
         self.ema = None

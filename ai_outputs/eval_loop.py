@@ -35,8 +35,8 @@ MODELS = {
     # (0.2 side penalty still hit poles sideways on layout 7, Dec 14 20:27)
     12: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     13: 'l7__r12_ft_e3.pt',
-    # same again with --side-to-diag 0.8: most of the pure sideways probability goes to the diagonal, but a
-    # strong sideways call (e.g. a pole dead ahead) can still win
+    # same again with --side-to-diag 0.8. Note: any value >= 0.5 means pure sideways never beats its own diagonal
+    # (it keeps (1-F)*p, the diagonal gets F*p + its own), so in flight 0.8 picks the same moves as 1
     14: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     15: 'l7__r12_ft_e3.pt',
 }
