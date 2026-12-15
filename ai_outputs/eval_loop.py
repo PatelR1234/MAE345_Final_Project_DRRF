@@ -35,12 +35,18 @@ MODELS = {
     # (0.2 side penalty still hit poles sideways on layout 7, Dec 14 20:27)
     12: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     13: 'l7__r12_ft_e3.pt',
+    # same again with --side-to-diag 0.8: most of the pure sideways probability goes to the diagonal, but a
+    # strong sideways call (e.g. a pole dead ahead) can still win
+    14: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
+    15: 'l7__r12_ft_e3.pt',
 }
 # per-number extra fly_policy options
-EXTRA = {12: ['--side-to-diag', '1'], 13: ['--side-to-diag', '1']}
+EXTRA = {12: ['--side-to-diag', '1'], 13: ['--side-to-diag', '1'],
+         14: ['--side-to-diag', '0.8'], 15: ['--side-to-diag', '0.8']}
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
-          12: 'r11 no-side', 13: 'r12+l7 no-side'}
+          12: 'r11 no-side', 13: 'r12+l7 no-side',
+          14: 'r11 diag0.8', 15: 'r12+l7 diag0.8'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 
