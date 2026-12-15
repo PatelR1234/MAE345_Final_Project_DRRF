@@ -39,14 +39,23 @@ MODELS = {
     # (it keeps (1-F)*p, the diagonal gets F*p + its own), so in flight 0.8 picks the same moves as 1
     14: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     15: 'l7__r12_ft_e3.pt',
+    # threshold sweep between 0.4 (fails the X pattern) and 0.5+ (fails the 5-wide wall): pure sideways only when it
+    # scores >= 1 / (1 - 2F) times its own diagonal (0.45 -> 10x, 0.47 -> ~17x)
+    16: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
+    17: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
+    18: 'l7__r12_ft_e3.pt',
+    19: 'l7__r12_ft_e3.pt',
 }
 # per-number extra fly_policy options
 EXTRA = {12: ['--side-to-diag', '0.4'], 13: ['--side-to-diag', '0.4'],
-         14: ['--side-to-diag', '0.8'], 15: ['--side-to-diag', '0.8']}
+         14: ['--side-to-diag', '0.8'], 15: ['--side-to-diag', '0.8'],
+         16: ['--side-to-diag', '0.45'], 17: ['--side-to-diag', '0.47'],
+         18: ['--side-to-diag', '0.45'], 19: ['--side-to-diag', '0.47']}
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
           12: 'r11 diag0.4', 13: 'r12+l7 diag0.4',
-          14: 'r11 diag0.8', 15: 'r12+l7 diag0.8'}
+          14: 'r11 diag0.8', 15: 'r12+l7 diag0.8',
+          16: 'r11 diag0.45', 17: 'r11 diag0.47', 18: 'r12+l7 diag0.45', 19: 'r12+l7 diag0.47'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 
