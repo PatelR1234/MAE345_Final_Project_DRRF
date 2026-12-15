@@ -55,7 +55,7 @@ fig.tight_layout(); fig.savefig(OUT / 'fig_paths.pdf'); plt.close(fig)
 
 # held-out score: net correct turns (% of the pilot's turns matched minus % turned the wrong way), mean over
 # 4 held-out sets x 7 conditions (clean + 6 image changes), flight settings; training_results/r12/SUMMARY.md
-held = [('r3', 50.0, GREY), ('r8', 53.1, BLUE), ('r12\n(final)', 56.8, GOAL)]
+held = [('r3', 50.0, GREY), ('r8', 53.1, BLUE), ('r12\n(base of final)', 56.8, GOAL)]
 fig, ax = plt.subplots(figsize=(4.0, 3.0))
 for i, (n, v, c) in enumerate(held):
     ax.bar(i, v, color=c, width=0.6); ax.text(i, v + 1, f'{v:.1f}', ha='center', fontsize=10)

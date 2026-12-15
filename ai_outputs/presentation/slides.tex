@@ -48,26 +48,29 @@
     \node[box, right=of pre] (bb) {MobileNetV3-Small\\(ImageNet-\\pretrained)};
     \node[key, right=of bb] (pool) {\textbf{3$\times$4 spatial\\pooling}\\(keeps position)};
     \node[box, right=of pool] (head) {MLP $\rightarrow$\\probabilities of\\5 moves};
-    \node[box, right=of head] (out) {smooth over time,\\take the most likely\\$\rightarrow$ 0.2 m/s};
+    \node[box, right=of head] (out) {smooth, dodge as\\diagonal, take\\the most likely\\$\rightarrow$ 0.2 m/s};
     \foreach \a/\b in {cam/pre, pre/bb, bb/pool, pool/head, head/out} \draw[arr] (\a) -- (\b);
   \end{tikzpicture}
 
-  \vspace{0.45cm}
+  \vspace{0.3cm}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      \begin{itemize}\small
+      \begin{itemize}\footnotesize
         \item \textbf{Classification} over 5 moves (forward, left, right, forward-left, forward-right).
               Regression to an exact speed scored better offline but steered too gently in flight
         \item \textbf{Spatial pooling} keeps where a pole is in the image. Global average pooling lost it
               (39\% vs 89\% accuracy on a test set)
         \item Probabilities averaged over recent frames (factor 0.7) to stop zig-zagging
+
       \end{itemize}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \begin{itemize}\small
+      \begin{itemize}\footnotesize
         \item 1.2 M parameters; \textbf{14 ms per frame} on a laptop CPU (budget: 50 ms at 20 Hz)
         \item Input is only the camera image, no position, so it can't memorize a layout
-        \item Bigger backbones (ResNet-18, MobileNetV3-Large) did no better
+        \item \textbf{Dodge as a diagonal:} 45\% of a pure sideways move's probability goes to its forward
+              diagonal: the camera can't see poles beside the drone
+        \item Bigger (ResNet-18, MobileNetV3-Large) or frozen (DINOv2, Depth Anything) backbones: no better, and slower
       \end{itemize}
     \end{column}
   \end{columns}
@@ -80,18 +83,20 @@
       \small
       \begin{tabular}{@{}lcc@{}}
         \toprule
-        demos (r12) & flights & weight \\
+        demos & flights & weight \\
         \midrule
         Course staff (several pilots) & 38 & $\times$1 \\
         \textbf{Ours, on our course} & \textbf{41} & $\times$2 \\
         \textbf{Ours, hard cases} & \textbf{27} & $\times$1 \\
         Third group, other room & 17 & $\times$3 \\
+        \textbf{Ours, layout 7} (final model) & \textbf{1} & $\times$8 \\
+        \textbf{Ours, walls + X patterns} (2nd) & \textbf{20} & $\times$3 \\
         \textcolor{gray}{Another team (testing only)} & \textcolor{gray}{58} & \textcolor{gray}{--} \\
         \bottomrule
       \end{tabular}
 
       \vspace{0.1cm}
-      \scriptsize\textcolor{gray}{Weight = how many times each demo is repeated in training.}
+      \scriptsize\textcolor{gray}{Weight = how many times each demo is repeated in training. Last two rows: short extra training on top of r12.}
 
       \vspace{0.2cm}
       \small
@@ -99,18 +104,18 @@
       \bad{didn't aim for the goal box} (2 of 7 in it).
     \end{column}
     \begin{column}{0.45\textwidth}
-      \small
+      \footnotesize
       \textbf{How we flew them}
-      \begin{itemize}\small
+      \begin{itemize}\footnotesize
         \item Same keys the model uses: forward, left, right, diagonals
         \item One style: curve around poles while still moving forward
         \item Land over the box
       \end{itemize}
-      \textbf{Hard cases:} demos of the spots every model failed in test flights
-      (two equal gaps, slanted pole walls, wiggling over the box)
+      \textbf{Hard cases:} demos of the spots every model failed in test flights:
+      equal gaps, slanted pole walls, poles beside the path (layout 7), 5-pole walls, X patterns
 
       \textbf{Cleaning}
-      \begin{itemize}\small
+      \begin{itemize}\footnotesize
         \item Removed hovering pauses and backward moves
         \item Held out some demos from each source for testing
       \end{itemize}
@@ -122,11 +127,12 @@
 \begin{frame}{Training: start from the staff model, add everything}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      \footnotesize
-      \textbf{Final recipe (r12)}
+      \scriptsize
+      \textbf{Final recipe (r12, then r12-L7)}
       \begin{itemize}
         \item Start from our staff-demo model, train 12 passes over all the data (weighted as on the data slide)
-        \item Standard classification loss (cross-entropy); hover gets zero weight since we never fly it
+        \item \textbf{Then 3 short passes} adding the layout-7 demo (r12-L7, final); 2nd model: 2 passes with the wall / X demos (r12-W)
+        \item Cross-entropy loss; hover gets zero weight since we never fly it
         \item \textbf{Random image changes} so lighting and pole colour don't fool it: brightness, colour,
               shadows, blur, static, lens warp, and \textbf{swapped colour channels} (red $\leftrightarrow$ blue)
         \item Mirror images left $\leftrightarrow$ right (and swap the move) to double the data
@@ -135,7 +141,7 @@
       \begin{enumerate}
         \item Score on held-out demos from 4 sources, clean and with 6 image changes (dark, recoloured, static, ...)
         \item Train each recipe 4 times: r12 won every time
-        \item Flight-test the winner
+        \item Fly every candidate on the same 8 layouts, one after another, and score each flight
       \end{enumerate}
     \end{column}
     \begin{column}{0.42\textwidth}
@@ -151,12 +157,12 @@
 % ---------------------------------------------------------------- 4. What we tried
 \begin{frame}{What we tried: 400+ training runs on three laptops}
   \small
-  \begin{tabular}{@{}p{0.45\textwidth}p{0.5\textwidth}@{}}
+  \footnotesize\begin{tabular}{@{}p{0.45\textwidth}p{0.5\textwidth}@{}}
     \toprule
     tried & result \\
     \midrule
     Predict an exact speed, not a move & better on paper, \bad{flew worse} \\
-    Bigger networks & slower or no better \\
+    Bigger or frozen pretrained networks & slower, less robust, no better \\
     Smooth the decisions over time & less zig-zagging: \good{kept} \\
     Train from scratch & continuing from the staff model was better \\
     Stronger image changes (r4) & \bad{worse in flight}: 3 / 9 in the box, 3 pole hits \\
@@ -164,7 +170,10 @@
     Another team's demos (r5, r7) & no better in flight \\
     Third group's demos, other room (r8) & \good{helped}: passed 2 layouts r3 couldn't \\
     Failure-case demos (r10), averaging 4 r12 copies (r14) & flight-tested: no better than r12 \\
-    All sources combined, weighted (r12) & \good{best on held-out tests and in flight}: final model \\
+    All sources combined, weighted (r12) & \good{best on held-out tests} \\
+    Penalize pure sideways moves & \bad{worse}: pushed the drone forward into walls \\
+    Fly sideways dodges as diagonals & \good{0.45 best}; 0.4 hit an X pattern, 0.8 failed the wall \\
+    r12 + layout-7 demo, dodge 0.45 (r12-L7) & \good{9 / 9 clean flights on 8 layouts}: final model \\
     \bottomrule
   \end{tabular}
 
@@ -174,36 +183,39 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 5. Flight results
-\begin{frame}{In flight: 126 logged test flights, r12 the most reliable}
+\begin{frame}{In flight: 223 logged test flights; the final model flew 9 / 9 clean}
   \centering
-  \includegraphics[width=0.56\textwidth]{fig_paths.pdf}
+  \includegraphics[width=0.46\textwidth]{fig_paths.pdf}
 
-  \vspace{-0.1cm}
+  \vspace{-0.15cm}
   \tiny
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}lccccp{0.5\textwidth}@{}}
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{@{}lccccp{0.47\textwidth}@{}}
     \toprule
     model & flights & through & in box & pole hits & what we saw \\
     \midrule
     staff demos only (Dec 10) & 7 & 7 & 2 & 0 & got through, but never aimed for the box \\
-    r4 (Dec 12) & 9 & 7 & 3 & 3 & stalled at the pole in front of the box \\
-    r5, r6, r7, other (Dec 13) & 10 & 4 & 3 & 3 & got stuck where r3 got through \\
+    r4, r5, r6, r7, other (Dec 12--13) & 19 & 11 & 6 & 6 & stalled or got stuck where r3 got through \\
     r3 (Dec 12--13) & 33 & 28 & 21 & 6 & low light OK; stuck on equal narrow gaps and slanted pole walls \\
     r8 (Dec 13) & 10 & 9 & 8 & 1 & passed 2 layouts r3 couldn't; wiggled over the box \\
     \midrule
-    \multicolumn{6}{@{}l}{\textit{Dec 14: every model on the same 8+ layouts in turn (layout 5 low light), with stall-landing on}} \\
-    \textbf{r12 (final)} & \textbf{13} & \good{13} & \good{11} & 1 & no landing misses on the 8 layouts; only hit on layout 7, passed it on a retry \\
-    r14 (4 r12 copies averaged) & 10 & 10 & 8 & 2 & clean on layouts 1--6; hit on layout 7; one landing 3 ft off (no stall-landing) \\
-    r10 (r3 + failure-case demos) & 10 & 9 & 7 & 1 & very smooth; 1 ft off in low light; hit on layout 7; one drift aborted \\
-    r11 (r8 + failure-case demos) & 11 & 11 & 8 & 2 & only model through layout 7 first try; hit the pole by the box in low light \\
-    r3 & 4 & 4 & 2 & 2 & hit poles on sideways moves (layouts 1, 7) \\
-    r8 & 9 & 8 & 4 & 1 & good flying but 3 landings off the box; one drift aborted \\
+    \multicolumn{6}{@{}l}{\textit{Dec 14: same 8 layouts for every model (layout 5 low light), stall-landing on}} \\
+    r12 & 13 & 13 & 11 & 1 & no landing misses; one hit on layout 7, passed it on a retry \\
+    r14, r10, r11, r3, r8 & 44 & 42 & 29 & 8 & mostly sideways hits on layout 7; only r11 passed it first try \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Dec 14--15 night: slalom, X, 5-pole wall, layout 7, sloping diagonal, equal gaps, inverted V, tight X}} \\
+    \textbf{r12-L7 + dodge 0.45 (final)} & \textbf{9} & \good{9} & \good{9} & \good{0} & \textbf{clean on all 8 layouts}; the only model through every one \\
+    r12-W, wall / X demos (2nd) & 12 & 12 & 10 & 2 & hit on first try at inverted V and tight X, then clean twice each \\
+    r12 / r11 / r10 + wall / X demos ($\times$4) & 21 & 21 & 18 & 3 & one hit each (X, slalom, sloping diagonal) \\
+    other dodge settings (0.4--0.8) & 49 & 48 & 28 & 17 & each fails the X or the wall somewhere \\
+    r12, no dodge setting & 6 & 5 & 4 & 0 & stuck on the X and the sloping diagonal \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.1cm}
-  \raggedright\textcolor{gray}{Through = 2.5 m forward, past every pole (full credit); in box = bonus, from the pilot's notes.
-  Layout 7 (moving sideways right next to poles) is still the hardest case for every model.}
+  \vspace{0.05cm}
+  \raggedright\textcolor{gray}{Through = 2.5 m forward, past every pole (full credit). In box = bonus: pilot's notes; Dec 14--15 =
+  flights scored ``ok'' (through, no hit, landed on target). Map: Dec 10 and Dec 12--13 paths.}
 \end{frame}
 
 \end{document}

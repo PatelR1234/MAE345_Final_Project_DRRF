@@ -11,10 +11,10 @@
 \definecolor{ink}{HTML}{1F3A5F}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.05}
 \newcolumntype{T}{>{\raggedright\arraybackslash\bfseries}p{3.6cm}}
 \newcolumntype{M}{>{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.6cm-2\tabcolsep\relax}}
-\newenvironment{terms}[1]{\par\vspace{0.25cm}\noindent\begin{minipage}{\linewidth}{\large\bfseries\color{ink}#1}\par\vspace{0.08cm}\small\begin{tabular}{@{}TM@{}}\toprule}{\bottomrule\end{tabular}\end{minipage}}
+\newenvironment{terms}[1]{\par\vspace{0.25cm}\noindent\begin{minipage}{\linewidth}{\large\bfseries\color{ink}#1}\par\vspace{0.08cm}\footnotesize\begin{tabular}{@{}TM@{}}\toprule}{\bottomrule\end{tabular}\end{minipage}}
 
 \begin{document}
 {\LARGE\bfseries\color{ink}Cheat sheet: terms used in our slides}\par
@@ -42,10 +42,12 @@ MLP (head) & A few fully connected layers at the end that turn the features into
 Classification & The network picks one of 5 moves: forward, left, right, forward-left, forward-right (each at 0.2 m/s). \\
 Regression & The alternative: predict an exact sideways speed. Scored better offline, but in flight it steered too gently and missed the box. \\
 Smoothing (factor 0.7) & Each step, the move probabilities are 70\% the previous smoothed values + 30\% the new frame's. Stops zig-zagging from one noisy frame. \\
+Dodge as a diagonal (side-to-diag 0.45) & Before picking, 45\% of each pure sideways move's probability is moved to the forward diagonal on the same side. Close calls become diagonals (the camera sees where it goes); a clearly needed sideways move (e.g.\ along a wall) still happens. \\
 Take the most likely (argmax) & After smoothing, fly the move with the highest probability. \\
 Parameters & The numbers the network learns. 1.2 M is small (a laptop runs it easily). \\
 14 ms per frame / 50 ms budget & Time to run the network on one image on a laptop CPU. At 20 frames per second there are 50 ms per frame, so it keeps up. \\
 ResNet-18, MobileNetV3-Large & Bigger backbones we also tried: slower and no better (they memorised the training rooms). \\
+Frozen DINOv2 / Depth Anything & Large pretrained vision models kept fixed (``frozen''), with only a small head trained on our data (on Princeton's Adroit GPU cluster). Less robust to lighting and static than ours, and 40--85 ms per frame: too slow. \\
 No position input & The model only sees the image, not where the drone is, so it can't learn ``at $x$ = 1 m, go left'' for one layout. \\
 \end{terms}
 
@@ -54,6 +56,8 @@ Course staff demos & 38 demos the instructors recorded (several pilots, other po
 Our demos & 41 demos we flew on our course, landing over the goal box. \\
 Hard cases & 27 more demos of exactly the spots where every model failed in test flights: two equal narrow gaps, slanted walls of poles, wiggling over the box. \\
 Third group & 17 demos recorded by another group in a different room: new backgrounds and lighting. \\
+Layout 7 demo & 1 demo on layout 7 (poles right beside the path), repeated 8$\times$: the extra data of the final model. \\
+Walls + X patterns & 20 demos (Dec 14 night) through 5-pole walls and X-shaped layouts: the extra data of the 2nd model. \\
 Another team (testing only) & 58 demos from another team; we only used them to test models, not to train the final one. \\
 Weight ($\times$1, $\times$2, $\times$3) & How many times each demo is repeated in training: $\times$2 means the model sees our course demos twice as often. \\
 Cleaning & Removed pauses where the pilot hovered and the few backward moves (the model never flies those). \\
@@ -63,6 +67,7 @@ Held out & Demos kept out of training and used only to score models: a fair test
 \begin{terms}{Slide 3: Training}
 Recipe & The full set of training choices: start point, data, number of passes, image changes, etc. \\
 Start from the staff model / fine-tune & Instead of starting from scratch, continue training a model that was already trained on the staff demos. \\
+Short passes & The final step: 2--3 more passes at a low learning rate on r12 + the new demos, so it learns them without forgetting the rest. \\
 Pass (epoch) & One run through all the training data. r12 = 12 passes. \\
 Cross-entropy & The standard loss for classification: it punishes the network for giving low probability to the pilot's move. \\
 Hover gets zero weight & Hover frames don't count in training, since the drone never hovers in flight (hover is switched off). \\
@@ -78,6 +83,8 @@ Offline / on paper & Scored on recorded demos on the laptop, not by flying. \\
 In flight & Actually flown on the course. Offline scores often did \emph{not} predict which model flew best. \\
 Stronger image changes (r4) & More extreme augmentation: better offline, worse in flight. \\
 Train longer (r6) & 15 passes instead of 9: better offline, got stuck in flight. \\
+Penalize pure sideways moves & Lower the score of pure sideways moves: the drone went straight forward instead, into walls. Replaced by ``dodge as a diagonal''. \\
+Dodge settings 0.4 / 0.45 / 0.8 & How much sideways probability moves to the diagonal. 0.4 hit an X pattern; 0.8 or more never moves purely sideways and failed the 5-pole wall; 0.45 passed everything. \\
 Model soup (r14) & Average the learned numbers of the 4 r12 runs into one model. Best offline score, but no better than r12 in flight. \\
 400+ training runs & Total models trained across all rounds on three laptops (most on an RTX 4070 GPU). \\
 \end{terms}
@@ -86,7 +93,8 @@ Model soup (r14) & Average the learned numbers of the 4 r12 runs into one model.
 Through & Flew at least 2.5 m forward, past every pole (full credit). \\
 In box & Landed in the goal box (bonus), from the pilot's notes. \\
 Pole hits & Flights where the drone touched or hit a pole. \\
-Layout & One arrangement of the poles. Dec 14: layouts 1--8 (5 = low light; 7 = poles right beside the path, the hardest). \\
+Layout & One arrangement of the poles. Dec 14: layouts 1--8 (5 = low light; 7 = poles right beside the path). Dec 14--15 night: slalom, X pattern, 5-pole wall, layout 7, sloping diagonal line (hardest), two equal gaps, inverted V, tight X. \\
+Ok / hit / fail (Dec 14--15) & How each night flight was scored: ok = through, no hit, landed on target; miss = landed off target; hit = touched a pole; fail = didn't get through. \\
 Stall-landing & Safety option used on Dec 14: once past 2.8 m, if the drone gains less than 5 cm in 3 s (wiggling over the box), it lands where it is. \\
 Hysteresis & Second Dec 14 option: keep going the current way unless the other side's probability is clearly higher (by 0.1), to stop left/right flipping. \\
 Drift aborted & The pilot stopped the flight by hand because the drone slid far sideways. \\
@@ -100,7 +108,10 @@ r4, r6 & Stronger image changes; train longer. Better offline, worse in flight. 
 r5, r7 & Added another team's demos. No better in flight. \\
 r8 & r3's recipe + the third group's demos. Passed 2 layouts r3 couldn't. \\
 r10, r11 & r3 or r8 + the hard-case demos. Close to r12 on Dec 14. \\
-\textcolor{ink}{r12 (final)} & Staff-only model trained 12 more passes on every source, weighted (staff $\times$1, ours $\times$2, hard cases $\times$1, third group $\times$3). Best on held-out tests and in flight: 13 of 13 through, 11 in the box on Dec 14. \\
+r12 & Staff-only model trained 12 more passes on every source, weighted (staff $\times$1, ours $\times$2, hard cases $\times$1, third group $\times$3). Best on held-out tests; 13 of 13 through on Dec 14. The base of both final models. \\
+\textcolor{ink}{r12-L7 (final)} & r12 + 3 short passes with the layout-7 demo, flown with dodge as a diagonal 0.45. 9 of 9 clean flights on all 8 night layouts, no pole hits. \\
+r12-W (2nd) & r12 + 2 short passes with the wall / X demos. 10 of 12 clean; 2 first-try hits (inverted V, tight X), clean on the retries. \\
+r12 / r11 / r10 + wall / X ($\times$4) & Same idea with the demos repeated 4$\times$: one hit each in 7 flights. Backups. \\
 r13 & r12's data on bigger backbones: worse. \\
 r14 & Soup of the 4 r12 runs: no better in flight. \\
 \end{terms}
