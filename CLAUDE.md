@@ -332,6 +332,9 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   Not flown: eval_loop **26 = `models/n15__x2_soup4.pt --side-to-diag 0.45`** (4-seed soup), 27 = `n15__x2_e3_s2.pt` + 0.45.
   A/B 26 vs #18 on wall / X / left diagonal; keep #18 unless 26 is at least as clean.
 
+- **Final demo Dec 15 2026: 3 of 3 runs, 100%**, with #18 (`l7__r12_ft_e3.pt --side-to-diag 0.45`, flight settings
+  above). Log `flight_logs/eval_2026-12-15.csv`; summary in models/README.md.
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
