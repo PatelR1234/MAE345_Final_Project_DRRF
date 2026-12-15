@@ -45,6 +45,11 @@ MODELS = {
     17: 'r11__ftr8_exp2thr_both_e4_alldata_s21.pt',
     18: 'l7__r12_ft_e3.pt',
     19: 'l7__r12_ft_e3.pt',
+    # Dec 14 night: + demos 73-92 (walls 73-78, X 79-85, recovery / landing pole 89-92) x4, training_results/xw.
+    # Fly with NO side option: offline they already avoid the blind sideways move in the X and still slide at walls.
+    20: 'xw__r12_ft_e3.pt',
+    21: 'xw__r11_ft_e3.pt',
+    22: 'xw__r10_ft_e3.pt',
 }
 # per-number extra fly_policy options
 EXTRA = {12: ['--side-to-diag', '0.4'], 13: ['--side-to-diag', '0.4'],
@@ -55,7 +60,8 @@ LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
           12: 'r11 diag0.4', 13: 'r12+l7 diag0.4',
           14: 'r11 diag0.8', 15: 'r12+l7 diag0.8',
-          16: 'r11 diag0.45', 17: 'r11 diag0.47', 18: 'r12+l7 diag0.45', 19: 'r12+l7 diag0.47'}
+          16: 'r11 diag0.45', 17: 'r11 diag0.47', 18: 'r12+l7 diag0.45', 19: 'r12+l7 diag0.47',
+          20: 'r12+xw', 21: 'r11+xw', 22: 'r10+xw'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 

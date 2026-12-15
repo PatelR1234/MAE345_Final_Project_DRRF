@@ -1,0 +1,22 @@
+22:41:55 xw retrain start
+22:42:44 xw retrain start
+22:42:45 built b21t3_all_l7_xw_ho: + 14 new trials x4 (4726 steps each copy)
+22:42:47 built b21t3_all_l7_xw_all: + 17 new trials x4 (5756 steps each copy)
+22:42:47 start xw__r12_ho_e3
+22:42:47 start xw__r12_ft_e3
+22:54:18 done xw__r12_ho_e3 (rc 0, 11.5 min)
+22:54:38 done xw__r12_ft_e3 (rc 0, 11.8 min)
+22:54:40 built exp2_thr_all_l7_own_xw_ho: + 14 new trials x4 (4726 steps each copy)
+22:54:42 built exp2_thr_all_l7_own_xw_all: + 17 new trials x4 (5756 steps each copy)
+22:54:42 start xw__r11_ho_e3
+22:54:42 start xw__r11_ft_e3
+23:07:51 done xw__r11_ho_e3 (rc 0, 13.1 min)
+23:08:10 done xw__r11_ft_e3 (rc 0, 13.5 min)
+23:08:12 built exp2_all_l7_own_xw_ho: + 14 new trials x4 (4726 steps each copy)
+23:08:14 built exp2_all_l7_own_xw_all: + 17 new trials x4 (5756 steps each copy)
+23:08:14 start xw__r10_ho_e3
+23:08:14 start xw__r10_ft_e3
+23:21:23 done xw__r10_ho_e3 (rc 0, 13.2 min)
+23:21:42 done xw__r10_ft_e3 (rc 0, 13.5 min)
+23:21:42 benchmark
+23:24:47 xw retrain finished

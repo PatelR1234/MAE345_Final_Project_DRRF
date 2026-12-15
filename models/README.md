@@ -355,3 +355,9 @@ Dec 12 morning robust models (lighting / colour / distortion augmentation):
 
 Add `--dry-run` (and drop `--group`) to test without the drone. Run from a Terminal with Input Monitoring +
 Accessibility, or `esc` (motor cut) and `l` (land) don't work. Real-flight results and lessons: `flight_logs/FLIGHTS.md`, `CLAUDE.md`.
+
+## X / wall retrain (Dec 14 night)
+`xw__r12_ft_e3.pt`, `xw__r11_ft_e3.pt`, `xw__r10_ft_e3.pt`: the l7 r12 / own r11 / own r10 models + demos 73-92 x4 (X patterns,
+5-wide walls, recovery). Offline on held-out demos they stop the blind sideways move in the X (50% -> 5%) and still slide along
+walls, so fly them **without** `--side-to-diag`. Other-team scores unchanged. `eval_loop.py` 20 / 21 / 22. Details:
+`training_results/xw/SUMMARY.md`. Not flown yet.

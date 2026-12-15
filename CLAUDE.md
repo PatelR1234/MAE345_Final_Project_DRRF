@@ -302,6 +302,11 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   flew; 0.47 passed X too (one "missed"). Few flights per setting: try 0.45 first. Then demos 73-92 were recorded
   (X patterns / walls), zip in DATA.md.
 
+- **X / wall retrain (Dec 14 night, `training_results/xw/SUMMARY.md`)**: `ai_outputs/xw_quick.py` = l7 r12 / own r11 / own r10 + demos
+  73-92 x4 (walls 73-78, X 79-85, recovery / landing pole 89-92; 86-88 dropped, short). `ai_outputs/side_eval.py` replays held-out
+  demos in flight mode: blind pure sideways in the held-out X 50% -> 5%, wall slide kept (~62%), wall wrong-way 24% -> 2%;
+  other-team net unchanged. Fly with NO side option: `eval_loop.py` 20 = `xw__r12_ft_e3`, 21 = `xw__r11_ft_e3`, 22 = `xw__r10_ft_e3` (not flown).
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
