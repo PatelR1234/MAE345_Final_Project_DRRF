@@ -45,6 +45,8 @@ def fly(num, args):
         cmd += ['--stall-land', str(args.stall_land)]
     if args.hysteresis:
         cmd += ['--hysteresis', str(args.hysteresis)]
+    if args.side_penalty:
+        cmd += ['--side-penalty', str(args.side_penalty)]
     p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, bufsize=1)
     lines, bat, t0 = [], None, time.time()
@@ -82,6 +84,7 @@ def main():
     ap.add_argument('--max-time', type=float, default=50)
     ap.add_argument('--stall-land', type=float, default=2.8, help='0 = off')
     ap.add_argument('--hysteresis', type=float, default=0.1, help='0 = off')
+    ap.add_argument('--side-penalty', type=float, default=0.0, help='prefer diagonals over pure sideways (0 = off; try 0.2)')
     ap.add_argument('--min-volts', type=float, default=3.7)
     ap.add_argument('--log', default=str(ROOT / 'flight_logs' / f'eval_{time.strftime("%Y-%m-%d")}.csv'))
     args = ap.parse_args()
