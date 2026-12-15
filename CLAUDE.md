@@ -313,6 +313,13 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   forward): keep it 0 and use `--side-to-diag 0.45`. eval_loop #23 (walls r12 + 0.45), #24 (walls r10 + 0.45), #25 (walls r12 plain).
   Independent CPU cross-check of Raj's xw retrain (same demos, less data): fly xw (#20-22) first, these as backup.
 
+- **Frozen backbones on Adroit (Dec 15, `training_results/frozen_adroit/SUMMARY.md`)**: `ai_outputs/frozen/` = separate
+  pipeline (train_policy / evaluate_policies / hil_dry_run / fly_policy + `adroit/` Slurm scripts) for a frozen DINOv2 ViT-S/14 or
+  Depth Anything V2 Small backbone + 3x4 grid head, cached-view training on b21t3. Mean net 53.4 / 53.2 vs r12 57.3; weaker under
+  static / bright / chswap and much weaker on the other team's demos (44-62 vs 69); CPU 64 / 84 ms on Adroit (over 50 ms). Not
+  flown, checkpoints left on Adroit (`/scratch/network/rp1080/mae345-il/checkpoints/`). r12 stays the pick.
+  Adroit: key auth works but every login still needs Duo (no non-interactive SSH from Claude Code); the user runs ssh/scp.
+
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,
 slide comparisons (classify vs regress, resnet18 / small_cnn vs mobilenet, with/without extra aug,
