@@ -183,44 +183,35 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 5. Flight results
-\begin{frame}{In flight: 287 logged test flights; the final model flew 9 / 9 clean}
-  \centering
-  \includegraphics[width=0.38\textwidth]{fig_paths.pdf}
-
-  \vspace{-0.15cm}
-  \tiny
+\begin{frame}{In flight: 287 test flights; the final model flew 9 / 9 clean}
+  \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \renewcommand{\arraystretch}{0.95}
-  \begin{tabular}{@{}lccccp{0.47\textwidth}@{}}
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}lccccp{0.38\textwidth}@{}}
     \toprule
     model & flights & through & in box & pole hits & what we saw \\
     \midrule
-    staff demos only (Dec 10) & 7 & 7 & 2 & 0 & got through, but never aimed for the box \\
-    r4, r5, r6, r7, other (Dec 12--13) & 19 & 11 & 6 & 6 & stalled or got stuck where r3 got through \\
-    r3 (Dec 12--13) & 33 & 28 & 21 & 6 & low light OK; stuck on equal narrow gaps and slanted pole walls \\
-    r8 (Dec 13) & 10 & 9 & 8 & 1 & passed 2 layouts r3 couldn't; wiggled over the box \\
+    \multicolumn{6}{@{}l}{\textit{Dec 10--13: one layout, then 20+ layouts}} \\
+    staff demos only & 7 & 7 & 2 & 0 & never aimed for the box \\
+    r3 & 33 & 28 & 21 & 6 & stuck on equal gaps, slanted walls \\
+    r4--r8 & 29 & 20 & 14 & 7 & only r8 (third room's demos) beat r3 \\
     \midrule
-    \multicolumn{6}{@{}l}{\textit{Dec 14: same 8 layouts for every model (layout 5 low light), stall-landing on}} \\
-    r12 & 13 & 13 & 11 & 1 & no landing misses; one hit on layout 7, passed it on a retry \\
-    r14, r10, r11, r3, r8 & 44 & 42 & 29 & 8 & mostly sideways hits on layout 7; only r11 passed it first try \\
+    \multicolumn{6}{@{}l}{\textit{Dec 14: 8 layouts, then X patterns and walls (tuning the dodge)}} \\
+    r12 & 13 & 13 & 11 & 1 & no landing misses; one hit on layout 7 \\
+    r14, r10, r11, r3, r8 & 44 & 42 & 29 & 8 & mostly sideways hits on layout 7 \\
+    no dodge or sideways penalty & 23 & 23 & 8 & 14 & hit poles moving sideways \\
+    dodge as diagonal 0.4--1 & 41 & 39 & 27 & 3 & sideways hits nearly gone \\
     \midrule
-    \multicolumn{6}{@{}l}{\textit{Dec 14 evening: X with a centre pole, layout 7 (low light), slalom, wall; tuning the dodge setting}} \\
-    all models, no dodge setting & 21 & 21 & 8 & 12 & X with a centre pole: hit a pole moving sideways on 12 of 14 flights \\
-    penalize sideways (0.2) & 2 & 2 & 0 & 2 & still hit poles sideways \\
-    dodge as diagonal (0.4--1) & 41 & 39 & 27 & 3 & sideways hits nearly gone; 0.8 failed the wall; some landings 1 ft long \\
-    \midrule
-    \multicolumn{6}{@{}l}{\textit{Dec 14--15 night: slalom, X, 5-pole wall, layout 7, sloping diagonal, equal gaps, inverted V, tight X}} \\
-    \textbf{r12-L7 + dodge 0.45 (final)} & \textbf{9} & \good{9} & \good{9} & \good{0} & \textbf{clean on all 8 layouts}; the only model through every one \\
-    r12-W, wall / X demos (2nd) & 12 & 12 & 10 & 2 & hit on first try at inverted V and tight X, then clean twice each \\
-    r12 / r11 / r10 + wall / X demos ($\times$4) & 21 & 21 & 18 & 3 & one hit each (X, slalom, sloping diagonal) \\
-    other dodge settings (0.4--0.8) & 49 & 48 & 28 & 17 & each fails the X or the wall somewhere \\
-    r12, no dodge setting & 6 & 5 & 4 & 0 & stuck on the X and the sloping diagonal \\
+    \multicolumn{6}{@{}l}{\textit{Dec 14--15 night: the same 8 hard layouts for every model}} \\
+    \textbf{r12-L7 + dodge 0.45 (final)} & \textbf{9} & \good{9} & \good{9} & \good{0} & \textbf{clean on all 8 layouts} \\
+    r12-W, wall / X demos (2nd) & 12 & 12 & 10 & 2 & hits on 2 first tries, then clean \\
+    other models and settings & 76 & 74 & 50 & 20 & each fails at least one layout \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.05cm}
-  \raggedright\textcolor{gray}{Through = 2.5 m forward, past every pole (full credit). In box = bonus, from the pilot's notes; from Dec 14 evening =
-  clean flights (through, no hit, landed on target). Map: Dec 10 and Dec 12--13 paths.}
+  \vspace{0.2cm}
+  \raggedright\textcolor{gray}{Through = 2.5 m forward, past every pole (full credit). In box = bonus, from the pilot's notes;
+  from Dec 14 evening = clean flights (through, no hit, landed on target).}
 \end{frame}
 
 \end{document}
