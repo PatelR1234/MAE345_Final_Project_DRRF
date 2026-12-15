@@ -90,10 +90,11 @@ class Replay(torch.nn.Module):
         return o
 
 
-def run_policy(policy, outs, tid, margin, side_penalty=0.0):
+def run_policy(policy, outs, tid, margin, side_penalty=0.0, side_to_diag=0.0):
     """Commands PolicyRunner gives frame by frame (state reset at each trial start)."""
     policy.hysteresis = margin
     policy.side_penalty = side_penalty
+    policy.side_to_diag = side_to_diag
     policy.model = Replay(outs)
     acts = np.zeros((len(outs), 4), np.float32)
     real_pre = fly_policy.preprocess_frame
@@ -154,10 +155,10 @@ def cmd_hyst(a):
             gt = np.stack([f[2] for f in frames])
             tid = np.array([f[3] for f in frames])
             pilot = name.startswith('flights') is False
-            for m, sp in [(m, sp) for m in a.margins for sp in a.side_penalties]:
-                acts = run_policy(policy, outs, tid, m, sp)
+            for m, sp, sd in [(m, sp, sd) for m in a.margins for sp in a.side_penalties for sd in a.side_to_diags]:
+                acts = run_policy(policy, outs, tid, m, sp, sd)
                 d, c = flips(acts, tid)
-                r = {'ckpt': Path(ck).stem, 'set': name, 'margin': m, 'side_penalty': sp, 'steps': len(acts),
+                r = {'ckpt': Path(ck).stem, 'set': name, 'margin': m, 'side_penalty': sp, 'side_to_diag': sd, 'steps': len(acts),
                      'pure_side_pct': round(100 * float(((np.abs(acts[:, 0]) < 1e-6) & (np.abs(acts[:, 1]) > 1e-6)).mean()), 1),
                      'flips_per100': round(d, 2), 'side_changes_per100': round(c, 2),
                      'steer_pct': round(100 * float((np.abs(acts[:, 1]) > 1e-6).mean()), 1)}
@@ -166,7 +167,7 @@ def cmd_hyst(a):
                     r.update(same=round(ts['turn_same_flt'], 1), wrong=round(ts['wrong_way_flt'], 1),
                              net=round(ts['turn_same_flt'] - ts['wrong_way_flt'], 1))
                 results.append(r)
-                print(f"{r['ckpt'][:36]:36s} {name:16s} M={m:<5} P={sp:<4} pure side {r['pure_side_pct']:4.1f}%  flips/100 {r['flips_per100']:5.2f}  side changes/100 "
+                print(f"{r['ckpt'][:36]:36s} {name:16s} M={m:<5} P={sp:<4} D={sd:<4} pure side {r['pure_side_pct']:4.1f}%  flips/100 {r['flips_per100']:5.2f}  side changes/100 "
                       f"{r['side_changes_per100']:5.2f}  steer {r['steer_pct']:4.1f}%" +
                       (f"  same {r['same']:5.1f} wrong {r['wrong']:4.1f} net {r['net']:5.1f}" if pilot else ''))
     if a.out:
@@ -192,6 +193,7 @@ def main():
     h.add_argument('--margins', type=float, nargs='+', default=[0.0, 0.1, 0.15])
     h.add_argument('--smooth', type=float, default=0.7)
     h.add_argument('--side-penalties', type=float, nargs='+', default=[0.0], help='--side-penalty values to try')
+    h.add_argument('--side-to-diags', type=float, nargs='+', default=[0.0], help='--side-to-diag values to try')
     h.add_argument('--trials', default='', help='comma list: only these trials of each set (e.g. 8,19,30,41)')
     h.add_argument('--device', default='cpu')
     h.add_argument('--out')

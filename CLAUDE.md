@@ -306,6 +306,12 @@ RTX 4070, Windows). One command each: `python ai_outputs/training_queue.py --mac
   73-92 x4 (walls 73-78, X 79-85, recovery / landing pole 89-92; 86-88 dropped, short). `ai_outputs/side_eval.py` replays held-out
   demos in flight mode: blind pure sideways in the held-out X 50% -> 5%, wall slide kept (~62%), wall wrong-way 24% -> 2%;
   other-team net unchanged. Fly with NO side option: `eval_loop.py` 20 = `xw__r12_ft_e3`, 21 = `xw__r11_ft_e3`, 22 = `xw__r10_ft_e3` (not flown).
+- **Walls quick retrain (Dec 14 late, Windows CPU, `training_results/walls/SUMMARY.md`)**: `ai_outputs/walls_quick.py` fine-tunes r12 / r10
+  2 epochs lr 5e-5 on own demos 73-92 x3 (held out 76 79 85 90) + half the older own demos -> `models/walls__r12_ft_e2.pt` (best),
+  `walls__r10_ft_e2.pt`. Held-out wall/X demos: wrong-way 10.6% -> 1.3%, net 57.5 -> 65.9 (r12, side-to-diag 0.45); own4 unchanged.
+  Not checked on expert / third / other-team sets (no frames on that laptop). `--side-penalty` alone hurts at walls (pushes to
+  forward): keep it 0 and use `--side-to-diag 0.45`. eval_loop #23 (walls r12 + 0.45), #24 (walls r10 + 0.45), #25 (walls r12 plain).
+  Independent CPU cross-check of Raj's xw retrain (same demos, less data): fly xw (#20-22) first, these as backup.
 
 ## Status / next steps
 Done (Dec 8-9 2026, on a teammate's Windows laptop): dataset checked, ~25 training runs, offline replay,

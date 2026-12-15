@@ -1,0 +1,25 @@
+Device: cpu
+--train-all: training on all 54 trials; val trials [6012, 6020, 6026, 6038, 9174, 9180, 9182, 9189, 9192, 9275, 9289] are in training, so val numbers are NOT held out
+--init models/r10__ftr3_exp2_e4_alldata_s21.pt: fine-tuning mobilenet_v3_small classify (epoch 4); keeping its action set, crop 110, image [144, 256]
+Dataset: 54 trials [6010, 6012, 6014, 6016, 6018, 6020, 6024, 6026, 6028, 6032, 6034, 6036, 6038, 6040, 6042, 9073, 9074, 9075, 9077, 9078, 9080, 9081, 9082, 9083, 9084, 9089, 9091, 9092, 9173, 9174, 9175, 9177, 9178, 9180, 9181, 9182, 9183, 9184, 9189, 9191, 9192, 9273, 9274, 9275, 9277, 9278, 9280, 9281, 9282, 9283, 9284, 9289, 9291, 9292], 16459 samples (1362 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 11 trials [6012, 6020, 6026, 6038, 9174, 9180, 9182, 9189, 9192, 9275, 9289], 3514 samples (228 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 891
+                   hover         (0.0, 0.0, 0.0, 0.0): 0
+                    left         (0.0, 0.2, 0.0, 0.0): 901
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 1716
+                     fwd         (0.2, 0.0, 0.0, 0.0): 10794
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2157
+Hover class 1 (0.0, 0.0, 0.0, 0.0): loss weight 0 (--no-hover-weight)
+epoch   1/2  train loss 1.3681 acc 0.683 | val loss 1.3470 acc 0.734 bal 0.622  (571s)  *saved
+epoch   2/2  train loss 1.3161 acc 0.711 | val loss 1.3235 acc 0.762 bal 0.629  (522s)  *saved
+
+Best val balanced_acc = 0.6288 -> C:\Users\fcram\OneDrive\Documents\F2026-main\MAE345_Final_Project_DRRF\checkpoints\walls__r10_ft_e2.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  286): right 73%, fwd 20%, left 5%
+                      left (n=  106): left 40%, fwd 39%, fwd+left 19%
+                 fwd+right (n=  290): fwd+right 60%, fwd 29%, right 10%
+                       fwd (n= 2341): fwd 84%, fwd+left 7%, fwd+right 6%
+                  fwd+left (n=  491): fwd+left 58%, fwd 38%, left 3%

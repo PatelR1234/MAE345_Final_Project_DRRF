@@ -50,18 +50,24 @@ MODELS = {
     20: 'xw__r12_ft_e3.pt',
     21: 'xw__r11_ft_e3.pt',
     22: 'xw__r10_ft_e3.pt',
+    # Dec 14 late: walls quick retrain on own demos 73-92 (training_results/walls/SUMMARY.md), CPU, not flown; backup to Raj's xw (20-22)
+    23: 'walls__r12_ft_e2.pt',
+    24: 'walls__r10_ft_e2.pt',
+    25: 'walls__r12_ft_e2.pt',
 }
 # per-number extra fly_policy options
 EXTRA = {12: ['--side-to-diag', '0.4'], 13: ['--side-to-diag', '0.4'],
          14: ['--side-to-diag', '0.8'], 15: ['--side-to-diag', '0.8'],
          16: ['--side-to-diag', '0.45'], 17: ['--side-to-diag', '0.47'],
-         18: ['--side-to-diag', '0.45'], 19: ['--side-to-diag', '0.47']}
+         18: ['--side-to-diag', '0.45'], 19: ['--side-to-diag', '0.47'],
+         23: ['--side-to-diag', '0.45'], 24: ['--side-to-diag', '0.45']}  # 25 = 23 without the option
 LABELS = {1: 'r14 soup', 2: 'r12', 3: 'r10', 4: 'r11', 5: 'r3', 6: 'r8',
           7: 'r12+l7', 8: 'r11+l7+own', 9: 'r10+l7+own', 10: 'r8+l7', 11: 'mnv3_all',
           12: 'r11 diag0.4', 13: 'r12+l7 diag0.4',
           14: 'r11 diag0.8', 15: 'r12+l7 diag0.8',
           16: 'r11 diag0.45', 17: 'r11 diag0.47', 18: 'r12+l7 diag0.45', 19: 'r12+l7 diag0.47',
-          20: 'r12+xw', 21: 'r11+xw', 22: 'r10+xw'}
+          20: 'r12+xw', 21: 'r11+xw', 22: 'r10+xw',
+          23: 'r12+walls diag0.45', 24: 'r10+walls diag0.45', 25: 'r12+walls'}
 FIELDS = ['time', 'num', 'model', 'battery_V', 'stop', 'policy_s', 'end_x', 'end_y', 'lr_flips', 'result']
 
 

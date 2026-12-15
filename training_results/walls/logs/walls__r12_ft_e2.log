@@ -1,0 +1,25 @@
+Device: cpu
+--train-all: training on all 54 trials; val trials [6012, 6020, 6026, 6038, 9174, 9180, 9182, 9189, 9192, 9275, 9289] are in training, so val numbers are NOT held out
+--init models/r12__scr_b21t3_e12_alldata_s20.pt: fine-tuning mobilenet_v3_small classify (epoch 12); keeping its action set, crop 110, image [144, 256]
+Dataset: 54 trials [6010, 6012, 6014, 6016, 6018, 6020, 6024, 6026, 6028, 6032, 6034, 6036, 6038, 6040, 6042, 9073, 9074, 9075, 9077, 9078, 9080, 9081, 9082, 9083, 9084, 9089, 9091, 9092, 9173, 9174, 9175, 9177, 9178, 9180, 9181, 9182, 9183, 9184, 9189, 9191, 9192, 9273, 9274, 9275, 9277, 9278, 9280, 9281, 9282, 9283, 9284, 9289, 9291, 9292], 16459 samples (1362 idle frames trimmed), images (144, 256) after a 110-row crop, augment=True
+Dataset: 11 trials [6012, 6020, 6026, 6038, 9174, 9180, 9182, 9189, 9192, 9275, 9289], 3514 samples (228 idle frames trimmed), images (144, 256) after a 110-row crop, augment=False
+
+Action set (training counts):
+                   right        (0.0, -0.2, 0.0, 0.0): 891
+                   hover         (0.0, 0.0, 0.0, 0.0): 0
+                    left         (0.0, 0.2, 0.0, 0.0): 901
+               fwd+right        (0.2, -0.2, 0.0, 0.0): 1716
+                     fwd         (0.2, 0.0, 0.0, 0.0): 10794
+                fwd+left         (0.2, 0.2, 0.0, 0.0): 2157
+Hover class 1 (0.0, 0.0, 0.0, 0.0): loss weight 0 (--no-hover-weight)
+epoch   1/2  train loss 1.3416 acc 0.695 | val loss 1.3166 acc 0.738 bal 0.680  (629s)  *saved
+epoch   2/2  train loss 1.2879 acc 0.727 | val loss 1.2936 acc 0.771 bal 0.655  (509s)  *saved
+
+Best val balanced_acc = 0.6548 -> C:\Users\fcram\OneDrive\Documents\F2026-main\MAE345_Final_Project_DRRF\checkpoints\walls__r12_ft_e2.pt
+
+  Validation, per demo action (rows) -> how often each was predicted:
+                     right (n=  286): right 76%, fwd 15%, left 5%
+                      left (n=  106): left 43%, fwd 35%, fwd+left 18%
+                 fwd+right (n=  290): fwd+right 67%, fwd 25%, right 8%
+                       fwd (n= 2341): fwd 84%, fwd+right 6%, fwd+left 6%
+                  fwd+left (n=  491): fwd+left 57%, fwd 40%, left 2%
